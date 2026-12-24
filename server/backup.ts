@@ -46,7 +46,7 @@ export async function createBackupZip(options: { dir?: string; prefix?: string }
   }
   const manifest = {
     app: '装机管家',
-    version: '1.2.0',
+    version: '1.3.0',
     created_at: created,
     counts,
     note: '恢复时停止服务，将 app.db 与 uploads/ 放回 data/ 目录',

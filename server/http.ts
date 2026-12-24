@@ -116,8 +116,8 @@ export function handleError(err: unknown, res: ServerResponse): void {
     return
   }
   console.error('[server error]', err)
-  const message = err instanceof Error ? err.message : '服务器内部错误'
-  sendJson(res, { error: '服务器内部错误', details: message }, 500)
+  // 内部异常细节只写服务端日志，不回传客户端
+  sendJson(res, { error: '服务器内部错误' }, 500)
 }
 
 export function queryInt(url: URL, key: string, fallback: number, min = 0, max = Number.MAX_SAFE_INTEGER): number {

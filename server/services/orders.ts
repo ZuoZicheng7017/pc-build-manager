@@ -1,4 +1,4 @@
-import { db, getSettingsMap, nowIso, touchOrder } from '../db'
+import { db, getSettingsMap, nowIso, touchOrder, withTransaction } from '../db'
 import {
   calcOrderTotal,
   paymentStatusOf,
@@ -19,6 +19,7 @@ import {
   type ServiceType,
 } from '../../shared/types'
 import { HttpError } from '../http'
+import { currentTenant } from '../context'
 
 export interface ItemInput {
   part_id?: number | null
@@ -68,6 +69,14 @@ export interface OrderInput {
 }
 
 type StockItem = { part_id: number | null; qty: number }
+
+/** 员工账号只能访问指派给自己的工单（双层防护：路由层已拦一次） */
+function assertOrderScope(id: number): void {
+  const scope = currentTenant()?.staffScope
+  if (!scope) return
+  const row = db.prepare('SELECT staff_id FROM orders WHERE id = ?').get(id) as { staff_id: number | null } | undefined
+  if (row && row.staff_id !== scope) throw new HttpError(403, '只能访问指派给自己的工单')
+}
 
 function stockLines(items: StockItem[]): Map<number, number> {
   const lines = new Map<number, number>()
@@ -210,30 +219,36 @@ export function addPayment(
   input: { kind: PaymentKind; amount_cents: number; method: string; note?: string; paid_at?: string },
   operator = '我',
 ): OrderDetail {
-  const order = db.prepare('SELECT id FROM active_orders WHERE id = ?').get(orderId)
-  if (!order) throw new HttpError(404, '工单不存在')
-  const amount = Math.max(0, Math.round(input.amount_cents))
-  if (amount <= 0) throw new HttpError(422, '收款金额必须大于 0')
-  const now = nowIso()
-  db.prepare(`
-    INSERT INTO order_payments (order_id, kind, amount_cents, method, note, paid_at, created_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?)
-  `).run(orderId, input.kind, amount, input.method, input.note?.trim() || '', input.paid_at?.trim() || now, now)
-  recalcOrderPayment(orderId)
-  const label = PAYMENT_KIND_LABELS[input.kind] ?? '收款'
-  touchOrder(orderId, '新增收款', `${label} ${(amount / 100).toFixed(2)} 元 · ${input.method}`, operator, now)
-  return getOrderDetail(orderId)
+  return withTransaction(() => {
+    const order = db.prepare('SELECT id FROM active_orders WHERE id = ?').get(orderId)
+    if (!order) throw new HttpError(404, '工单不存在')
+    assertOrderScope(orderId)
+    const amount = Math.max(0, Math.round(input.amount_cents))
+    if (amount <= 0) throw new HttpError(422, '收款金额必须大于 0')
+    const now = nowIso()
+    db.prepare(`
+      INSERT INTO order_payments (order_id, kind, amount_cents, method, note, paid_at, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `).run(orderId, input.kind, amount, input.method, input.note?.trim() || '', input.paid_at?.trim() || now, now)
+    recalcOrderPayment(orderId)
+    const label = PAYMENT_KIND_LABELS[input.kind] ?? '收款'
+    touchOrder(orderId, '新增收款', `${label} ${(amount / 100).toFixed(2)} 元 · ${input.method}`, operator, now)
+    return getOrderDetail(orderId)
+  })
 }
 
 export function deletePayment(paymentId: number, operator = '我'): OrderDetail {
-  const row = db.prepare('SELECT order_id, kind, amount_cents FROM order_payments WHERE id = ?').get(paymentId) as
-    | { order_id: number; kind: PaymentKind; amount_cents: number }
-    | undefined
-  if (!row) throw new HttpError(404, '收款记录不存在')
-  db.prepare('DELETE FROM order_payments WHERE id = ?').run(paymentId)
-  recalcOrderPayment(row.order_id)
-  touchOrder(row.order_id, '删除收款', `${PAYMENT_KIND_LABELS[row.kind] ?? '收款'} ${(row.amount_cents / 100).toFixed(2)} 元`, operator)
-  return getOrderDetail(row.order_id)
+  return withTransaction(() => {
+    const row = db.prepare('SELECT order_id, kind, amount_cents FROM order_payments WHERE id = ?').get(paymentId) as
+      | { order_id: number; kind: PaymentKind; amount_cents: number }
+      | undefined
+    if (!row) throw new HttpError(404, '收款记录不存在')
+    assertOrderScope(row.order_id)
+    db.prepare('DELETE FROM order_payments WHERE id = ?').run(paymentId)
+    recalcOrderPayment(row.order_id)
+    touchOrder(row.order_id, '删除收款', `${PAYMENT_KIND_LABELS[row.kind] ?? '收款'} ${(row.amount_cents / 100).toFixed(2)} 元`, operator)
+    return getOrderDetail(row.order_id)
+  })
 }
 
 export function createOrder(input: OrderInput, operator = '我'): OrderDetail {
@@ -241,8 +256,11 @@ export function createOrder(input: OrderInput, operator = '我'): OrderDetail {
     | { id: number; name: string; phone: string; address: string }
     | undefined
   if (!customer) throw new HttpError(422, '请选择有效的客户')
-  if (input.staff_id) {
-    const staff = db.prepare('SELECT id FROM staff WHERE id = ?').get(input.staff_id)
+  const scope = currentTenant()?.staffScope ?? 0
+  if (scope && input.staff_id && input.staff_id !== scope) throw new HttpError(403, '员工账号只能为自己创建工单')
+  const staffId = scope || input.staff_id || null
+  if (staffId) {
+    const staff = db.prepare('SELECT id FROM staff WHERE id = ?').get(staffId)
     if (!staff) throw new HttpError(422, '指派的员工不存在')
   }
   if (input.template_id) {
@@ -252,7 +270,8 @@ export function createOrder(input: OrderInput, operator = '我'): OrderDetail {
 
   const settings = getSettingsMap()
   const normalized = normalizeItems(input.items ?? [])
-  const partsSource: PartsSource = input.parts_source ?? (normalized.length > 0 ? 'shop' : 'customer')
+  // 默认客户自备配件：即使传了配件明细，未显式声明来源时也只收服务费
+  const partsSource: PartsSource = input.parts_source ?? 'customer'
   const items = applyPartsSource(normalized, partsSource)
   const hasServicePayload = input.services !== undefined || input.service_extra_cents !== undefined
   const serviceExtra = Math.max(0, Math.round(
@@ -294,7 +313,7 @@ export function createOrder(input: OrderInput, operator = '我'): OrderDetail {
     `).run(
       orderNo,
       customer.id,
-      input.staff_id ?? null,
+      staffId,
       input.template_id ?? null,
       input.service_type ?? 'new',
       status,
@@ -371,10 +390,15 @@ export function updateOrder(id: number, input: OrderInput, operator = '我'): Or
         parts_source: PartsSource
         service_extra_cents: number
         labor_fee_cents: number
+        warranty_months: number
         payment_method: string
       }
     | undefined
   if (!old) throw new HttpError(404, '工单不存在')
+  assertOrderScope(id)
+  const scope = currentTenant()?.staffScope ?? 0
+  if (scope && input.staff_id && input.staff_id !== scope) throw new HttpError(403, '员工账号不能将工单改派给他人')
+  const staffId = scope || input.staff_id || null
   const customer = db.prepare('SELECT * FROM active_customers WHERE id = ?').get(input.customer_id) as
     | { id: number; name: string; phone: string; address: string }
     | undefined
@@ -423,7 +447,7 @@ export function updateOrder(id: number, input: OrderInput, operator = '我'): Or
       WHERE id = ?
     `).run(
       customer.id,
-      input.staff_id ?? null,
+      staffId,
       input.template_id ?? null,
       input.service_type ?? 'new',
       status,
@@ -443,7 +467,7 @@ export function updateOrder(id: number, input: OrderInput, operator = '我'): Or
       cost,
       input.payment_method ?? old.payment_method,
       paymentStatus,
-      Math.max(0, Math.round(input.warranty_months ?? 0)),
+      Math.max(0, Math.round(input.warranty_months ?? old.warranty_months)),
       JSON.stringify(checklist),
       JSON.stringify(precheck),
       partsConfirmed,
@@ -493,6 +517,8 @@ export function getOrderDetail(id: number): OrderDetail {
     WHERE o.id = ?
   `).get(id) as (Record<string, unknown> & { checklist_json: string; customer_id: number; staff_id: number | null }) | undefined
   if (!row) throw new HttpError(404, '工单不存在')
+  const scope = currentTenant()?.staffScope
+  if (scope && row.staff_id !== scope) throw new HttpError(403, '只能访问指派给自己的工单')
 
   const items = db.prepare('SELECT * FROM order_items WHERE order_id = ? ORDER BY id').all(id) as unknown as OrderItem[]
   const services = db.prepare('SELECT * FROM order_services WHERE order_id = ? ORDER BY id').all(id) as unknown as OrderService[]
@@ -537,31 +563,35 @@ export function safeParseChecklist(json: string): ChecklistItem[] {
 }
 
 export function changeStatus(id: number, status: OrderStatus, note = '', operator = '我'): OrderDetail {
-  const row = db.prepare('SELECT status FROM active_orders WHERE id = ?').get(id) as { status: OrderStatus } | undefined
-  if (!row) throw new HttpError(404, '工单不存在')
-  if (!ORDER_STATUS_META[status]) throw new HttpError(422, '无效的工单状态')
-  if (row.status === status) return getOrderDetail(id)
-  const now = nowIso()
-  db.prepare(`
-    UPDATE orders SET status = ?, completed_at = CASE WHEN ? = 'completed' THEN COALESCE(completed_at, ?) ELSE completed_at END,
-      updated_at = ? WHERE id = ?
-  `).run(status, status, now, now, id)
-  if (status === 'cancelled') {
-    restoreInventory(id, '取消工单释放库存')
-  } else if (row.status === 'cancelled') {
-    const current = db.prepare('SELECT parts_source, inventory_applied FROM orders WHERE id = ?').get(id) as { parts_source: PartsSource; inventory_applied: number } | undefined
-    if (current && !current.inventory_applied && current.parts_source !== 'customer') {
-      const items = db.prepare('SELECT part_id, qty FROM order_items WHERE order_id = ?').all(id) as StockItem[]
-      deductInventory(id, items, current.parts_source, '恢复工单重新占用库存')
+  return withTransaction(() => {
+    const row = db.prepare('SELECT status FROM active_orders WHERE id = ?').get(id) as { status: OrderStatus } | undefined
+    if (!row) throw new HttpError(404, '工单不存在')
+    assertOrderScope(id)
+    if (!ORDER_STATUS_META[status]) throw new HttpError(422, '无效的工单状态')
+    if (row.status === status) return getOrderDetail(id)
+    const now = nowIso()
+    db.prepare(`
+      UPDATE orders SET status = ?, completed_at = CASE WHEN ? = 'completed' THEN COALESCE(completed_at, ?) ELSE completed_at END,
+        updated_at = ? WHERE id = ?
+    `).run(status, status, now, now, id)
+    if (status === 'cancelled') {
+      restoreInventory(id, '取消工单释放库存')
+    } else if (row.status === 'cancelled') {
+      const current = db.prepare('SELECT parts_source, inventory_applied FROM orders WHERE id = ?').get(id) as { parts_source: PartsSource; inventory_applied: number } | undefined
+      if (current && !current.inventory_applied && current.parts_source !== 'customer') {
+        const items = db.prepare('SELECT part_id, qty FROM order_items WHERE order_id = ?').all(id) as StockItem[]
+        deductInventory(id, items, current.parts_source, '恢复工单重新占用库存')
+      }
     }
-  }
-  touchOrder(id, '状态变更', `${ORDER_STATUS_META[row.status].label} → ${ORDER_STATUS_META[status].label}${note ? ` · ${note}` : ''}`, operator, now)
-  return getOrderDetail(id)
+    touchOrder(id, '状态变更', `${ORDER_STATUS_META[row.status].label} → ${ORDER_STATUS_META[status].label}${note ? ` · ${note}` : ''}`, operator, now)
+    return getOrderDetail(id)
+  })
 }
 
 export function updatePayment(id: number, paidCents: number, method: string): OrderDetail {
   const row = db.prepare('SELECT paid_cents FROM active_orders WHERE id = ?').get(id) as { paid_cents: number } | undefined
   if (!row) throw new HttpError(404, '工单不存在')
+  assertOrderScope(id)
   const target = Math.max(0, Math.round(paidCents))
   const delta = target - row.paid_cents
   if (delta === 0) return getOrderDetail(id)
@@ -581,6 +611,7 @@ export function replacePrecheck(
 ): OrderDetail {
   const row = db.prepare('SELECT id FROM active_orders WHERE id = ?').get(id)
   if (!row) throw new HttpError(404, '工单不存在')
+  assertOrderScope(id)
   const now = nowIso()
   if (partsConfirmed === undefined) {
     db.prepare('UPDATE orders SET precheck_json = ?, parts_confirm_note = ?, updated_at = ? WHERE id = ?')
@@ -599,6 +630,7 @@ export function updateFollowUp(
 ): OrderDetail {
   const row = db.prepare('SELECT id FROM active_orders WHERE id = ?').get(id)
   if (!row) throw new HttpError(404, '工单不存在')
+  assertOrderScope(id)
   const rating = Math.max(0, Math.min(5, Math.round(input.rating)))
   const now = nowIso()
   db.prepare('UPDATE orders SET follow_up_at = ?, follow_up_note = ?, rating = ?, updated_at = ? WHERE id = ?')
@@ -610,36 +642,46 @@ export function updateFollowUp(
 export function replaceChecklist(id: number, checklist: ChecklistItem[]): OrderDetail {
   const row = db.prepare('SELECT id FROM active_orders WHERE id = ?').get(id)
   if (!row) throw new HttpError(404, '工单不存在')
+  assertOrderScope(id)
   const now = nowIso()
   db.prepare('UPDATE orders SET checklist_json = ?, updated_at = ? WHERE id = ?').run(JSON.stringify(checklist), now, id)
   return getOrderDetail(id)
 }
 
 export function softDeleteOrder(id: number): void {
-  const order = db.prepare('SELECT id FROM active_orders WHERE id = ?').get(id)
-  if (!order) throw new HttpError(404, '工单不存在')
-  restoreInventory(id, '删除工单释放库存')
-  const now = nowIso()
-  db.prepare('UPDATE orders SET deleted_at = ?, updated_at = ? WHERE id = ?').run(now, now, id)
+  withTransaction(() => {
+    const order = db.prepare('SELECT id FROM active_orders WHERE id = ?').get(id)
+    if (!order) throw new HttpError(404, '工单不存在')
+    assertOrderScope(id)
+    restoreInventory(id, '删除工单释放库存')
+    const now = nowIso()
+    db.prepare('UPDATE orders SET deleted_at = ?, updated_at = ? WHERE id = ?').run(now, now, id)
+  })
 }
 
 export function restoreOrder(id: number): OrderDetail {
-  const order = db.prepare('SELECT id FROM orders WHERE id = ? AND deleted_at <> ?').get(id, '')
-  if (!order) throw new HttpError(404, '回收站里没有这张工单')
-  db.prepare('UPDATE orders SET deleted_at = ?, updated_at = ? WHERE id = ?').run('', nowIso(), id)
-  const restored = db.prepare('SELECT parts_source, status FROM orders WHERE id = ?').get(id) as { parts_source: PartsSource; status: OrderStatus }
-  if (restored.status !== 'cancelled' && restored.parts_source !== 'customer') {
-    const items = db.prepare('SELECT part_id, qty FROM order_items WHERE order_id = ?').all(id) as StockItem[]
-    deductInventory(id, items, restored.parts_source, '恢复工单占用库存')
-  }
-  return getOrderDetail(id)
+  return withTransaction(() => {
+    const order = db.prepare('SELECT id FROM orders WHERE id = ? AND deleted_at <> ?').get(id, '')
+    if (!order) throw new HttpError(404, '回收站里没有这张工单')
+    assertOrderScope(id)
+    db.prepare('UPDATE orders SET deleted_at = ?, updated_at = ? WHERE id = ?').run('', nowIso(), id)
+    const restored = db.prepare('SELECT parts_source, status FROM orders WHERE id = ?').get(id) as { parts_source: PartsSource; status: OrderStatus }
+    if (restored.status !== 'cancelled' && restored.parts_source !== 'customer') {
+      const items = db.prepare('SELECT part_id, qty FROM order_items WHERE order_id = ?').all(id) as StockItem[]
+      deductInventory(id, items, restored.parts_source, '恢复工单占用库存')
+    }
+    return getOrderDetail(id)
+  })
 }
 
 export function deleteOrder(id: number): string[] {
-  const order = db.prepare('SELECT id FROM orders WHERE id = ?').get(id)
-  if (!order) throw new HttpError(404, '工单不存在')
-  restoreInventory(id, '彻底删除工单释放库存')
-  const files = db.prepare('SELECT stored_name FROM order_media WHERE order_id = ?').all(id) as { stored_name: string }[]
-  db.prepare('DELETE FROM orders WHERE id = ?').run(id)
-  return files.map((f) => f.stored_name)
+  return withTransaction(() => {
+    const order = db.prepare('SELECT id FROM orders WHERE id = ?').get(id)
+    if (!order) throw new HttpError(404, '工单不存在')
+    assertOrderScope(id)
+    restoreInventory(id, '彻底删除工单释放库存')
+    const files = db.prepare('SELECT stored_name FROM order_media WHERE order_id = ?').all(id) as { stored_name: string }[]
+    db.prepare('DELETE FROM orders WHERE id = ?').run(id)
+    return files.map((f) => f.stored_name)
+  })
 }

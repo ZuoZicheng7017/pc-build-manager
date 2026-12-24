@@ -58,6 +58,25 @@ export function extFromMime(mime: string): string {
   return MIME_EXT[mime] ?? ''
 }
 
+/** 通过文件头魔数识别真实媒体类型，防止伪造 Content-Type 上传脚本或 SVG */
+export function sniffMediaMime(head: Buffer): string | null {
+  if (head.length < 12) return null
+  if (head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff) return 'image/jpeg'
+  if (head.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return 'image/png'
+  const ascii = (start: number, end: number) => head.subarray(start, end).toString('latin1')
+  if (ascii(0, 6) === 'GIF87a' || ascii(0, 6) === 'GIF89a') return 'image/gif'
+  if (ascii(0, 4) === 'RIFF' && ascii(8, 12) === 'WEBP') return 'image/webp'
+  if (head.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]))) return 'video/webm'
+  if (ascii(4, 8) === 'ftyp') {
+    const brand = ascii(8, 12)
+    if (/^(heic|heix|hevc|heim|heis|heif|mif1|msf1)/.test(brand)) return 'image/heic'
+    if (brand.startsWith('qt')) return 'video/quicktime'
+    if (brand.startsWith('M4V')) return 'video/x-m4v'
+    return 'video/mp4'
+  }
+  return null
+}
+
 export function fmtCents(cents: number): string {
   return (cents / 100).toFixed(2)
 }

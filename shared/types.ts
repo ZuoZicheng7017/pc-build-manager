@@ -24,11 +24,16 @@ export type MediaCategory = 'before' | 'during' | 'after' | 'serial' | 'signatur
 export type TemplatePurpose = 'office' | 'gaming' | 'design' | 'video' | 'stream' | 'home' | 'other'
 export type TemplateLevel = 'entry' | 'mainstream' | 'high' | 'flagship'
 
+export type AccountRole = 'owner' | 'engineer'
+
 export interface Account {
   id: number
   username: string
   is_admin: number
   status: string
+  role: AccountRole
+  staff_id: number
+  staff_name?: string
   created_at: string
 }
 
@@ -197,6 +202,8 @@ export interface OrderItem {
   note: string
 }
 
+export type TranscodeStatus = 'done' | 'pending' | 'processing' | 'failed'
+
 export interface OrderMedia {
   id: number
   order_id: number
@@ -209,6 +216,8 @@ export interface OrderMedia {
   caption: string
   created_at: string
   url: string
+  transcode_status?: TranscodeStatus
+  transcode_error?: string
 }
 
 export const MEDIA_CATEGORY_LABELS: Record<MediaCategory, string> = {
@@ -300,6 +309,35 @@ export interface OrderDetail extends Order {
   precheck: ChecklistItem[]
 }
 
+/** 公开分享页专用类型：不含成本、毛利、收款流水等内部字段 */
+export interface SharedOrderItem {
+  id?: number
+  name: string
+  spec: string
+  qty: number
+  unit_price_cents: number
+  note: string
+}
+
+export interface SharedOrderService {
+  id?: number
+  name: string
+  price_cents: number
+  qty: number
+  note: string
+}
+
+export interface SharedOrderMedia {
+  id: number
+  kind: MediaKind
+  file_name: string
+  mime: string
+  category: MediaCategory
+  caption: string
+  created_at: string
+  url: string
+}
+
 export interface SharedOrder {
   shop: { name: string; phone: string; address: string }
   order: {
@@ -321,9 +359,9 @@ export interface SharedOrder {
   }
   customer_name: string
   staff_name: string | null
-  services: OrderService[]
-  items: OrderItem[]
-  media: OrderMedia[]
+  services: SharedOrderService[]
+  items: SharedOrderItem[]
+  media: SharedOrderMedia[]
   checklist: { done: number; total: number }
 }
 
@@ -354,10 +392,13 @@ export interface ReportData {
   staff: { id: number; name: string; color: string; count: number; revenueCents: number; commissionCents: number }[]
 }
 
+export type QuoteTemplate = 'classic' | 'minimal' | 'detailed'
+
 export interface Settings {
   shop_name: string
   shop_phone: string
   shop_address: string
+  shop_logo: string
   default_travel_fee_cents: number
   default_warranty_months: number
   default_labor_fee_cents: number
@@ -365,6 +406,54 @@ export interface Settings {
   auto_backup_retention: number
   last_auto_backup_at: string
   ui_mode: 'full' | 'service'
+  desktop_notify_enabled: boolean
+  quote_template: QuoteTemplate
+  quote_note: string
+}
+
+export type PurchaseStatus = 'ordered' | 'arrived' | 'cancelled'
+
+export interface PurchaseOrderItem {
+  id?: number
+  purchase_id?: number
+  part_id: number
+  part_name?: string
+  part_category?: string
+  part_spec?: string
+  qty: number
+  cost_cents: number
+  received_qty: number
+  note: string
+}
+
+export interface PurchaseOrder {
+  id: number
+  po_no: string
+  supplier: string
+  status: PurchaseStatus
+  ordered_at: string
+  expected_at: string
+  arrived_at: string
+  total_cents: number
+  paid_cents: number
+  payment_status: PaymentStatus
+  note: string
+  created_at: string
+  updated_at: string
+  items?: PurchaseOrderItem[]
+  item_count?: number
+}
+
+export interface PurchaseSummary {
+  suppliers: {
+    supplier: string
+    orders: number
+    total_cents: number
+    paid_cents: number
+    unpaid_cents: number
+    last_at: string
+  }[]
+  totals: { orders: number; total_cents: number; paid_cents: number; unpaid_cents: number }
 }
 
 export interface DashboardData {

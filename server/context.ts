@@ -9,6 +9,8 @@ export interface Tenant {
   dataDir: string
   uploadDir: string
   backupDir: string
+  /** 员工账号登录时只允许访问指派给该员工的工单；老板账号为 null */
+  staffScope: number | null
 }
 
 const storage = new AsyncLocalStorage<Tenant>()

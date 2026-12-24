@@ -1,6 +1,10 @@
 import { spawn } from 'node:child_process'
 import fs from 'node:fs'
 import ffmpegInstaller from '@ffmpeg-installer/ffmpeg'
+import { db, nowIso } from './db'
+import type { Tenant } from './context'
+import { runWithTenant } from './context'
+import { removeUpload, resolveUpload } from './helpers'
 
 function binary(): string {
   const configured = process.env.FFMPEG_PATH
@@ -56,4 +60,71 @@ export function transcodeVideo(input: string, output: string): Promise<void> {
       else reject(new Error(stderr.slice(-800) || `ffmpeg 退出码 ${code}`))
     })
   })
+}
+
+/**
+ * 视频转码异步队列：上传请求立即返回，后台单并发顺序转码并更新媒体状态。
+ * 保留请求时的租户上下文，避免异步任务丢失账户隔离。
+ */
+const queue: (() => Promise<void>)[] = []
+const scheduled = new Set<number>()
+let running = false
+
+export interface VideoTranscodeJob {
+  mediaId: number
+  tenant: Tenant
+  originalStored: string
+  convertedStored: string
+  originalFileName: string
+}
+
+export function queueVideoTranscode(job: VideoTranscodeJob): void {
+  if (scheduled.has(job.mediaId)) return
+  scheduled.add(job.mediaId)
+  queue.push(async () => {
+    try {
+      const original = resolveUpload(job.originalStored)
+      const converted = resolveUpload(job.convertedStored)
+      runWithTenant(job.tenant, () => {
+        db.prepare("UPDATE order_media SET transcode_status = 'processing' WHERE id = ?").run(job.mediaId)
+      })
+      await transcodeVideo(original, converted)
+      runWithTenant(job.tenant, () => {
+        const row = db.prepare('SELECT order_id FROM order_media WHERE id = ?').get(job.mediaId) as { order_id: number } | undefined
+        if (!row) {
+          removeUpload(job.convertedStored)
+          return
+        }
+        const baseName = job.originalFileName.replace(/\.[^.]+$/, '') || 'video'
+        db.prepare(`
+          UPDATE order_media SET stored_name = ?, file_name = ?, mime = 'video/mp4', size = ?,
+            transcode_status = 'done', transcode_error = '' WHERE id = ?
+        `).run(job.convertedStored, `${baseName}.mp4`, fs.statSync(converted).size, job.mediaId)
+        removeUpload(job.originalStored)
+        db.prepare('INSERT INTO order_logs (order_id, action, detail, operator, created_at) VALUES (?, ?, ?, ?, ?)')
+          .run(row.order_id, '视频转码完成', '已转换为 H.264 MP4', '系统', nowIso())
+      })
+    } catch (err) {
+      const message = err instanceof Error ? err.message : '转码失败'
+      console.error('[video transcode]', err)
+      try { removeUpload(job.convertedStored) } catch { /* ignore */ }
+      runWithTenant(job.tenant, () => {
+        db.prepare("UPDATE order_media SET transcode_status = 'failed', transcode_error = ? WHERE id = ?")
+          .run(message.slice(0, 300), job.mediaId)
+      })
+    } finally {
+      scheduled.delete(job.mediaId)
+    }
+  })
+  void drainQueue()
+}
+
+async function drainQueue(): Promise<void> {
+  if (running) return
+  running = true
+  while (queue.length > 0) {
+    const task = queue.shift()!
+    try { await task() } catch (err) { console.error('[video queue]', err) }
+  }
+  running = false
 }

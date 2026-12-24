@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import dayjs from 'dayjs'
-import { CalendarDays, ChevronLeft, ChevronRight, Clock3, MapPin, Plus } from 'lucide-react'
+import { CalendarDays, ChevronLeft, ChevronRight, Clock3, ListOrdered, MapPin, Navigation, Plus } from 'lucide-react'
+import { groupByArea, mapSearchUrl } from '../lib/route'
 import type { Order } from '../../shared/types'
 import { ORDER_STATUS_META } from '../../shared/types'
 import { api } from '../lib/api'
@@ -16,6 +17,7 @@ export default function Calendar() {
   useDocTitle('日程')
   const [cursor, setCursor] = useState(dayjs().startOf('month'))
   const [selected, setSelected] = useState(dayjs().format('YYYY-MM-DD'))
+  const [routeMode, setRouteMode] = useState(false)
 
   const gridStart = cursor.startOf('month').startOf('week')
   const days = useMemo(() => Array.from({ length: 42 }, (_, i) => gridStart.add(i, 'day')), [gridStart.valueOf()])
@@ -41,6 +43,7 @@ export default function Calendar() {
   }, [data])
 
   const selectedOrders = grouped.get(selected) ?? []
+  const areaGroups = useMemo(() => groupByArea(selectedOrders), [selectedOrders])
   const monthOrders = (data?.items ?? []).filter((o) => o.appointment_at.slice(0, 7) === cursor.format('YYYY-MM') && o.status !== 'cancelled')
   const completed = monthOrders.filter((o) => o.status === 'completed' || o.status === 'after_sales')
   const revenue = completed.reduce((sum, o) => sum + o.total_cents, 0)
@@ -135,38 +138,78 @@ export default function Calendar() {
       </div>
 
       <div className="card mt-4 p-4 sm:p-5">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900"><CalendarDays size={15} className="text-brand-500" />{dayjs(selected).format('M 月 D 日')} {selected === today ? '· 今天' : ''}</h2>
-            <p className="mt-0.5 text-[11px] text-slate-400">{selectedOrders.length} 单安排</p>
+            <p className="mt-0.5 text-[11px] text-slate-400">{selectedOrders.length} 单安排{selectedOrders.length > 0 && routeMode ? ` · ${areaGroups.length} 个区域` : ''}</p>
           </div>
-          <Link to={`/orders/new?appointment=${selected}T10:00`} className="text-xs font-medium text-brand-600 hover:text-brand-700">+ 安排到这天</Link>
+          <div className="flex items-center gap-2">
+            {selectedOrders.length > 1 && (
+              <Button size="sm" variant={routeMode ? 'soft' : 'secondary'} onClick={() => setRouteMode((v) => !v)}>
+                <ListOrdered size={13} /> {routeMode ? '按时间排序' : '按区域排路线'}
+              </Button>
+            )}
+            <Link to={`/orders/new?appointment=${selected}T10:00`} className="text-xs font-medium text-brand-600 hover:text-brand-700">+ 安排到这天</Link>
+          </div>
         </div>
 
         {selectedOrders.length === 0 ? (
           <EmptyState icon={<CalendarDays size={20} />} title="这一天没有安排" description="点击其他日期查看，或者新建一单。" className="py-8" />
+        ) : routeMode ? (
+          <div className="mt-3 space-y-4">
+            {areaGroups.map((group, groupIndex) => (
+              <div key={group.area}>
+                <div className="mb-1.5 flex items-center gap-2">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-50 text-[10px] font-semibold text-brand-600">{groupIndex + 1}</span>
+                  <span className="text-xs font-semibold text-slate-700">{group.area}</span>
+                  <span className="text-[10px] text-slate-400">{group.orders.length} 单 · 建议同一区域连续上门</span>
+                </div>
+                <div className="space-y-2">
+                  {group.orders.map((order) => <OrderRow key={order.id} order={order} />)}
+                </div>
+              </div>
+            ))}
+          </div>
         ) : (
           <div className="mt-3 space-y-2">
-            {selectedOrders.map((order) => (
-              <Link key={order.id} to={`/orders/${order.id}`} className="flex items-center gap-3 rounded-xl border border-slate-100 px-3 py-2.5 transition hover:border-slate-200 hover:bg-slate-50/60">
-                <div className="w-12 shrink-0 text-center">
-                  <p className="tabular text-[13px] font-semibold text-slate-900">{order.appointment_at.slice(11, 16)}</p>
-                  <p className="text-[9px] text-slate-400">{order.service_type === 'new' ? '装机' : '服务'}</p>
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-medium text-slate-800">{order.customer_name}</span>
-                    <StatusBadge status={order.status} />
-                  </div>
-                  <p className="mt-1 flex items-center gap-1 truncate text-[10px] text-slate-400"><MapPin size={10} />{order.address}</p>
-                  <p className="mt-0.5 flex items-center gap-1 text-[10px] text-slate-400"><Clock3 size={10} />{order.service_count ? `${order.service_count} 项服务` : ''}{(order.item_count ?? 0) > 0 ? ` · ${order.item_count} 项配件` : ''}</p>
-                </div>
-                <span className="tabular shrink-0 text-xs font-medium text-slate-700">{money(order.total_cents)}</span>
-              </Link>
-            ))}
+            {selectedOrders.map((order) => <OrderRow key={order.id} order={order} />)}
           </div>
         )}
       </div>
+    </div>
+  )
+}
+
+function OrderRow({ order }: { order: Order }) {
+  return (
+    <div className="flex items-center gap-2 rounded-xl border border-slate-100 pr-3 transition hover:border-slate-200 hover:bg-slate-50/60">
+      <Link to={`/orders/${order.id}`} className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2.5">
+        <div className="w-12 shrink-0 text-center">
+          <p className="tabular text-[13px] font-semibold text-slate-900">{order.appointment_at.slice(11, 16)}</p>
+          <p className="text-[9px] text-slate-400">{order.service_type === 'new' ? '装机' : '服务'}</p>
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-medium text-slate-800">{order.customer_name}</span>
+            <StatusBadge status={order.status} />
+          </div>
+          <p className="mt-1 flex items-center gap-1 truncate text-[10px] text-slate-400"><MapPin size={10} />{order.address}</p>
+          <p className="mt-0.5 flex items-center gap-1 text-[10px] text-slate-400"><Clock3 size={10} />{order.service_count ? `${order.service_count} 项服务` : ''}{(order.item_count ?? 0) > 0 ? ` · ${order.item_count} 项配件` : ''}</p>
+        </div>
+        <span className="tabular shrink-0 text-xs font-medium text-slate-700">{money(order.total_cents)}</span>
+      </Link>
+      {order.address && (
+        <a
+          href={mapSearchUrl(order.address)}
+          target="_blank"
+          rel="noreferrer"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-400 transition hover:border-brand-200 hover:text-brand-600"
+          title="在地图中搜索该地址"
+          aria-label="在地图中搜索该地址"
+        >
+          <Navigation size={14} />
+        </a>
+      )}
     </div>
   )
 }

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { db, nowIso } from '../db'
 import { HttpError, queryStr, readJson, sendJson, sendNoContent, validate, type Ctx, type Router } from '../http'
+import { currentTenant } from '../context'
 import type { Customer, CustomerAddress } from '../../shared/types'
 
 const customerSchema = z.object({
@@ -49,11 +50,13 @@ function listCustomers(ctx: Ctx): void {
     where.push('c.level = ?')
     params.push(level)
   }
+  const scope = currentTenant()?.staffScope ?? 0
+  const scopeCond = scope ? ` AND o.staff_id = ${Number(scope)}` : ''
   const rows = db.prepare(`
     SELECT c.*,
-      (SELECT COUNT(*) FROM active_orders o WHERE o.customer_id = c.id) AS order_count,
-      (SELECT COALESCE(SUM(o.total_cents), 0) FROM active_orders o WHERE o.customer_id = c.id AND o.status IN ('completed', 'after_sales')) AS total_spent_cents,
-      (SELECT MAX(o.appointment_at) FROM active_orders o WHERE o.customer_id = c.id) AS last_order_at
+      (SELECT COUNT(*) FROM active_orders o WHERE o.customer_id = c.id${scopeCond}) AS order_count,
+      (SELECT COALESCE(SUM(o.total_cents), 0) FROM active_orders o WHERE o.customer_id = c.id AND o.status IN ('completed', 'after_sales')${scopeCond}) AS total_spent_cents,
+      (SELECT MAX(o.appointment_at) FROM active_orders o WHERE o.customer_id = c.id${scopeCond}) AS last_order_at
     FROM active_customers c
     WHERE ${where.join(' AND ')}
     ORDER BY COALESCE(last_order_at, c.updated_at) DESC, c.id DESC
@@ -64,20 +67,22 @@ function listCustomers(ctx: Ctx): void {
 function customerDetail(ctx: Ctx): void {
   const id = Number(ctx.params.id)
   const customer = getCustomer(id)
+  const scope = currentTenant()?.staffScope ?? 0
+  const scopeCond = scope ? ` AND o.staff_id = ${Number(scope)}` : ''
   const orders = db.prepare(`
     SELECT o.*, s.name AS staff_name,
       (SELECT COUNT(*) FROM order_items i WHERE i.order_id = o.id) AS item_count,
       (SELECT COUNT(*) FROM order_media m WHERE m.order_id = o.id) AS media_count
     FROM active_orders o LEFT JOIN staff s ON s.id = o.staff_id
-    WHERE o.customer_id = ? ORDER BY o.appointment_at DESC, o.id DESC
+    WHERE o.customer_id = ?${scopeCond} ORDER BY o.appointment_at DESC, o.id DESC
   `).all(id)
   const stats = db.prepare(`
     SELECT COUNT(*) AS order_count,
-      COALESCE(SUM(CASE WHEN status IN ('completed', 'after_sales') THEN total_cents ELSE 0 END), 0) AS total_spent_cents,
-      COALESCE(SUM(CASE WHEN status IN ('completed', 'after_sales') THEN 1 ELSE 0 END), 0) AS completed_count,
-      MIN(appointment_at) AS first_order_at,
-      MAX(appointment_at) AS last_order_at
-    FROM active_orders WHERE customer_id = ?
+      COALESCE(SUM(CASE WHEN o.status IN ('completed', 'after_sales') THEN o.total_cents ELSE 0 END), 0) AS total_spent_cents,
+      COALESCE(SUM(CASE WHEN o.status IN ('completed', 'after_sales') THEN 1 ELSE 0 END), 0) AS completed_count,
+      MIN(o.appointment_at) AS first_order_at,
+      MAX(o.appointment_at) AS last_order_at
+    FROM active_orders o WHERE o.customer_id = ?${scopeCond}
   `).get(id)
   const addresses = db.prepare('SELECT * FROM customer_addresses WHERE customer_id = ? ORDER BY is_default DESC, id').all(id)
   sendJson(ctx.res, { ...customer, orders, stats, addresses })

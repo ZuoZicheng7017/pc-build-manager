@@ -6,7 +6,7 @@ import { pipeline } from 'node:stream/promises'
 import { z } from 'zod'
 import { db, nowIso, touchOrder } from '../db'
 import { HttpError, queryInt, queryStr, readJson, sendJson, sendNoContent, validate, type Ctx, type Router } from '../http'
-import { ensureMonthDir, extFromMime, mimeFromName, removeUpload, resolveUpload } from '../helpers'
+import { ensureMonthDir, extFromMime, mimeFromName, removeUpload, resolveUpload, sniffMediaMime } from '../helpers'
 import {
   addPayment,
   changeStatus,
@@ -24,10 +24,10 @@ import {
 } from '../services/orders'
 import { MEDIA_CATEGORIES, ORDER_STATUSES, type ChecklistItem, type MediaCategory, type OrderStatus, type PaymentKind, type SharedOrder } from '../../shared/types'
 import { getSettingsMap } from '../db'
-import { buildQuotePdf } from '../pdf'
+import { buildAcceptancePdf, buildQuotePdf } from '../pdf'
 import { buildAcceptanceDocx } from '../word'
-import { hasFfmpeg, transcodeVideo } from '../video'
-import { registerShare, unregisterShare, shareAccount, getAccount, tenantFor } from '../accounts'
+import { hasFfmpeg, queueVideoTranscode } from '../video'
+import { registerShare, unregisterShare, recordShareView, shareAccount, getAccount, storageAccountId, tenantFor } from '../accounts'
 import { currentTenant, runWithTenant } from '../context'
 import { ZipArchive } from 'archiver'
 
@@ -105,6 +105,12 @@ function listOrders(ctx: Ctx): void {
 
   const where: string[] = ['1 = 1']
   const params: (string | number)[] = []
+  const staffScope = currentTenant()?.staffScope ?? 0
+  if (staffScope) {
+    // 员工账号只能看指派给自己的工单
+    where.push('o.staff_id = ?')
+    params.push(staffScope)
+  }
   if (q) {
     where.push('(o.order_no LIKE ? OR c.name LIKE ? OR c.phone LIKE ? OR o.address LIKE ? OR o.description LIKE ?)')
     const like = `%${q}%`
@@ -117,7 +123,7 @@ function listOrders(ctx: Ctx): void {
       params.push(...list)
     }
   }
-  if (staffId) {
+  if (staffId && !staffScope) {
     where.push('o.staff_id = ?')
     params.push(staffId)
   }
@@ -185,14 +191,36 @@ async function uploadMedia(ctx: Ctx): Promise<void> {
   const storedName = `${month}/${randomUUID()}.${ext}`
   const target = resolveUpload(storedName)
   let size = 0
+  let checked = false
+  const head: Buffer[] = []
+  const checkHead = (): boolean => {
+    checked = true
+    const actual = sniffMediaMime(Buffer.concat(head))
+    return Boolean(actual && actual.split('/')[0] === kind)
+  }
   const limiter = new Transform({
     transform(chunk, _enc, cb) {
-      size += chunk.length
+      const buf = chunk as Buffer
+      if (!checked) {
+        head.push(buf)
+        if (Buffer.concat(head).length >= 12 && !checkHead()) {
+          cb(new HttpError(415, '文件内容与声明的图片/视频格式不符'))
+          return
+        }
+      }
+      size += buf.length
       if (size > limit) {
         cb(new HttpError(413, `文件超过 ${Math.round(limit / 1024 / 1024)}MB 上限`))
         return
       }
-      cb(null, chunk)
+      cb(null, buf)
+    },
+    flush(cb) {
+      if (!checked && !checkHead()) {
+        cb(new HttpError(415, '文件内容与声明的图片/视频格式不符'))
+        return
+      }
+      cb()
     },
   })
 
@@ -207,49 +235,47 @@ async function uploadMedia(ctx: Ctx): Promise<void> {
     throw new HttpError(400, '没有收到文件内容')
   }
 
-  // 手机视频常见 HEVC/H.265 / MOV / 10-bit，浏览器只有声音没有画面。
-  // 统一转成 H.264 + AAC 的 MP4；转码失败时保留原文件，至少可下载。
-  let finalStoredName = storedName
-  let finalFileName = fileName
-  let finalMime = resolvedMime
-  let finalSize = size
-  if (kind === 'video' && hasFfmpeg()) {
-    const convertedStored = `${month}/${randomUUID()}.mp4`
-    const convertedTarget = resolveUpload(convertedStored)
-    try {
-      await transcodeVideo(target, convertedTarget)
-      try { fs.unlinkSync(target) } catch { /* ignore */ }
-      finalStoredName = convertedStored
-      finalFileName = `${fileName.replace(/\.[^.]+$/, '') || 'video'}.mp4`
-      finalMime = 'video/mp4'
-      finalSize = fs.statSync(convertedTarget).size
-    } catch (err) {
-      console.error('[video transcode]', err)
-      try { fs.unlinkSync(convertedTarget) } catch { /* ignore */ }
-    }
-  }
-
+  // 视频转码改为后台队列执行，上传请求不再长时间阻塞；失败时保留原文件可下载
   const caption = (queryStr(url, 'caption') || '').slice(0, 200)
   const categoryInput = queryStr(url, 'category')
   const category: MediaCategory = (MEDIA_CATEGORIES as string[]).includes(categoryInput) ? categoryInput as MediaCategory : 'during'
+  const needTranscode = kind === 'video' && hasFfmpeg()
+  const transcodeStatus = needTranscode ? 'pending' : 'done'
   const now = nowIso()
   const info = db.prepare(`
-    INSERT INTO order_media (order_id, kind, file_name, stored_name, mime, size, category, caption, created_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `).run(orderId, kind, finalFileName, finalStoredName, finalMime, finalSize, category, caption, now)
-  touchOrder(orderId, kind === 'video' ? '上传现场视频' : '上传现场图片', finalFileName, '我', now)
+    INSERT INTO order_media (order_id, kind, file_name, stored_name, mime, size, category, caption, created_at, transcode_status)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(orderId, kind, fileName, storedName, resolvedMime, size, category, caption, now, transcodeStatus)
+  const mediaId = Number(info.lastInsertRowid)
+  touchOrder(orderId, kind === 'video' ? '上传现场视频' : '上传现场图片', fileName, '我', now)
+  if (needTranscode) {
+    const tenant = currentTenant()
+    if (tenant) {
+      queueVideoTranscode({
+        mediaId,
+        tenant,
+        originalStored: storedName,
+        convertedStored: `${month}/${randomUUID()}.mp4`,
+        originalFileName: fileName,
+      })
+    } else {
+      db.prepare("UPDATE order_media SET transcode_status = 'failed', transcode_error = '缺少账户上下文' WHERE id = ?").run(mediaId)
+    }
+  }
   sendJson(res, {
-    id: Number(info.lastInsertRowid),
+    id: mediaId,
     order_id: orderId,
     kind,
-    file_name: finalFileName,
-    stored_name: finalStoredName,
-    mime: finalMime,
-    size: finalSize,
+    file_name: fileName,
+    stored_name: storedName,
+    mime: resolvedMime,
+    size,
     category,
     caption,
     created_at: now,
-    url: `/uploads/${finalStoredName}`,
+    url: `/uploads/${storedName}`,
+    transcode_status: transcodeStatus,
+    transcode_error: '',
   }, 201)
 }
 
@@ -304,6 +330,19 @@ async function quotePdf(ctx: Ctx): Promise<void> {
   ctx.res.end(buffer)
 }
 
+async function acceptancePdf(ctx: Ctx): Promise<void> {
+  const order = getOrderDetail(Number(ctx.params.id))
+  const settings = getSettingsMap()
+  const buffer = await buildAcceptancePdf(order, settings as unknown as Parameters<typeof buildAcceptancePdf>[1])
+  ctx.res.writeHead(200, {
+    'Content-Type': 'application/pdf',
+    'Content-Disposition': `attachment; filename="${order.order_no}-acceptance.pdf"`,
+    'Content-Length': buffer.length,
+    'Cache-Control': 'no-store',
+  })
+  ctx.res.end(buffer)
+}
+
 function createShare(ctx: Ctx): void {
   const orderId = Number(ctx.params.id)
   const order = db.prepare('SELECT id, share_token FROM active_orders WHERE id = ?').get(orderId) as { id: number; share_token: string | null } | undefined
@@ -311,10 +350,13 @@ function createShare(ctx: Ctx): void {
   const token = order.share_token || randomUUID()
   if (!order.share_token) db.prepare('UPDATE orders SET share_token = ?, updated_at = ? WHERE id = ?').run(token, nowIso(), orderId)
   const tenant = currentTenant()
+  const account = tenant ? getAccount(tenant.accountId) : undefined
   const days = Math.max(0, Number(queryStr(ctx.url, 'expires') || 0))
   const expiresAt = days > 0 ? new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString() : ''
-  if (tenant) registerShare(token, tenant.accountId, orderId, expiresAt)
-  sendJson(ctx.res, { token, expires_at: expiresAt })
+  const maxViews = Math.max(0, Math.floor(Number(queryStr(ctx.url, 'maxViews') || 0)))
+  // 员工账号共享主账户存储，分享归属必须记到存储账户上
+  if (tenant && account) registerShare(token, storageAccountId(account), orderId, expiresAt, maxViews)
+  sendJson(ctx.res, { token, expires_at: expiresAt, max_views: maxViews })
 }
 
 function revokeShare(ctx: Ctx): void {
@@ -333,6 +375,7 @@ function publicShare(ctx: Ctx): void {
   if (!mapped) throw new HttpError(404, '分享链接不存在或已失效')
   const account = getAccount(mapped.accountId)
   if (!account || account.status !== 'active') throw new HttpError(404, '分享链接不存在或已失效')
+  recordShareView(token)
   runWithTenant(tenantFor(account), () => renderPublicShare(ctx, mapped.orderId, token))
 }
 
@@ -360,9 +403,34 @@ function renderPublicShare(ctx: Ctx, orderId: number, shareToken: string): void 
     },
     customer_name: detail.customer_name ?? detail.contact_name,
     staff_name: detail.staff_name ?? null,
-    services: detail.services,
-    items: detail.items,
-    media: detail.media.map((item) => ({ ...item, url: `${item.url}?share=${encodeURIComponent(shareToken)}` })),
+    services: detail.services.map((s) => ({
+      id: s.id,
+      name: s.name,
+      price_cents: s.price_cents,
+      qty: s.qty,
+      note: s.note,
+    })),
+    items: detail.items.map((i) => ({
+      id: i.id,
+      name: i.name,
+      spec: i.spec,
+      qty: i.qty,
+      unit_price_cents: i.unit_price_cents,
+      note: i.note,
+    })),
+    // 未完成转码/转码失败的视频不展示给客户，避免黑屏或不可播放
+    media: detail.media
+      .filter((item) => item.kind !== 'video' || !item.transcode_status || item.transcode_status === 'done')
+      .map((item) => ({
+        id: item.id,
+        kind: item.kind,
+        file_name: item.file_name,
+        mime: item.mime,
+        category: item.category,
+        caption: item.caption,
+        created_at: item.created_at,
+        url: `${item.url}?share=${encodeURIComponent(shareToken)}`,
+      })),
     checklist: {
       done: detail.checklist.filter((item) => item.done).length,
       total: detail.checklist.length,
@@ -478,6 +546,7 @@ export function registerOrderRoutes(router: Router): void {
   router.post('/api/orders/:id/media', uploadMedia)
   router.get('/api/orders/:id/media.zip', downloadMedia)
   router.get('/api/orders/:id/quote.pdf', quotePdf)
+  router.get('/api/orders/:id/acceptance.pdf', acceptancePdf)
   router.get('/api/orders/:id/print.docx', acceptanceDocx)
   router.post('/api/orders/:id/share', createShare)
   router.delete('/api/orders/:id/share', revokeShare)

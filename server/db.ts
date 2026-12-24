@@ -270,6 +270,47 @@ CREATE TABLE IF NOT EXISTS settings (
   value TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS purchase_orders (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  po_no TEXT NOT NULL UNIQUE,
+  supplier TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'ordered',
+  ordered_at TEXT NOT NULL DEFAULT '',
+  expected_at TEXT NOT NULL DEFAULT '',
+  arrived_at TEXT NOT NULL DEFAULT '',
+  total_cents INTEGER NOT NULL DEFAULT 0,
+  paid_cents INTEGER NOT NULL DEFAULT 0,
+  payment_status TEXT NOT NULL DEFAULT 'unpaid',
+  note TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS purchase_order_items (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  purchase_id INTEGER NOT NULL REFERENCES purchase_orders(id) ON DELETE CASCADE,
+  part_id INTEGER NOT NULL REFERENCES parts(id) ON DELETE RESTRICT,
+  qty INTEGER NOT NULL DEFAULT 1,
+  cost_cents INTEGER NOT NULL DEFAULT 0,
+  received_qty INTEGER NOT NULL DEFAULT 0,
+  note TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS purchase_payments (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  purchase_id INTEGER NOT NULL REFERENCES purchase_orders(id) ON DELETE CASCADE,
+  amount_cents INTEGER NOT NULL DEFAULT 0,
+  method TEXT NOT NULL DEFAULT 'wechat',
+  note TEXT NOT NULL DEFAULT '',
+  paid_at TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS schema_migrations (
+  version INTEGER PRIMARY KEY,
+  applied_at TEXT NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status);
 CREATE INDEX IF NOT EXISTS idx_orders_appointment ON orders(appointment_at);
 CREATE INDEX IF NOT EXISTS idx_orders_customer ON orders(customer_id);
@@ -283,6 +324,8 @@ CREATE INDEX IF NOT EXISTS idx_order_payments_order ON order_payments(order_id);
 CREATE INDEX IF NOT EXISTS idx_customer_addresses_customer ON customer_addresses(customer_id);
 CREATE INDEX IF NOT EXISTS idx_stock_movements_part ON stock_movements(part_id);
 CREATE INDEX IF NOT EXISTS idx_stock_movements_order ON stock_movements(order_id);
+CREATE INDEX IF NOT EXISTS idx_purchase_items_purchase ON purchase_order_items(purchase_id);
+CREATE INDEX IF NOT EXISTS idx_purchase_orders_supplier ON purchase_orders(supplier);
 `)
 
 // 轻量迁移：老数据库没有 parts_source 时补列（旧单默认视为我方提供配件）
@@ -306,6 +349,8 @@ ensureColumn('orders', 'deleted_at', "TEXT NOT NULL DEFAULT ''")
 ensureColumn('orders', 'inventory_applied', 'INTEGER NOT NULL DEFAULT 0')
 ensureColumn('customers', 'deleted_at', "TEXT NOT NULL DEFAULT ''")
 ensureColumn('parts', 'deleted_at', "TEXT NOT NULL DEFAULT ''")
+ensureColumn('order_media', 'transcode_status', "TEXT NOT NULL DEFAULT 'done'")
+ensureColumn('order_media', 'transcode_error', "TEXT NOT NULL DEFAULT ''")
 // 未删除工单视图：列表、报表、提醒都只看 active_orders；回收站直接查 orders
 db.exec("DROP VIEW IF EXISTS active_orders")
 db.exec("CREATE VIEW active_orders AS SELECT * FROM orders WHERE deleted_at = ''")
@@ -399,6 +444,10 @@ const DEFAULT_SETTINGS: Record<string, string> = {
   auto_backup_retention: '7',
   last_auto_backup_at: '',
   ui_mode: 'full',
+  desktop_notify_enabled: '0',
+  shop_logo: '',
+  quote_template: 'classic',
+  quote_note: '',
 }
 
 function ensureDefaultSettings(conn: DatabaseSync = db): void {
@@ -792,8 +841,37 @@ function demoPhotoSvg(t: { bg1: string; bg2: string; accent: string; title: stri
 }
 
 ensureDefaultSettings()
+
+/**
+ * 结构迁移登记：建表与补列都在上方以幂等方式完成（IF NOT EXISTS / ensureColumn），
+ * 这里把已经落地的结构版本写入 schema_migrations，方便排查数据库版本。
+ */
+function recordMigrations(): void {
+  const migrations: { version: number; name: string }[] = [
+    { version: 1, name: '基础业务表、索引与默认设置' },
+    { version: 2, name: '收款流水、采购单、账户角色、分享次数、视频转码状态' },
+  ]
+  const insert = db.prepare('INSERT OR IGNORE INTO schema_migrations (version, applied_at) VALUES (?, ?)')
+  const appliedAt = nowIso()
+  for (const migration of migrations) insert.run(migration.version, appliedAt)
+}
+recordMigrations()
+
 // 默认空库启动；如需演示数据，首次启动前设置 SEED_DEMO=1
 if (process.env.SEED_DEMO === '1') seedDatabase()
+
+/** 统一事务包装：跨表写入要么全部成功，要么全部回滚（自动适配当前租户库） */
+export function withTransaction<T>(fn: () => T): T {
+  db.exec('BEGIN')
+  try {
+    const result = fn()
+    db.exec('COMMIT')
+    return result
+  } catch (err) {
+    try { db.exec('ROLLBACK') } catch { /* ignore */ }
+    throw err
+  }
+}
 
 export function touchOrder(orderId: number, action: string, detail: string, operator = '我', at = nowIso()): void {
   db.prepare('INSERT INTO order_logs (order_id, action, detail, operator, created_at) VALUES (?, ?, ?, ?, ?)').run(orderId, action, detail, operator, at)

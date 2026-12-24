@@ -3,29 +3,52 @@ import path from 'node:path'
 import { createReadStream } from 'node:fs'
 import { z } from 'zod'
 import { DATA_DIR, UPLOAD_DIR, db, getSettingsMap, nowIso, writeSetting } from '../db'
-import { readJson, sendJson, validate, type Ctx, type Router } from '../http'
+import { HttpError, readJson, sendJson, validate, type Ctx, type Router } from '../http'
 import { currentTenant } from '../context'
 import { BACKUP_DIR, createBackupZip, runAutoBackup } from '../backup'
-import type { Settings } from '../../shared/types'
+import { exportShares, getAccount, importShares, storageAccountId } from '../accounts'
+import { sniffMediaMime } from '../helpers'
+import type { QuoteTemplate, Settings } from '../../shared/types'
+
+const PROCESS_STARTED_AT = new Date(Date.now() - process.uptime() * 1000).toISOString()
 
 const settingsSchema = z.object({
   shop_name: z.string().trim().max(100).optional(),
   shop_phone: z.string().trim().max(40).optional(),
   shop_address: z.string().trim().max(200).optional(),
+  shop_logo: z.string().trim().max(300).optional(),
   default_travel_fee_cents: z.coerce.number().int().min(0).max(100_000_000).optional(),
   default_warranty_months: z.coerce.number().int().min(0).max(240).optional(),
   default_labor_fee_cents: z.coerce.number().int().min(0).max(100_000_000).optional(),
   auto_backup_enabled: z.boolean().optional(),
   auto_backup_retention: z.coerce.number().int().min(1).max(60).optional(),
   ui_mode: z.enum(['full', 'service']).optional(),
+  desktop_notify_enabled: z.boolean().optional(),
+  quote_template: z.enum(['classic', 'minimal', 'detailed']).optional(),
+  quote_note: z.string().trim().max(2000).optional(),
 })
+
+const EXPORT_TABLES = [
+  'staff', 'customers', 'customer_addresses', 'parts', 'part_prices', 'stock_movements',
+  'templates', 'template_items', 'service_items', 'orders', 'order_items', 'order_services',
+  'order_payments', 'order_media', 'order_logs', 'purchase_orders', 'purchase_order_items',
+  'purchase_payments', 'settings',
+]
+
+const LOGO_EXT: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+}
 
 function currentSettings(): Settings {
   const m = getSettingsMap()
+  const template: QuoteTemplate = m.quote_template === 'minimal' || m.quote_template === 'detailed' ? m.quote_template : 'classic'
   return {
     shop_name: m.shop_name,
     shop_phone: m.shop_phone,
     shop_address: m.shop_address,
+    shop_logo: m.shop_logo || '',
     default_travel_fee_cents: Number(m.default_travel_fee_cents),
     default_warranty_months: Number(m.default_warranty_months),
     default_labor_fee_cents: Number(m.default_labor_fee_cents),
@@ -33,6 +56,9 @@ function currentSettings(): Settings {
     auto_backup_retention: Number(m.auto_backup_retention || 7),
     last_auto_backup_at: m.last_auto_backup_at || '',
     ui_mode: m.ui_mode === 'service' ? 'service' : 'full',
+    desktop_notify_enabled: m.desktop_notify_enabled === '1',
+    quote_template: template,
+    quote_note: m.quote_note || '',
   }
 }
 
@@ -52,15 +78,52 @@ function updateSettings(ctx: Ctx): Promise<void> | void {
   })()
 }
 
+/** 上传店铺 Logo（用于报价单/验收单 PDF） */
+async function uploadLogo(ctx: Ctx): Promise<void> {
+  const tenant = currentTenant()
+  if (!tenant) throw new HttpError(401, '请先登录')
+  const mime = String(ctx.req.headers['content-type'] ?? '').split(';')[0].trim().toLowerCase()
+  if (!LOGO_EXT[mime]) throw new HttpError(415, '仅支持 JPG / PNG / WebP 图片')
+  const limit = 2 * 1024 * 1024
+  const chunks: Buffer[] = []
+  let size = 0
+  for await (const chunk of ctx.req) {
+    const buf = chunk as Buffer
+    size += buf.length
+    if (size > limit) throw new HttpError(413, 'Logo 图片不能超过 2MB')
+    chunks.push(buf)
+  }
+  if (size === 0) throw new HttpError(400, '没有收到图片内容')
+  const buffer = Buffer.concat(chunks)
+  const actual = sniffMediaMime(buffer)
+  if (!actual || !LOGO_EXT[actual]) throw new HttpError(415, '图片内容与声明的格式不符')
+  const isAccountDir = path.resolve(tenant.uploadDir) !== path.resolve(UPLOAD_DIR)
+  const prefix = isAccountDir ? `accounts/${tenant.accountId}/` : ''
+  const rel = `${prefix}logo/logo-${Date.now()}.${LOGO_EXT[actual]}`
+  const abs = path.join(UPLOAD_DIR, rel)
+  fs.mkdirSync(path.dirname(abs), { recursive: true })
+  fs.writeFileSync(abs, buffer)
+  const old = getSettingsMap().shop_logo
+  writeSetting('shop_logo', rel)
+  if (old && old !== rel && old.startsWith(`${prefix}logo/`)) {
+    try { fs.unlinkSync(path.join(UPLOAD_DIR, old)) } catch { /* ignore */ }
+  }
+  sendJson(ctx.res, { shop_logo: rel, url: `/uploads/${rel}` })
+}
+
 function exportData(ctx: Ctx): void {
-  const tables = ['staff', 'customers', 'parts', 'part_prices', 'templates', 'template_items', 'service_items', 'orders', 'order_items', 'order_services', 'order_payments', 'order_media', 'order_logs', 'settings']
   const data: Record<string, unknown> = {
     app: '装机管家',
-    version: 1,
+    version: 2,
     exported_at: nowIso(),
   }
-  for (const table of tables) {
+  for (const table of EXPORT_TABLES) {
     data[table] = db.prepare(`SELECT * FROM ${table}`).all()
+  }
+  const tenant = currentTenant()
+  if (tenant) {
+    const account = getAccount(tenant.accountId)
+    if (account) data.shares = exportShares(storageAccountId(account))
   }
   ctx.res.writeHead(200, {
     'Content-Type': 'application/json; charset=utf-8',
@@ -68,6 +131,70 @@ function exportData(ctx: Ctx): void {
     'Cache-Control': 'no-store',
   })
   ctx.res.end(JSON.stringify(data, null, 2))
+}
+
+function insertRows(table: string, rows: unknown[]): number {
+  if (!Array.isArray(rows) || rows.length === 0) return 0
+  const columns = (db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).map((c) => c.name)
+  const columnSet = new Set(columns)
+  let count = 0
+  for (const raw of rows) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) continue
+    const record = raw as Record<string, unknown>
+    const keys = Object.keys(record).filter((key) => columnSet.has(key))
+    if (keys.length === 0) continue
+    const placeholders = keys.map(() => '?').join(', ')
+    const values = keys.map((key) => {
+      const value = record[key]
+      if (value === null || value === undefined) return null
+      if (typeof value === 'boolean') return value ? 1 : 0
+      if (typeof value === 'number' || typeof value === 'string') return value
+      return JSON.stringify(value)
+    })
+    db.prepare(`INSERT INTO ${table} (${keys.map((key) => `"${key}"`).join(', ')}) VALUES (${placeholders})`)
+      .run(...(values as (string | number | null)[]))
+    count += 1
+  }
+  return count
+}
+
+/** 从 JSON 全量恢复当前账户业务数据（先清空再导入，事务内执行） */
+async function importData(ctx: Ctx): Promise<void> {
+  const body = await readJson<Record<string, unknown>>(ctx.req, 50 * 1024 * 1024)
+  if (!body || typeof body !== 'object' || body.app !== '装机管家') {
+    throw new HttpError(422, '不是装机管家导出的 JSON 文件')
+  }
+  if (!Array.isArray(body.orders) && !Array.isArray(body.customers) && !Array.isArray(body.parts)) {
+    throw new HttpError(422, '导入文件缺少业务数据表')
+  }
+  const counts: Record<string, number> = {}
+  db.exec('PRAGMA foreign_keys = OFF')
+  try {
+    db.exec('BEGIN')
+    try {
+      for (const table of [...EXPORT_TABLES].reverse()) {
+        db.prepare(`DELETE FROM ${table}`).run()
+      }
+      db.exec("DELETE FROM sqlite_sequence")
+      for (const table of EXPORT_TABLES) {
+        const rows = body[table]
+        counts[table] = insertRows(table, Array.isArray(rows) ? rows : [])
+      }
+      db.exec('COMMIT')
+    } catch (err) {
+      db.exec('ROLLBACK')
+      throw err
+    }
+  } finally {
+    db.exec('PRAGMA foreign_keys = ON')
+  }
+  let sharesImported = 0
+  const tenant = currentTenant()
+  if (tenant && Array.isArray(body.shares)) {
+    const account = getAccount(tenant.accountId)
+    if (account) sharesImported = importShares(storageAccountId(account), body.shares as never[])
+  }
+  sendJson(ctx.res, { ok: true, counts, shares: sharesImported })
 }
 
 async function backupDatabase(ctx: Ctx): Promise<void> {
@@ -88,9 +215,10 @@ async function backupDatabase(ctx: Ctx): Promise<void> {
 async function backupNow(ctx: Ctx): Promise<void> {
   const result = await runAutoBackup('手动备份')
   if (!result) {
-    // 自动备份关闭时，手动备份仍然执行
-    fs.mkdirSync(path.join(BACKUP_DIR, 'auto'), { recursive: true })
-    const manual = await createBackupZip({ dir: path.join(BACKUP_DIR, 'auto'), prefix: 'manual-backup' })
+    // 自动备份关闭时，手动备份仍然执行；按当前租户隔离备份目录
+    const root = currentTenant()?.backupDir ?? BACKUP_DIR
+    fs.mkdirSync(path.join(root, 'auto'), { recursive: true })
+    const manual = await createBackupZip({ dir: path.join(root, 'auto'), prefix: 'manual-backup' })
     writeSetting('last_auto_backup_at', manual.created_at)
     sendJson(ctx.res, manual)
     return
@@ -116,7 +244,7 @@ function systemInfo(ctx: Ctx): void {
   const dataDir = tenant?.dataDir ?? DATA_DIR
   const dbFile = path.join(dataDir, 'app.db')
   sendJson(ctx.res, {
-    version: '1.2.0',
+    version: '1.3.0',
     node: process.version,
     platform: process.platform,
     data_dir: dataDir,
@@ -135,14 +263,16 @@ function systemInfo(ctx: Ctx): void {
       services: count('SELECT COUNT(*) AS c FROM service_items'),
       media: count('SELECT COUNT(*) AS c FROM order_media'),
     },
-    started_at: nowIso(),
+    started_at: PROCESS_STARTED_AT,
   })
 }
 
 export function registerSettingsRoutes(router: Router): void {
   router.get('/api/settings', getSettings)
   router.put('/api/settings', updateSettings)
+  router.post('/api/settings/logo', uploadLogo)
   router.get('/api/export', exportData)
+  router.post('/api/import', importData)
   router.get('/api/backup', backupDatabase)
   router.post('/api/backup/run', backupNow)
   router.get('/api/system/info', systemInfo)

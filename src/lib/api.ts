@@ -13,6 +13,10 @@ import type {
   Part,
   PartPrice,
   PaymentKind,
+  PurchaseOrder,
+  PurchaseOrderItem,
+  PurchaseSummary,
+  AccountRole,
   ReportData,
   ServiceItem,
   SharedOrder,
@@ -168,7 +172,8 @@ export const api = {
 
   accounts: {
     list: () => request<Account[]>('/accounts'),
-    create: (username: string, password: string) => request<Account>('/accounts', json('POST', { username, password })),
+    create: (username: string, password: string, role: AccountRole = 'owner', staffId = 0) =>
+      request<Account>('/accounts', json('POST', { username, password, role, staff_id: staffId })),
     resetPassword: (id: number, password: string) => request<{ ok: boolean }>(`/accounts/${id}/password`, json('PATCH', { password })),
     setStatus: (id: number, status: 'active' | 'inactive') => request<Account>(`/accounts/${id}/status`, json('PATCH', { status })),
     rename: (id: number, username: string) => request<Account>(`/accounts/${id}`, json('PATCH', { username })),
@@ -198,7 +203,8 @@ export const api = {
     setFollowUp: (id: number, payload: { follow_up_at: string; follow_up_note: string; rating: number }) =>
       request<OrderDetail>(`/orders/${id}/followup`, json('PATCH', payload)),
     deleteMedia: (mediaId: number) => request<void>(`/media/${mediaId}`, { method: 'DELETE' }),
-    share: (id: number, expiresDays = 0) => request<{ token: string; expires_at: string }>(`/orders/${id}/share?expires=${expiresDays}`, { method: 'POST' }),
+    share: (id: number, expiresDays = 0, maxViews = 0) =>
+      request<{ token: string; expires_at: string }>(`/orders/${id}/share?expires=${expiresDays}&maxViews=${maxViews}`, { method: 'POST' }),
     revokeShare: (id: number) => request<void>(`/orders/${id}/share`, { method: 'DELETE' }),
     restore: (id: number) => request<OrderDetail>(`/trash/orders/${id}/restore`, { method: 'POST' }),
     purge: (id: number) => request<void>(`/trash/orders/${id}`, { method: 'DELETE' }),
@@ -280,6 +286,43 @@ export const api = {
     update: (payload: Partial<Settings>) => request<Settings>('/settings', json('PUT', payload)),
     systemInfo: () => request<SystemInfo>('/system/info'),
     runBackup: () => request<{ name: string; size: number; created_at: string }>('/backup/run', { method: 'POST' }),
+    uploadLogo: async (file: Blob & { name?: string }): Promise<{ shop_logo: string; url: string }> => {
+      const res = await fetch(`${BASE}/settings/logo`, {
+        method: 'POST',
+        headers: { 'Content-Type': file.type || 'application/octet-stream' },
+        body: file,
+      })
+      const body = await res.json().catch(() => ({})) as { shop_logo?: string; url?: string; error?: string }
+      if (!res.ok) throw new ApiError(body.error || `上传失败（${res.status}）`, res.status)
+      return body as { shop_logo: string; url: string }
+    },
+    importData: async (file: File): Promise<{ ok: boolean; counts: Record<string, number>; shares: number }> => {
+      const res = await fetch(`${BASE}/import`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: await file.text(),
+      })
+      const body = await res.json().catch(() => ({})) as { ok?: boolean; counts?: Record<string, number>; shares?: number; error?: string }
+      if (!res.ok) throw new ApiError(body.error || `导入失败（${res.status}）`, res.status)
+      return body as { ok: boolean; counts: Record<string, number>; shares: number }
+    },
+  },
+
+  purchases: {
+    list: (params: { q?: string; status?: string; supplier?: string } = {}) =>
+      request<(PurchaseOrder & { part_summary?: string; item_count?: number })[]>('/purchases' + qs(params)),
+    summary: () => request<PurchaseSummary>('/purchases/summary'),
+    get: (id: number) => request<PurchaseOrder>(`/purchases/${id}`),
+    create: (payload: { supplier: string; expected_at?: string; note?: string; items: PurchaseOrderItem[] }) =>
+      request<PurchaseOrder>('/purchases', json('POST', payload)),
+    update: (id: number, payload: { supplier?: string; expected_at?: string; note?: string; items?: PurchaseOrderItem[] }) =>
+      request<PurchaseOrder>(`/purchases/${id}`, json('PUT', payload)),
+    arrive: (id: number, payload: { items?: { id: number; received_qty: number }[]; update_cost?: boolean }) =>
+      request<PurchaseOrder & { updated_costs?: number }>(`/purchases/${id}/arrive`, json('POST', payload)),
+    pay: (id: number, payload: { amount_cents: number; method?: string; note?: string; paid_at?: string }) =>
+      request<PurchaseOrder>(`/purchases/${id}/pay`, json('POST', payload)),
+    cancel: (id: number) => request<PurchaseOrder>(`/purchases/${id}/cancel`, { method: 'POST' }),
+    remove: (id: number) => request<void>(`/purchases/${id}`, { method: 'DELETE' }),
   },
 
   uploadMedia(orderId: number, file: File, caption: string, onProgress?: (percent: number) => void, category: MediaCategory = 'during'): Promise<OrderMedia> {

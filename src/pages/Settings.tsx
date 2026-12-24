@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react'
-import { Database, Download, FileJson, HardDrive, Info, LayoutDashboard, RefreshCw, Save, ShieldCheck, Store, UserPlus, Users } from 'lucide-react'
-import type { Account, Settings } from '../../shared/types'
+import { useEffect, useRef, useState } from 'react'
+import { Bell, Database, Download, FileJson, FileUp, HardDrive, Image as ImageIcon, Info, LayoutDashboard, RefreshCw, Save, ShieldCheck, Store, Upload, UserPlus, Users } from 'lucide-react'
+import type { Account, AccountRole, Settings, Staff } from '../../shared/types'
 import { api, errorMessage, type SystemInfo } from '../lib/api'
 import { useApi, useDocTitle } from '../lib/hooks'
 import { formatBytes, moneyInput, parseMoney } from '../lib/format'
 import { useFeedback } from '../lib/feedback'
-import { Button, ErrorBlock, Field, Input, LoadingBlock, PageHeader } from '../components/ui'
+import { Button, ErrorBlock, Field, Input, LoadingBlock, PageHeader, Select } from '../components/ui'
 
 export default function SettingsPage() {
   useDocTitle('设置')
@@ -17,27 +17,45 @@ export default function SettingsPage() {
     () => (auth?.account?.is_admin ? api.accounts.list() : Promise.resolve([])),
     [auth?.account?.is_admin],
   )
+  const { data: staffList } = useApi<Staff[]>(
+    () => (auth?.account?.is_admin ? api.staff.list() : Promise.resolve([])),
+    [auth?.account?.is_admin],
+  )
   const [newUsername, setNewUsername] = useState('')
   const [newPassword, setNewPassword] = useState('')
+  const [newRole, setNewRole] = useState<AccountRole>('owner')
+  const [newStaffId, setNewStaffId] = useState(0)
   const [accountSaving, setAccountSaving] = useState(false)
   const [form, setForm] = useState({
     shop_name: '', shop_phone: '', shop_address: '', travel: '', labor: '', warranty: '',
     auto_backup_enabled: true, auto_backup_retention: '7', ui_mode: 'full' as 'full' | 'service',
+    shop_logo: '', quote_template: 'classic' as Settings['quote_template'], quote_note: '',
+    desktop_notify_enabled: false,
   })
   const [saving, setSaving] = useState(false)
   const [backingUp, setBackingUp] = useState(false)
+  const [logoBusy, setLogoBusy] = useState(false)
+  const [importing, setImporting] = useState(false)
+  const logoInput = useRef<HTMLInputElement>(null)
+  const importInput = useRef<HTMLInputElement>(null)
 
   const addAccount = async () => {
     if (!newUsername.trim() || newPassword.length < 6) {
       toast('用户名至少 2 位，密码至少 6 位', 'error')
       return
     }
+    if (newRole === 'engineer' && !newStaffId) {
+      toast('员工账户需要绑定一位员工', 'error')
+      return
+    }
     setAccountSaving(true)
     try {
-      await api.accounts.create(newUsername.trim(), newPassword)
-      toast('账户已创建，可用新账户登录')
+      await api.accounts.create(newUsername.trim(), newPassword, newRole, newRole === 'engineer' ? newStaffId : 0)
+      toast(newRole === 'engineer' ? '员工账户已创建，仅能查看被指派的工单' : '账户已创建，可用新账户登录')
       setNewUsername('')
       setNewPassword('')
+      setNewRole('owner')
+      setNewStaffId(0)
       reloadAccounts()
     } catch (err) {
       toast(errorMessage(err), 'error')
@@ -97,6 +115,10 @@ export default function SettingsPage() {
       auto_backup_enabled: settings.auto_backup_enabled,
       auto_backup_retention: String(settings.auto_backup_retention),
       ui_mode: settings.ui_mode,
+      shop_logo: settings.shop_logo || '',
+      quote_template: settings.quote_template || 'classic',
+      quote_note: settings.quote_note || '',
+      desktop_notify_enabled: !!settings.desktop_notify_enabled,
     })
   }, [settings])
 
@@ -113,6 +135,9 @@ export default function SettingsPage() {
         auto_backup_enabled: form.auto_backup_enabled,
         auto_backup_retention: Number(form.auto_backup_retention) || 7,
         ui_mode: form.ui_mode,
+        quote_template: form.quote_template,
+        quote_note: form.quote_note,
+        desktop_notify_enabled: form.desktop_notify_enabled,
       })
       toast('设置已保存')
       window.dispatchEvent(new Event('settings-updated'))
@@ -135,6 +160,50 @@ export default function SettingsPage() {
       toast(errorMessage(err), 'error')
     } finally {
       setBackingUp(false)
+    }
+  }
+
+  const uploadLogo = async (file: File) => {
+    if (file.size > 2 * 1024 * 1024) {
+      toast('Logo 图片不能超过 2MB', 'error')
+      return
+    }
+    setLogoBusy(true)
+    try {
+      const result = await api.settings.uploadLogo(file)
+      setForm((prev) => ({ ...prev, shop_logo: result.shop_logo }))
+      toast('Logo 已上传，将显示在报价单与验收单上')
+      window.dispatchEvent(new Event('settings-updated'))
+      reload()
+    } catch (err) {
+      toast(errorMessage(err), 'error')
+    } finally {
+      setLogoBusy(false)
+      if (logoInput.current) logoInput.current.value = ''
+    }
+  }
+
+  const importJson = async (file: File) => {
+    const ok = await confirm({
+      title: '导入 JSON 数据？',
+      message: '导入会用文件内容覆盖当前账户的全部客户、工单、配件、采购单等业务数据，且无法撤销。建议先下载完整备份。',
+      confirmText: '覆盖导入',
+      danger: true,
+    })
+    if (!ok) return
+    setImporting(true)
+    try {
+      const result = await api.settings.importData(file)
+      const total = Object.values(result.counts).reduce((sum, n) => sum + n, 0)
+      toast(`导入完成：共 ${total} 条记录${result.shares ? `，分享链接 ${result.shares} 条` : ''}`)
+      window.dispatchEvent(new Event('settings-updated'))
+      reload()
+      reloadInfo()
+    } catch (err) {
+      toast(errorMessage(err), 'error')
+    } finally {
+      setImporting(false)
+      if (importInput.current) importInput.current.value = ''
     }
   }
 
@@ -164,6 +233,85 @@ export default function SettingsPage() {
               <Field label="联系电话"><Input value={form.shop_phone} onChange={(e) => setForm({ ...form, shop_phone: e.target.value })} /></Field>
               <Field label="所在城市 / 地址"><Input value={form.shop_address} onChange={(e) => setForm({ ...form, shop_address: e.target.value })} /></Field>
             </div>
+            <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-dashed border-slate-200 bg-slate-50/60 p-3">
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white">
+                {form.shop_logo ? (
+                  <img src={`/uploads/${form.shop_logo}`} alt="店铺 Logo" className="h-full w-full object-contain" />
+                ) : (
+                  <ImageIcon size={20} className="text-slate-300" />
+                )}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-medium text-slate-700">店铺 Logo</p>
+                <p className="mt-0.5 text-[10px] text-slate-400">JPG / PNG / WebP，最大 2MB，会打印在报价单和验收单抬头</p>
+              </div>
+              <input
+                ref={logoInput}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="hidden"
+                onChange={(e) => { const file = e.target.files?.[0]; if (file) void uploadLogo(file) }}
+              />
+              <Button type="button" variant="secondary" size="sm" loading={logoBusy} onClick={() => logoInput.current?.click()}>
+                <Upload size={13} /> {form.shop_logo ? '更换 Logo' : '上传 Logo'}
+              </Button>
+              {form.shop_logo && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      await api.settings.update({ shop_logo: '' })
+                      setForm((prev) => ({ ...prev, shop_logo: '' }))
+                      toast('已移除 Logo')
+                      reload()
+                    } catch (err) { toast(errorMessage(err), 'error') }
+                  }}
+                  className="text-[11px] text-slate-400 hover:text-rose-500"
+                >
+                  移除
+                </button>
+              )}
+            </div>
+          </section>
+
+          <section className="card p-4 sm:p-5">
+            <div className="mb-4 flex items-center gap-2">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-50 text-sky-600"><ImageIcon size={16} /></span>
+              <div>
+                <h2 className="text-sm font-semibold text-slate-900">报价单样式</h2>
+                <p className="text-[11px] text-slate-400">PDF 报价单的版式与附注</p>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              {([
+                ['classic', '经典', '店铺抬头、配件与费用明细'],
+                ['minimal', '简约', '精简版式，突出总价与说明'],
+                ['detailed', '详细', '包含收款记录与完整说明'],
+              ] as const).map(([value, label, desc]) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => setForm({ ...form, quote_template: value })}
+                  className={`rounded-xl border p-3 text-left transition ${form.quote_template === value ? 'border-brand-300 bg-brand-50/50 ring-2 ring-brand-100' : 'border-slate-200 bg-white hover:border-slate-300'}`}
+                >
+                  <span className="flex items-center justify-between text-[13px] font-semibold text-slate-800">
+                    {label}
+                    <span className={`h-3.5 w-3.5 rounded-full border ${form.quote_template === value ? 'border-brand-500 bg-brand-500' : 'border-slate-300'}`} />
+                  </span>
+                  <span className="mt-1 block text-[11px] leading-relaxed text-slate-400">{desc}</span>
+                </button>
+              ))}
+            </div>
+            <Field label="报价单附注（可选）" className="mt-3" hint="例如质保说明、付款方式、联系人等，会打印在 PDF 底部">
+              <textarea
+                value={form.quote_note}
+                onChange={(e) => setForm({ ...form, quote_note: e.target.value })}
+                rows={3}
+                maxLength={2000}
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-brand-300 focus:ring-2 focus:ring-brand-100"
+                placeholder="例如：整机质保 12 个月，非人为损坏免费上门检测；余款请在验收当日结清。"
+              />
+            </Field>
           </section>
 
           <section className="card p-4 sm:p-5">
@@ -204,6 +352,42 @@ export default function SettingsPage() {
 
           <section className="card p-4 sm:p-5">
             <div className="mb-4 flex items-center gap-2">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-50 text-rose-600"><Bell size={16} /></span>
+              <div>
+                <h2 className="text-sm font-semibold text-slate-900">桌面提醒</h2>
+                <p className="text-[11px] text-slate-400">打开页面时，对临近上门、逾期未完成、待收款和回访到期主动弹出系统通知</p>
+              </div>
+            </div>
+            <label className="flex items-start gap-2.5 rounded-xl bg-slate-50 px-3.5 py-3 text-xs text-slate-600">
+              <input
+                type="checkbox"
+                checked={form.desktop_notify_enabled}
+                onChange={async (e) => {
+                  const checked = e.target.checked
+                  setForm({ ...form, desktop_notify_enabled: checked })
+                  if (!checked) return
+                  if (!('Notification' in window)) {
+                    toast('当前浏览器不支持系统通知', 'error')
+                    setForm({ ...form, desktop_notify_enabled: false })
+                    return
+                  }
+                  const permission = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission()
+                  if (permission !== 'granted') {
+                    toast('浏览器未授权通知，请在地址栏站点设置中允许通知', 'error')
+                    setForm({ ...form, desktop_notify_enabled: false })
+                  }
+                }}
+                className="mt-0.5 h-3.5 w-3.5 rounded accent-brand-600"
+              />
+              <span>
+                启用桌面通知
+                <span className="mt-0.5 block text-[10px] text-slate-400">需要浏览器授权；同一提醒只弹一次，可在系统通知中心查看历史</span>
+              </span>
+            </label>
+          </section>
+
+          <section className="card p-4 sm:p-5">
+            <div className="mb-4 flex items-center gap-2">
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-600"><HardDrive size={16} /></span>
               <div>
                 <h2 className="text-sm font-semibold text-slate-900">完整备份</h2>
@@ -234,6 +418,20 @@ export default function SettingsPage() {
                 </span>
                 <Download size={15} className="text-slate-400" />
               </a>
+              <input
+                ref={importInput}
+                type="file"
+                accept="application/json,.json"
+                className="hidden"
+                onChange={(e) => { const file = e.target.files?.[0]; if (file) void importJson(file) }}
+              />
+              <button type="button" onClick={() => importInput.current?.click()} disabled={importing} className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-left transition hover:border-rose-200 hover:bg-rose-50/30 disabled:opacity-60">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-rose-50 text-rose-500"><FileUp size={16} /></span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[13px] font-medium text-slate-800">{importing ? '正在导入…' : '导入 JSON'}</span>
+                  <span className="block text-[10px] text-slate-400">从导出文件恢复（会覆盖当前数据）</span>
+                </span>
+              </button>
             </div>
 
             <div className="mt-4 grid grid-cols-1 gap-3 rounded-xl bg-slate-50 px-3.5 py-3 sm:grid-cols-2">
@@ -266,10 +464,18 @@ export default function SettingsPage() {
 
               <div className="space-y-1.5">
                 {accounts?.map((account) => (
-                  <div key={account.id} className="flex items-center gap-2.5 rounded-xl border border-slate-100 px-3 py-2.5">
+                  <div key={account.id} className="flex flex-wrap items-center gap-2.5 rounded-xl border border-slate-100 px-3 py-2.5">
                     <span className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 text-[11px] font-semibold text-slate-600">{account.username.slice(0, 1)}</span>
-                    <span className="min-w-0 flex-1 text-xs font-medium text-slate-700">{account.username}</span>
+                    <span className="min-w-0 flex-1 text-xs font-medium text-slate-700">
+                      {account.username}
+                      {account.role === 'engineer' && (
+                        <span className="ml-1.5 text-[10px] font-normal text-slate-400">
+                          员工{account.staff_name ? ` · ${account.staff_name}` : ''}
+                        </span>
+                      )}
+                    </span>
                     {account.is_admin === 1 && <span className="rounded bg-brand-50 px-1.5 py-0.5 text-[9px] text-brand-600">主账户</span>}
+                    {account.role === 'engineer' && <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[9px] text-amber-600">仅限指派工单</span>}
                     <span className={`rounded-full px-2 py-0.5 text-[9px] ${account.status === 'active' ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-400'}`}>{account.status === 'active' ? '启用' : '停用'}</span>
                     <button type="button" onClick={async () => {
                       const password = window.prompt(`重置「${account.username}」的密码（至少 6 位）`)
@@ -295,9 +501,29 @@ export default function SettingsPage() {
               <div className="mt-4 grid grid-cols-1 gap-2 border-t border-slate-100 pt-4 sm:grid-cols-[1fr_1fr_auto]">
                 <Field label="新账户用户名"><Input value={newUsername} onChange={(e) => setNewUsername(e.target.value)} placeholder="例如：小李" /></Field>
                 <Field label="初始密码"><Input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="至少 6 位" /></Field>
-                <div className="flex items-end"><Button onClick={addAccount} loading={accountSaving} className="w-full sm:w-auto"><UserPlus size={14} /> 创建账户</Button></div>
+                <div className="grid grid-cols-2 gap-2 sm:flex sm:items-end">
+                  <Field label="账户类型">
+                    <Select value={newRole} onChange={(e) => setNewRole(e.target.value as AccountRole)} className="h-10 py-0 text-xs">
+                      <option value="owner">独立主账户</option>
+                      <option value="engineer">员工账户</option>
+                    </Select>
+                  </Field>
+                  {newRole === 'engineer' && (
+                    <Field label="绑定员工">
+                      <Select value={newStaffId} onChange={(e) => setNewStaffId(Number(e.target.value))} className="h-10 py-0 text-xs">
+                        <option value={0}>请选择</option>
+                        {staffList?.filter((s) => s.status === 'active').map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                      </Select>
+                    </Field>
+                  )}
+                  <div className={newRole === 'engineer' ? 'col-span-2 flex items-end sm:col-span-1' : 'flex items-end'}>
+                    <Button onClick={addAccount} loading={accountSaving} className="w-full sm:w-auto"><UserPlus size={14} /> 创建账户</Button>
+                  </div>
+                </div>
               </div>
-              <p className="mt-2 text-[10px] text-slate-400">新账户从空库开始，只能看到自己的数据；旧账户数据不会共享。</p>
+              <p className="mt-2 text-[10px] leading-relaxed text-slate-400">
+                独立主账户从空库开始，数据互不可见；员工账户共享本店铺数据，只能查看和操作指派给自己的工单，不能进入设置、员工、采购和回收站。
+              </p>
             </section>
           )}
 

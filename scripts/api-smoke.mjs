@@ -42,7 +42,7 @@ async function req(path, options = {}) {
   return { res, body }
 }
 
-const created = { part: null, customer: null, order: null, customerOrder: null, serviceOrder: null, template: null, staff: null, trashCustomer: null, trashPart: null }
+const created = { part: null, customer: null, order: null, customerOrder: null, serviceOrder: null, template: null, staff: null, trashCustomer: null, trashPart: null, defaultOrder: null, engineerAccount: null, purchase: null }
 let passed = 0
 function ok(label) { passed += 1; console.log(`  ✓ ${label}`) }
 
@@ -129,6 +129,7 @@ try {
     body: JSON.stringify({
       customer_id: created.customer,
       staff_id: created.staff,
+      parts_source: 'shop',
       appointment_at: `${TODAY}T10:00`,
       labor_fee_cents: 10000,
       travel_fee_cents: 5000,
@@ -366,11 +367,163 @@ try {
   assert.equal(data.app, '装机管家')
   ok('全量 JSON 导出')
 
+
+  console.log('默认自备 / 验收单 / 分享次数')
+  r = await req('/api/orders', {
+    method: 'POST',
+    body: JSON.stringify({
+      customer_id: created.customer,
+      appointment_at: `${TODAY}T15:00`,
+      labor_fee_cents: 20000,
+      items: [{ name: '客户自带内存', qty: 1, unit_price_cents: 30000 }],
+    }),
+  })
+  assert.equal(r.res.status, 201, JSON.stringify(r.body))
+  created.defaultOrder = r.body.id
+  assert.equal(r.body.parts_source, 'customer')
+  assert.equal(r.body.total_cents, 20000)
+  assert.equal(r.body.items[0].unit_price_cents, 0)
+  ok('新建工单默认客户自备配件')
+
+  const acc = await fetch(`${BASE}/api/orders/${created.order}/acceptance.pdf`, { headers: { Cookie: COOKIE } })
+  assert.equal(acc.status, 200)
+  const accBytes = Buffer.from(await acc.arrayBuffer())
+  assert.equal(accBytes.subarray(0, 4).toString(), '%PDF')
+  assert.ok(accBytes.length > 5000)
+  ok('验收单 PDF 生成')
+
+  r = await req(`/api/orders/${created.order}/share?expires=7&maxViews=1`, { method: 'POST' })
+  assert.equal(r.res.status, 200)
+  assert.equal(r.body.max_views, 1)
+  const limitToken = r.body.token
+  r = await req(`/api/share/${limitToken}`)
+  assert.equal(r.res.status, 200)
+  r = await req(`/api/share/${limitToken}`)
+  assert.equal(r.res.status, 404, '超过访问次数后应失效')
+  await req(`/api/orders/${created.order}/share`, { method: 'DELETE' })
+  ok('分享链接访问次数限制')
+
+  console.log('采购单流程')
+  r = await req('/api/purchases', {
+    method: 'POST',
+    body: JSON.stringify({ supplier: 'E2E 供应商', expected_at: `${TODAY}T18:00`, items: [{ part_id: created.part, qty: 3, cost_cents: 9000 }] }),
+  })
+  assert.equal(r.res.status, 201, JSON.stringify(r.body))
+  let purchase = r.body
+  created.purchase = purchase.id
+  assert.equal(purchase.total_cents, 27000)
+  assert.equal(purchase.items.length, 1)
+  assert.equal(purchase.status, 'ordered')
+  r = await req('/api/purchases/summary')
+  assert.equal(r.res.status, 200)
+  assert.ok(r.body.suppliers.some((x) => x.supplier === 'E2E 供应商'))
+  r = await req(`/api/purchases/${purchase.id}/cancel`, { method: 'POST' })
+  assert.equal(r.body.status, 'cancelled')
+  r = await req(`/api/purchases/${purchase.id}`, { method: 'DELETE' })
+  assert.equal(r.res.status, 204)
+  created.purchase = null
+  ok('采购单创建 / 供应商汇总 / 取消 / 删除')
+
+  if (process.env.SMOKE_FULL === '1') {
+    r = await req('/api/purchases', {
+      method: 'POST',
+      body: JSON.stringify({ supplier: 'E2E 到货供应商', items: [{ part_id: created.part, qty: 3, cost_cents: 9000 }] }),
+    })
+    assert.equal(r.res.status, 201, JSON.stringify(r.body))
+    purchase = r.body
+    const beforeStock = (await req(`/api/parts/${created.part}`)).body.stock
+    r = await req(`/api/purchases/${purchase.id}/arrive`, {
+      method: 'POST',
+      body: JSON.stringify({ items: [{ id: purchase.items[0].id, received_qty: 2 }], update_cost: true }),
+    })
+    assert.equal(r.res.status, 200, JSON.stringify(r.body))
+    assert.equal(r.body.status, 'arrived')
+    assert.equal(r.body.updated_costs, 1)
+    const afterStock = (await req(`/api/parts/${created.part}`)).body.stock
+    assert.equal(afterStock, beforeStock + 2)
+    r = await req(`/api/purchases/${purchase.id}/pay`, { method: 'POST', body: JSON.stringify({ amount_cents: 10000, method: 'wechat' }) })
+    assert.equal(r.res.status, 201)
+    assert.equal(r.body.payment_status, 'partial')
+    ok('采购到货入库 + 同步成本 + 付款对账（SMOKE_FULL）')
+
+    const logo = await fetch(`${BASE}/api/settings/logo`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'image/jpeg', Cookie: COOKIE },
+      body: JPEG,
+    })
+    assert.equal(logo.status, 200, await logo.clone().text())
+    const logoBody = await logo.json()
+    assert.match(logoBody.shop_logo, /logo-\d+\.(jpg|png|webp)$/)
+    const logoRes = await fetch(BASE + logoBody.url, { headers: { Cookie: COOKIE } })
+    assert.equal(logoRes.status, 200)
+    ok('店铺 Logo 上传与访问（SMOKE_FULL）')
+  }
+
+  console.log('设置扩展 / 员工账号权限')
+  r = await req('/api/settings', { method: 'PUT', body: JSON.stringify({ quote_template: 'detailed', quote_note: 'E2E 附注', desktop_notify_enabled: true }) })
+  assert.equal(r.res.status, 200)
+  assert.equal(r.body.quote_template, 'detailed')
+  assert.equal(r.body.quote_note, 'E2E 附注')
+  assert.equal(r.body.desktop_notify_enabled, true)
+  await req('/api/settings', { method: 'PUT', body: JSON.stringify({ quote_template: 'classic', quote_note: '', desktop_notify_enabled: false, shop_logo: '' }) })
+  ok('报价单模板 / 附注 / 桌面提醒设置')
+
+  r = await req('/api/accounts', {
+    method: 'POST',
+    body: JSON.stringify({ username: 'e2e_engineer', password: 'engineer123', role: 'engineer', staff_id: created.staff }),
+  })
+  assert.equal(r.res.status, 201, JSON.stringify(r.body))
+  created.engineerAccount = r.body.id
+  assert.equal(r.body.role, 'engineer')
+  const engLogin = await fetch(`${BASE}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username: 'e2e_engineer', password: 'engineer123' }),
+  })
+  assert.equal(engLogin.status, 200)
+  const ENG_COOKIE = (engLogin.headers.get('set-cookie') || '').split(';')[0]
+  async function engReq(path, options = {}) {
+    const res = await fetch(BASE + path, {
+      ...options,
+      headers: { 'Content-Type': 'application/json', Cookie: ENG_COOKIE, ...(options.headers || {}) },
+    })
+    const text = await res.text()
+    let body = null
+    try { body = text ? JSON.parse(text) : null } catch { body = text }
+    return { res, body }
+  }
+  r = await engReq('/api/customers', { method: 'POST', body: JSON.stringify({ name: '越权客户' }) })
+  assert.equal(r.res.status, 403)
+  r = await engReq('/api/accounts')
+  assert.equal(r.res.status, 403)
+  r = await engReq('/api/orders')
+  assert.equal(r.res.status, 200)
+  assert.ok(r.body.items.every((o) => o.staff_id === created.staff), '员工只能看到指派给自己的工单')
+  assert.ok(r.body.items.some((o) => o.id === created.order))
+  assert.ok(!r.body.items.some((o) => o.id === created.serviceOrder))
+  r = await engReq(`/api/orders/${created.serviceOrder}`)
+  assert.equal(r.res.status, 403)
+  ok('员工账号仅能访问被指派工单')
+
+  if (process.env.SMOKE_FULL === '1') {
+    const exp = await (await fetch(`${BASE}/api/export`, { headers: { Cookie: COOKIE } })).json()
+    const imp = await req('/api/import', { method: 'POST', body: JSON.stringify(exp) })
+    assert.equal(imp.res.status, 200, JSON.stringify(imp.body))
+    assert.equal(imp.body.ok, true)
+    assert.ok(imp.body.counts.orders >= 3)
+    r = await req('/api/orders?pageSize=50')
+    assert.ok(r.body.items.some((o) => o.id === created.serviceOrder))
+    ok('全量 JSON 导入回环（SMOKE_FULL）')
+  }
+
   console.log(`\nAPI 冒烟测试通过：${passed} 项`)
 } catch (err) {
   console.error('\nAPI 冒烟测试失败:', err.message)
   process.exitCode = 1
 } finally {
+  if (created.engineerAccount) await req(`/api/accounts/${created.engineerAccount}`, { method: 'DELETE' }).catch(() => {})
+  if (created.purchase) await req(`/api/purchases/${created.purchase}`, { method: 'DELETE' }).catch(() => {})
+  if (created.defaultOrder) await req(`/api/orders/${created.defaultOrder}?hard=1`, { method: 'DELETE' }).catch(() => {})
   if (created.customerOrder) await req(`/api/orders/${created.customerOrder}?hard=1`, { method: 'DELETE' }).catch(() => {})
   if (created.serviceOrder) await req(`/api/orders/${created.serviceOrder}?hard=1`, { method: 'DELETE' }).catch(() => {})
   if (created.order) await req(`/api/orders/${created.order}?hard=1`, { method: 'DELETE' }).catch(() => {})

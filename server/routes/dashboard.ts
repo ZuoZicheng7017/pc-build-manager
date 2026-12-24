@@ -1,37 +1,49 @@
 import { db, monthKey, todayStr } from '../db'
 import { sendJson, type Ctx, type Router } from '../http'
+import { currentTenant } from '../context'
 import type { DashboardData, OrderStatus } from '../../shared/types'
 
 function dashboard(ctx: Ctx): void {
   const today = todayStr()
   const month = today.slice(0, 7)
+  const scope = currentTenant()?.staffScope ?? 0
+  // staffScope 是服务端数据库中的整数，不含用户输入；用于员工账号数据隔离
+  const staffCond = scope ? ` AND o.staff_id = ${Number(scope)}` : ''
 
   const todayOrders = (db.prepare(`
-    SELECT COUNT(*) AS c FROM active_orders WHERE date(appointment_at) = date(?) AND status != 'cancelled'
+    SELECT COUNT(*) AS c FROM active_orders o
+    WHERE date(o.appointment_at) = date(?) AND o.status != 'cancelled'${staffCond}
   `).get(today) as { c: number }).c
 
   const upcoming7 = (db.prepare(`
-    SELECT COUNT(*) AS c FROM active_orders
-    WHERE date(appointment_at) > date(?) AND date(appointment_at) <= date(?, '+7 days')
-      AND status NOT IN ('cancelled', 'completed')
+    SELECT COUNT(*) AS c FROM active_orders o
+    WHERE date(o.appointment_at) > date(?) AND date(o.appointment_at) <= date(?, '+7 days')
+      AND o.status NOT IN ('cancelled', 'completed')${staffCond}
   `).get(today, today) as { c: number }).c
 
   const pendingCount = (db.prepare(`
-    SELECT COUNT(*) AS c FROM active_orders WHERE status IN ('pending', 'scheduled', 'en_route', 'working')
+    SELECT COUNT(*) AS c FROM active_orders o
+    WHERE o.status IN ('pending', 'scheduled', 'en_route', 'working')${staffCond}
   `).get() as { c: number }).c
 
+  // 与本月收入/趋势口径统一：按完工时间统计本月完工单数
   const monthOrders = (db.prepare(`
-    SELECT COUNT(*) AS c FROM active_orders WHERE strftime('%Y-%m', created_at) = ?
+    SELECT COUNT(*) AS c FROM active_orders o
+    WHERE o.status IN ('completed', 'after_sales')
+      AND strftime('%Y-%m', COALESCE(o.completed_at, o.appointment_at)) = ?${staffCond}
   `).get(month) as { c: number }).c
 
   const monthAgg = db.prepare(`
-    SELECT COUNT(*) AS completed, COALESCE(SUM(total_cents), 0) AS revenue,
-           COALESCE(SUM(total_cents - cost_cents), 0) AS profit
-    FROM active_orders
-    WHERE status IN ('completed', 'after_sales') AND strftime('%Y-%m', COALESCE(completed_at, appointment_at)) = ?
+    SELECT COUNT(*) AS completed, COALESCE(SUM(o.total_cents), 0) AS revenue,
+           COALESCE(SUM(o.total_cents - o.cost_cents), 0) AS profit
+    FROM active_orders o
+    WHERE o.status IN ('completed', 'after_sales')
+      AND strftime('%Y-%m', COALESCE(o.completed_at, o.appointment_at)) = ?${staffCond}
   `).get(month) as { completed: number; revenue: number; profit: number }
 
-  const totalCustomers = (db.prepare('SELECT COUNT(*) AS c FROM active_customers').get() as { c: number }).c
+  const totalCustomers = (db.prepare(scope
+    ? `SELECT COUNT(DISTINCT o.customer_id) AS c FROM active_orders o WHERE o.staff_id = ${Number(scope)}`
+    : 'SELECT COUNT(*) AS c FROM active_customers').get() as { c: number }).c
   const partsCount = (db.prepare('SELECT COUNT(*) AS c FROM active_parts').get() as { c: number }).c
   const lowStockCount = (db.prepare("SELECT COUNT(*) AS c FROM active_parts WHERE status = 'active' AND stock <= min_stock").get() as { c: number }).c
 
@@ -39,13 +51,17 @@ function dashboard(ctx: Ctx): void {
   for (let offset = -5; offset <= 0; offset++) {
     const key = monthKey(offset)
     const row = db.prepare(`
-      SELECT COUNT(*) AS count, COALESCE(SUM(total_cents), 0) AS revenue
-      FROM active_orders WHERE status IN ('completed', 'after_sales') AND strftime('%Y-%m', COALESCE(completed_at, appointment_at)) = ?
+      SELECT COUNT(*) AS count, COALESCE(SUM(o.total_cents), 0) AS revenue
+      FROM active_orders o
+      WHERE o.status IN ('completed', 'after_sales')
+        AND strftime('%Y-%m', COALESCE(o.completed_at, o.appointment_at)) = ?${staffCond}
     `).get(key) as { count: number; revenue: number }
     trend.push({ month: key, count: row.count, revenueCents: row.revenue })
   }
 
-  const statusRows = db.prepare('SELECT status, COUNT(*) AS count FROM active_orders GROUP BY status').all() as { status: OrderStatus; count: number }[]
+  const statusRows = db.prepare(`
+    SELECT o.status, COUNT(*) AS count FROM active_orders o WHERE 1 = 1${staffCond} GROUP BY o.status
+  `).all() as { status: OrderStatus; count: number }[]
 
   const orderSelect = `
     SELECT o.*, c.name AS customer_name, c.phone AS customer_phone, s.name AS staff_name,
@@ -59,12 +75,12 @@ function dashboard(ctx: Ctx): void {
     LEFT JOIN templates t ON t.id = o.template_id
   `
   const todaySchedule = db.prepare(`${orderSelect}
-    WHERE date(o.appointment_at) = date(?) AND o.status != 'cancelled'
+    WHERE date(o.appointment_at) = date(?) AND o.status != 'cancelled'${staffCond}
     ORDER BY o.appointment_at ASC, o.id ASC`).all(today)
 
   const upcomingSchedule = db.prepare(`${orderSelect}
     WHERE date(o.appointment_at) > date(?) AND date(o.appointment_at) <= date(?, '+7 days')
-      AND o.status NOT IN ('cancelled', 'completed')
+      AND o.status NOT IN ('cancelled', 'completed')${staffCond}
     ORDER BY o.appointment_at ASC, o.id ASC LIMIT 8`).all(today, today)
 
   const lowStock = db.prepare(`
@@ -72,13 +88,16 @@ function dashboard(ctx: Ctx): void {
     ORDER BY (stock - min_stock) ASC, stock ASC LIMIT 8
   `).all()
 
-  const recentOrders = db.prepare(`${orderSelect} ORDER BY o.created_at DESC, o.id DESC LIMIT 6`).all()
+  const recentOrders = db.prepare(`${orderSelect}
+    WHERE 1 = 1${staffCond}
+    ORDER BY o.created_at DESC, o.id DESC LIMIT 6`).all()
 
   const staffRanking = db.prepare(`
     SELECT s.id, s.name, s.color, COUNT(o.id) AS count, COALESCE(SUM(o.total_cents), 0) AS revenueCents,
       CAST(COALESCE(SUM(o.total_cents), 0) * s.commission_rate / 100.0 AS INTEGER) AS commissionCents
     FROM active_orders o JOIN staff s ON s.id = o.staff_id
-    WHERE o.status IN ('completed', 'after_sales') AND strftime('%Y-%m', COALESCE(o.completed_at, o.appointment_at)) = ?
+    WHERE o.status IN ('completed', 'after_sales')
+      AND strftime('%Y-%m', COALESCE(o.completed_at, o.appointment_at)) = ?${staffCond}
     GROUP BY s.id ORDER BY revenueCents DESC LIMIT 5
   `).all(month)
 
@@ -86,7 +105,7 @@ function dashboard(ctx: Ctx): void {
   const todayRows = db.prepare(`
     SELECT o.id, o.order_no, o.appointment_at, c.name AS customer_name
     FROM active_orders o JOIN active_customers c ON c.id = o.customer_id
-    WHERE date(o.appointment_at) = date(?) AND o.status IN ('pending', 'scheduled', 'en_route', 'working')
+    WHERE date(o.appointment_at) = date(?) AND o.status IN ('pending', 'scheduled', 'en_route', 'working')${staffCond}
     ORDER BY o.appointment_at LIMIT 10
   `).all(today) as { id: number; order_no: string; appointment_at: string; customer_name: string }[]
   for (const row of todayRows) {
@@ -100,7 +119,7 @@ function dashboard(ctx: Ctx): void {
   const overdueRows = db.prepare(`
     SELECT o.id, o.order_no, o.appointment_at, c.name AS customer_name
     FROM active_orders o JOIN active_customers c ON c.id = o.customer_id
-    WHERE date(o.appointment_at) < date(?) AND o.status IN ('pending', 'scheduled', 'en_route', 'working')
+    WHERE date(o.appointment_at) < date(?) AND o.status IN ('pending', 'scheduled', 'en_route', 'working')${staffCond}
     ORDER BY o.appointment_at LIMIT 10
   `).all(today) as { id: number; order_no: string; appointment_at: string; customer_name: string }[]
   for (const row of overdueRows) {
@@ -114,7 +133,7 @@ function dashboard(ctx: Ctx): void {
   const unpaidRows = db.prepare(`
     SELECT o.id, o.order_no, o.total_cents, o.paid_cents, c.name AS customer_name
     FROM active_orders o JOIN active_customers c ON c.id = o.customer_id
-    WHERE o.status IN ('completed', 'after_sales') AND o.paid_cents < o.total_cents
+    WHERE o.status IN ('completed', 'after_sales') AND o.paid_cents < o.total_cents${staffCond}
     ORDER BY o.completed_at DESC LIMIT 10
   `).all() as { id: number; order_no: string; total_cents: number; paid_cents: number; customer_name: string }[]
   for (const row of unpaidRows) {
@@ -130,7 +149,7 @@ function dashboard(ctx: Ctx): void {
            date(o.completed_at, '+' || o.warranty_months || ' months') AS warranty_until
     FROM active_orders o JOIN active_customers c ON c.id = o.customer_id
     WHERE o.status IN ('completed', 'after_sales') AND o.warranty_months > 0 AND o.completed_at IS NOT NULL
-      AND date(o.completed_at, '+' || o.warranty_months || ' months') BETWEEN date('now') AND date('now', '+30 days')
+      AND date(o.completed_at, '+' || o.warranty_months || ' months') BETWEEN date('now') AND date('now', '+30 days')${staffCond}
     ORDER BY warranty_until LIMIT 10
   `).all() as { id: number; order_no: string; customer_name: string; warranty_until: string }[]
   for (const row of warrantyRows) {
@@ -145,7 +164,7 @@ function dashboard(ctx: Ctx): void {
     SELECT o.id, o.order_no, o.completed_at, c.name AS customer_name
     FROM active_orders o JOIN active_customers c ON c.id = o.customer_id
     WHERE o.status IN ('completed', 'after_sales') AND o.completed_at IS NOT NULL AND o.follow_up_at = ''
-      AND date(o.completed_at) <= date(?, '-7 days')
+      AND date(o.completed_at) <= date(?, '-7 days')${staffCond}
     ORDER BY o.completed_at LIMIT 10
   `).all(today) as { id: number; order_no: string; customer_name: string }[]
   for (const row of followupRows) {

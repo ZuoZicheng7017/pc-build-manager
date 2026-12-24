@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   ArrowLeft,
@@ -81,6 +81,7 @@ export default function OrderDetail() {
   const [shareOpen, setShareOpen] = useState(false)
   const [shareToken, setShareToken] = useState('')
   const [shareDays, setShareDays] = useState(7)
+  const [shareMaxViews, setShareMaxViews] = useState(0)
   const [shareExpiresAt, setShareExpiresAt] = useState('')
   const [shareBusy, setShareBusy] = useState(false)
   const imageInput = useRef<HTMLInputElement>(null)
@@ -93,6 +94,14 @@ export default function OrderDetail() {
 
   const checklistDone = useMemo(() => order?.checklist.filter((i) => i.done).length ?? 0, [order])
   const precheckDone = useMemo(() => order?.precheck.filter((i) => i.done).length ?? 0, [order])
+
+  // 视频在后台转码，完成后自动刷新列表与状态
+  const transcoding = Boolean(order?.media.some((m) => m.transcode_status === 'pending' || m.transcode_status === 'processing'))
+  useEffect(() => {
+    if (!transcoding) return
+    const timer = setInterval(() => { void reload() }, 4000)
+    return () => clearInterval(timer)
+  }, [transcoding, reload])
 
   if (loading && !order) return <LoadingBlock label="正在读取工单详情…" />
   if (error) return <ErrorBlock message={error} onRetry={reload} />
@@ -281,7 +290,7 @@ export default function OrderDetail() {
   const shareOrder = async () => {
     setShareBusy(true)
     try {
-      const { token, expires_at } = await api.orders.share(order.id, shareDays)
+      const { token, expires_at } = await api.orders.share(order.id, shareDays, shareMaxViews)
       setShareToken(token)
       setShareExpiresAt(expires_at)
       setShareOpen(true)
@@ -362,6 +371,7 @@ export default function OrderDetail() {
             <Link to={`/orders/${order.id}/edit`}><Button variant="secondary"><Pencil size={14} /> 编辑</Button></Link>
             <Link to={`/orders/${order.id}/print`}><Button variant="secondary"><Printer size={14} /> 打印</Button></Link>
             <a href={`/api/orders/${order.id}/quote.pdf`} target="_blank" rel="noreferrer"><Button variant="secondary"><FileDown size={14} /> 报价单 PDF</Button></a>
+            <a href={`/api/orders/${order.id}/acceptance.pdf`} target="_blank" rel="noreferrer"><Button variant="secondary"><FileDown size={14} /> 验收单 PDF</Button></a>
             <Button variant="secondary" onClick={shareOrder} loading={shareBusy}><Share2 size={14} /> 分享</Button>
             <Button variant="ghost" size="icon" onClick={deleteOrder} aria-label="删除工单" className="text-slate-400 hover:bg-rose-50 hover:text-rose-600"><Trash2 size={16} /></Button>
           </>
@@ -682,7 +692,12 @@ export default function OrderDetail() {
                         <span className="rounded bg-white/15 px-1 py-0.5 text-[8px] text-white/80">{MEDIA_CATEGORY_LABELS[media.category] ?? '现场'}</span>
                         <p className="truncate text-[10px] font-medium text-white">{media.caption || (media.kind === 'video' ? '现场视频' : '现场照片')}</p>
                       </div>
-                      <p className="text-[9px] text-white/50">{formatBytes(media.size)}</p>
+                      <p className="text-[9px] text-white/50">
+                        {formatBytes(media.size)}
+                        {media.transcode_status === 'pending' && ' · 等待转码'}
+                        {media.transcode_status === 'processing' && ' · 转码中…'}
+                        {media.transcode_status === 'failed' && ' · 转码失败（原视频可下载）'}
+                      </p>
                     </div>
                     <button
                       type="button"
@@ -837,11 +852,19 @@ export default function OrderDetail() {
                 <option value="30">有效期 30 天</option>
                 <option value="0">永久有效</option>
               </Select>
+              <Select value={String(shareMaxViews)} onChange={(e) => setShareMaxViews(Number(e.target.value))} className="h-8 w-auto py-0 text-[11px]">
+                <option value="0">不限访问次数</option>
+                <option value="1">仅可打开 1 次</option>
+                <option value="3">最多打开 3 次</option>
+                <option value="5">最多打开 5 次</option>
+                <option value="10">最多打开 10 次</option>
+              </Select>
               <Button size="sm" variant="ghost" onClick={shareOrder} loading={shareBusy}>更新有效期</Button>
               <Button size="sm" variant="ghost" onClick={revokeShare} className="text-rose-500 hover:bg-rose-50"><Trash2 size={13} /> 撤销链接</Button>
             </div>
             <p className="mt-3 text-[10px] leading-relaxed text-slate-400">
-              {shareExpiresAt ? `链接到期时间：${shareExpiresAt.replace('T', ' ').slice(0, 16)}` : '当前链接长期有效'}；请只发给当前客户，撤销后需要重新生成。
+              {shareExpiresAt ? `链接到期时间：${shareExpiresAt.replace('T', ' ').slice(0, 16)}` : '当前链接长期有效'}
+              {shareMaxViews > 0 ? `；访问次数上限 ${shareMaxViews} 次` : ''}；请只发给当前客户，撤销后需要重新生成。
             </p>
           </>
         ) : (

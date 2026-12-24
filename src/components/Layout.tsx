@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router-dom'
 import {
   BadgeDollarSign,
   BarChart3,
@@ -15,6 +15,7 @@ import {
   Plus,
   Settings,
   Trash2,
+  Truck,
   Users,
   Wrench,
   X,
@@ -22,6 +23,7 @@ import {
 import { api } from '../lib/api'
 import { useApi } from '../lib/hooks'
 import { currentDateLabel } from '../lib/format'
+import { checkReminders } from '../lib/notify'
 import { cn } from './ui'
 
 type NavDef = { to: string; label: string; icon: typeof LayoutDashboard; end?: boolean }
@@ -33,6 +35,7 @@ const NAV: NavDef[] = [
   { to: '/customers', label: '客户', icon: Users },
   { to: '/staff', label: '员工', icon: HardHat },
   { to: '/parts', label: '配件', icon: Cpu },
+  { to: '/purchases', label: '采购', icon: Truck },
   { to: '/services', label: '服务', icon: Wrench },
   { to: '/prices', label: '价格', icon: BadgeDollarSign },
   { to: '/templates', label: '配置', icon: Boxes },
@@ -42,6 +45,7 @@ const NAV: NavDef[] = [
 ]
 
 const SERVICE_MODE_PATHS = new Set(['/', '/calendar', '/orders', '/customers', '/services', '/reports', '/trash', '/settings'])
+const ENGINEER_PATHS = new Set(['/', '/calendar', '/orders', '/customers', '/services', '/templates'])
 const byPath = (path: string) => NAV.find((item) => item.to === path) ?? NAV[0]
 
 function isActive(pathname: string, item: NavDef): boolean {
@@ -61,6 +65,7 @@ function pageTitle(pathname: string): string {
   if (pathname.startsWith('/customers')) return '客户'
   if (pathname.startsWith('/staff')) return '员工'
   if (pathname.startsWith('/parts')) return '配件'
+  if (pathname.startsWith('/purchases')) return '采购管理'
   if (pathname.startsWith('/services')) return '服务项目'
   if (pathname.startsWith('/prices')) return '价格表'
   if (pathname.startsWith('/templates/new')) return '新建配置'
@@ -140,7 +145,7 @@ function SidebarNav({ shopName, nav, onNavigate }: { shopName: string; nav: NavD
             <p className="text-[10px] text-slate-500">SQLite · 本地存储</p>
           </div>
         </div>
-        <p className="mt-3 px-1 text-[10px] text-slate-600">v1.2 · 数据掌握在自己手里</p>
+        <p className="mt-3 px-1 text-[10px] text-slate-600">v1.3 · 数据掌握在自己手里</p>
       </div>
     </aside>
   )
@@ -175,10 +180,14 @@ export default function Layout() {
   const location = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
   const { data: settings, reload: reloadSettings } = useApi(() => api.settings.get(), [])
+  const { data: auth } = useApi(() => api.auth.status(), [])
+  const account = auth?.account ?? null
+  const isEngineer = account?.role === 'engineer'
   const title = pageTitle(location.pathname)
   const shopName = settings?.shop_name ?? ''
   const serviceMode = settings?.ui_mode === 'service'
-  const nav = serviceMode ? NAV.filter((item) => SERVICE_MODE_PATHS.has(item.to)) : NAV
+  const roleNav = isEngineer ? NAV.filter((item) => ENGINEER_PATHS.has(item.to)) : NAV
+  const nav = serviceMode ? roleNav.filter((item) => SERVICE_MODE_PATHS.has(item.to)) : roleNav
   const mobileMain = [byPath('/'), byPath('/orders'), byPath('/calendar'), byPath('/customers')]
   const mobileMore = nav.filter((item) => !mobileMain.some((main) => main.to === item.to))
 
@@ -197,6 +206,32 @@ export default function Layout() {
     document.body.style.overflow = menuOpen ? 'hidden' : ''
     return () => { document.body.style.overflow = '' }
   }, [menuOpen])
+
+  useEffect(() => {
+    if (!settings?.desktop_notify_enabled) return
+    let cancelled = false
+    const run = () => { if (!cancelled) void checkReminders(settings) }
+    run()
+    const timer = window.setInterval(run, 60_000)
+    const onVisible = () => { if (document.visibilityState === 'visible') run() }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      cancelled = true
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [settings?.desktop_notify_enabled])
+
+  if (isEngineer) {
+    const path = location.pathname
+    const allowed = path === '/'
+      || path.startsWith('/orders')
+      || path.startsWith('/customers')
+      || path.startsWith('/calendar')
+      || path.startsWith('/services')
+      || path.startsWith('/templates')
+    if (!allowed) return <Navigate to="/" replace />
+  }
 
   return (
     <div className="min-h-dvh">
@@ -241,7 +276,8 @@ export default function Layout() {
                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-900 text-[11px] font-semibold text-white">
                   {(shopName || '装').slice(0, 1)}
                 </span>
-                <span className="max-w-[110px] truncate text-xs font-medium text-slate-600">{shopName || '我的工作室'}</span>
+                <span className="max-w-[110px] truncate text-xs font-medium text-slate-600">{account?.username || shopName || '我的工作室'}</span>
+                {isEngineer && <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[9px] font-medium text-amber-600">员工</span>}
               </div>
             </div>
           </div>

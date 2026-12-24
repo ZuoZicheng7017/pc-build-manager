@@ -14,10 +14,11 @@ import { registerDashboardRoutes } from './routes/dashboard'
 import { registerSettingsRoutes } from './routes/settings'
 import { registerServiceRoutes } from './routes/services'
 import { registerReportRoutes } from './routes/reports'
+import { registerPurchaseRoutes } from './routes/purchases'
 import { startAutoBackupLoop } from './backup'
 import {
   clearSessionCookie, createAccount, createSession, deleteAccount, ensureOwnerAccount, getAccount, listAccounts,
-  logout, mediaAccountForPath, renameAccount, sessionAccount, setAccountPassword, setAccountStatus, setSessionCookie, shareAccount, tenantFor, verifyPassword,
+  logout, mediaAccountForPath, renameAccount, sessionAccount, setAccountPassword, setAccountStatus, setSessionCookie, shareAccount, shareGrantsMedia, storageAccountId, tenantFor, verifyPassword,
 } from './accounts'
 import { runWithTenant } from './context'
 import { resolveUpload } from './helpers'
@@ -27,10 +28,27 @@ const HOST = process.env.HOST || '127.0.0.1'
 const startedAt = Date.now()
 const distDir = path.join(process.cwd(), 'dist')
 
+// 登录失败限流：同一来源 IP + 用户名，连续失败 8 次锁定 5 分钟
+const LOGIN_MAX_FAILURES = 8
+const LOGIN_WINDOW_MS = 5 * 60 * 1000
+const LOGIN_LOCK_MS = 5 * 60 * 1000
+const loginAttempts = new Map<string, { count: number; resetAt: number; lockedUntil: number }>()
+
+function loginKey(req: http.IncomingMessage, username: string): string {
+  const ip = req.socket.remoteAddress || 'unknown'
+  return `${ip}:${username.trim().toLowerCase()}`
+}
+
+function sweepLoginAttempts(now: number): void {
+  for (const [key, item] of loginAttempts) {
+    if (item.lockedUntil <= now && item.resetAt <= now) loginAttempts.delete(key)
+  }
+}
+
 ensureOwnerAccount()
 const router = new Router()
 router.get('/api/health', (ctx) => {
-  sendJson(ctx.res, { ok: true, version: '1.2.0', uptime: Math.floor((Date.now() - startedAt) / 1000), time: new Date().toISOString() })
+  sendJson(ctx.res, { ok: true, version: '1.3.0', uptime: Math.floor((Date.now() - startedAt) / 1000), time: new Date().toISOString() })
 })
 router.get('/api/auth/status', (ctx) => {
   const account = sessionAccount(ctx.req)
@@ -38,11 +56,29 @@ router.get('/api/auth/status', (ctx) => {
 })
 router.post('/api/auth/login', async (ctx) => {
   const body = await readJson<{ username?: string; password?: string }>(ctx.req)
-  const account = verifyPassword(String(body.username ?? ''), String(body.password ?? ''))
+  const username = String(body.username ?? '')
+  const now = Date.now()
+  sweepLoginAttempts(now)
+  const key = loginKey(ctx.req, username)
+  const attempt = loginAttempts.get(key)
+  if (attempt && attempt.lockedUntil > now) {
+    const waitMin = Math.ceil((attempt.lockedUntil - now) / 60000)
+    sendJson(ctx.res, { error: `登录失败次数过多，请 ${waitMin} 分钟后再试` }, 429)
+    return
+  }
+  const account = verifyPassword(username, String(body.password ?? ''))
   if (!account) {
+    const active = attempt && attempt.resetAt > now ? attempt : { count: 0, resetAt: now + LOGIN_WINDOW_MS, lockedUntil: 0 }
+    active.count += 1
+    if (active.count >= LOGIN_MAX_FAILURES) {
+      active.lockedUntil = now + LOGIN_LOCK_MS
+      active.resetAt = active.lockedUntil
+    }
+    loginAttempts.set(key, active)
     sendJson(ctx.res, { error: '用户名或密码不正确' }, 401)
     return
   }
+  loginAttempts.delete(key)
   setSessionCookie(ctx.res, createSession(account.id))
   sendJson(ctx.res, { ok: true, account })
 })
@@ -59,9 +95,10 @@ router.get('/api/accounts', (ctx) => {
 router.post('/api/accounts', async (ctx) => {
   const current = sessionAccount(ctx.req)
   if (!current?.is_admin) { sendJson(ctx.res, { error: '只有主账户可以创建账户' }, 403); return }
-  const body = await readJson<{ username?: string; password?: string }>(ctx.req)
+  const body = await readJson<{ username?: string; password?: string; role?: string; staff_id?: number }>(ctx.req)
   try {
-    const account = createAccount(String(body.username ?? ''), String(body.password ?? ''))
+    const role = body.role === 'engineer' ? 'engineer' : 'owner'
+    const account = createAccount(String(body.username ?? ''), String(body.password ?? ''), role, Number(body.staff_id ?? 0))
     sendJson(ctx.res, account, 201)
   } catch (err) {
     sendJson(ctx.res, { error: err instanceof Error ? err.message : '创建失败' }, 422)
@@ -115,6 +152,7 @@ registerStaffRoutes(router)
 registerPartRoutes(router)
 registerServiceRoutes(router)
 registerReportRoutes(router)
+registerPurchaseRoutes(router)
 registerTemplateRoutes(router)
 registerSettingsRoutes(router)
 
@@ -248,6 +286,62 @@ function serveSpa(req: http.IncomingMessage, res: http.ServerResponse, pathname:
   serveFile(req, res, file, isHtml ? 'no-cache' : 'public, max-age=31536000, immutable', isHtml ? APP_CSP : undefined)
 }
 
+// ─── 员工账号（role=engineer）权限范围 ────────────────────────────────
+const ENGINEER_ALLOWED: { method: string; pattern: RegExp }[] = [
+  { method: 'GET', pattern: /^\/api\/dashboard$/ },
+  { method: 'GET', pattern: /^\/api\/orders$/ },
+  { method: 'POST', pattern: /^\/api\/orders$/ },
+  { method: 'GET', pattern: /^\/api\/orders\/\d+$/ },
+  { method: 'PUT', pattern: /^\/api\/orders\/\d+$/ },
+  { method: 'PATCH', pattern: /^\/api\/orders\/\d+\/(status|checklist|payment|precheck|followup)$/ },
+  { method: 'POST', pattern: /^\/api\/orders\/\d+\/(payments|media|share)$/ },
+  { method: 'DELETE', pattern: /^\/api\/orders\/\d+\/share$/ },
+  { method: 'DELETE', pattern: /^\/api\/payments\/\d+$/ },
+  { method: 'DELETE', pattern: /^\/api\/media\/\d+$/ },
+  { method: 'GET', pattern: /^\/api\/orders\/\d+\/(media\.zip|quote\.pdf|print\.docx|acceptance\.pdf)$/ },
+  { method: 'GET', pattern: /^\/api\/customers(\/\d+)?(\/addresses)?$/ },
+  { method: 'GET', pattern: /^\/api\/parts(\/\d+\/(prices|movements))?$/ },
+  { method: 'GET', pattern: /^\/api\/prices$/ },
+  { method: 'GET', pattern: /^\/api\/service-items$/ },
+  { method: 'GET', pattern: /^\/api\/templates(\/\d+)?$/ },
+  { method: 'POST', pattern: /^\/api\/templates\/\d+\/create-order$/ },
+  { method: 'GET', pattern: /^\/api\/settings$/ },
+  { method: 'GET', pattern: /^\/api\/staff$/ },
+]
+
+function engineerForbidden(account: { role: string; staff_id: number }, method: string, pathname: string): string | null {
+  if (account.role !== 'engineer') return null
+  if (!ENGINEER_ALLOWED.some((rule) => rule.method === method && rule.pattern.test(pathname))) {
+    return '当前为员工账号，无权执行该操作'
+  }
+  const staffId = Number(account.staff_id) || 0
+  if (!staffId) return '员工账号未绑定员工，请联系管理员'
+  const tenant = tenantFor(account as Parameters<typeof tenantFor>[0])
+  let orderId = 0
+  const orderMatch = /^\/api\/orders\/(\d+)(?:\/|$)/.exec(pathname)
+  if (orderMatch) orderId = Number(orderMatch[1])
+  if (orderId) {
+    const row = tenant.db.prepare('SELECT staff_id FROM orders WHERE id = ?').get(orderId) as { staff_id: number | null } | undefined
+    if (row && row.staff_id !== staffId) return '只能访问指派给自己的工单'
+    return null
+  }
+  const payMatch = /^\/api\/payments\/(\d+)$/.exec(pathname)
+  if (payMatch) {
+    const row = tenant.db.prepare('SELECT o.staff_id AS staff_id FROM order_payments p JOIN orders o ON o.id = p.order_id WHERE p.id = ?')
+      .get(Number(payMatch[1])) as { staff_id: number | null } | undefined
+    if (row && row.staff_id !== staffId) return '只能操作指派给自己的工单'
+    return null
+  }
+  const mediaMatch = /^\/api\/media\/(\d+)$/.exec(pathname)
+  if (mediaMatch) {
+    const row = tenant.db.prepare('SELECT o.staff_id AS staff_id FROM order_media m JOIN orders o ON o.id = m.order_id WHERE m.id = ?')
+      .get(Number(mediaMatch[1])) as { staff_id: number | null } | undefined
+    if (row && row.staff_id !== staffId) return '只能操作指派给自己的工单'
+    return null
+  }
+  return null
+}
+
 const server = http.createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff')
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
@@ -279,6 +373,11 @@ const server = http.createServer(async (req, res) => {
       return
     }
 
+    if (account) {
+      const forbidden = engineerForbidden(account, req.method || 'GET', pathname)
+      if (forbidden) { sendJson(res, { error: forbidden }, 403); return }
+    }
+
     const matched = router.match(req.method || 'GET', pathname)
     if (matched) {
       const ctx: Ctx = { req, res, url, params: matched.params }
@@ -304,8 +403,12 @@ const server = http.createServer(async (req, res) => {
       const mediaAccount = mediaAccountForPath(pathname)
       const current = sessionAccount(req)
       const shared = shareAccount(url.searchParams.get('share') || '')
-      const allowed = Boolean(mediaAccount && (current?.id === mediaAccount || shared?.accountId === mediaAccount))
-      if (!allowed) {
+      const rel = decodeURIComponent(pathname.replace(/^\/uploads\/?/, ''))
+      const ownerAllowed = Boolean(mediaAccount && current && storageAccountId(current) === mediaAccount)
+      const shareAllowed = Boolean(
+        shared && mediaAccount && shared.accountId === mediaAccount && shareGrantsMedia(shared.orderId, shared.accountId, rel),
+      )
+      if (!ownerAllowed && !shareAllowed) {
         sendJson(res, { error: '无权访问该媒体文件' }, 403)
         return
       }
