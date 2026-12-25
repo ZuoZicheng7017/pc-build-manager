@@ -148,16 +148,16 @@ export default function Dashboard() {
               <div className="relative h-40">
                 <div className="pointer-events-none absolute inset-x-0 top-1/2 border-t border-dashed border-line" />
                 <div className="pointer-events-none absolute inset-x-0 bottom-[22px] border-t border-line" />
-                <div className="relative flex h-full items-end gap-3 px-1 sm:gap-5 2xl:mx-auto 2xl:max-w-[640px]">
+                <div className="relative flex h-full items-end gap-3 px-1 sm:gap-5 2xl:gap-10">
                   {trend.map((item) => {
-                    const height = Math.max(3, (item.revenueCents / maxRevenue) * 100)
+                    const height = Math.max(6, (item.revenueCents / maxRevenue) * 100)
                     const isCurrent = item.month === nowMonth
                     return (
                       <div key={item.month} className="group flex h-full flex-1 flex-col items-center justify-end">
-                        <span className={`tabular mb-1 text-[10.5px] font-semibold ${isCurrent ? 'text-brand-700' : 'text-[#50606a]'}`}>
+                        <span className={`tabular mb-1 text-[10.5px] font-semibold ${isCurrent ? 'text-brand-700' : 'text-[#50606a]'} 2xl:text-xs`}>
                           {item.revenueCents > 0 ? compactMoney(item.revenueCents) : '—'}
                         </span>
-                        <div className="flex w-full max-w-[40px] flex-1 items-end rounded-t-md bg-[#eff3f6]">
+                        <div className="flex w-full max-w-[40px] flex-1 items-end rounded-t-md bg-[#eff3f6] 2xl:max-w-[72px]">
                           <div
                             className={`w-full rounded-t-md transition-colors ${isCurrent ? 'bg-brand-600' : 'bg-brand-300 group-hover:bg-brand-500'}`}
                             style={{ height: `${height}%` }}
