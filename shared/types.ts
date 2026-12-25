@@ -491,13 +491,13 @@ export interface DashboardData {
 // ─── 展示元数据 ────────────────────────────────────────────────────────
 
 export const ORDER_STATUS_META: Record<OrderStatus, { label: string; tone: string; dot: string }> = {
-  pending: { label: '待确认', tone: 'bg-amber-50 text-amber-700 ring-amber-200', dot: 'bg-amber-500' },
-  scheduled: { label: '已预约', tone: 'bg-blue-50 text-blue-700 ring-blue-200', dot: 'bg-blue-500' },
-  en_route: { label: '上门中', tone: 'bg-cyan-50 text-cyan-700 ring-cyan-200', dot: 'bg-cyan-500' },
-  working: { label: '装机中', tone: 'bg-violet-50 text-violet-700 ring-violet-200', dot: 'bg-violet-500' },
-  completed: { label: '已完成', tone: 'bg-emerald-50 text-emerald-700 ring-emerald-200', dot: 'bg-emerald-500' },
-  cancelled: { label: '已取消', tone: 'bg-slate-100 text-slate-500 ring-slate-200', dot: 'bg-slate-400' },
-  after_sales: { label: '售后中', tone: 'bg-rose-50 text-rose-700 ring-rose-200', dot: 'bg-rose-500' },
+  pending: { label: '待确认', tone: 'bg-amber-50 text-amber-700 border-amber-200', dot: 'bg-amber-500' },
+  scheduled: { label: '已预约', tone: 'bg-blue-50 text-blue-700 border-blue-200', dot: 'bg-blue-500' },
+  en_route: { label: '上门中', tone: 'bg-cyan-50 text-cyan-700 border-cyan-200', dot: 'bg-cyan-500' },
+  working: { label: '装机中', tone: 'bg-violet-50 text-violet-700 border-violet-200', dot: 'bg-violet-500' },
+  completed: { label: '已完成', tone: 'bg-emerald-50 text-emerald-700 border-emerald-200', dot: 'bg-emerald-500' },
+  cancelled: { label: '已取消', tone: 'bg-slate-100 text-slate-500 border-slate-200', dot: 'bg-slate-400' },
+  after_sales: { label: '售后中', tone: 'bg-rose-50 text-rose-700 border-rose-200', dot: 'bg-rose-500' },
 }
 
 export const ORDER_STATUSES = Object.keys(ORDER_STATUS_META) as OrderStatus[]

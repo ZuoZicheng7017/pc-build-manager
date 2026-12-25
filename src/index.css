@@ -1,22 +1,23 @@
 @import "tailwindcss";
 
+/* 扁平紧凑设计系统：纯色 · 细线 · 小圆角 · 无渐变 · 无厚重阴影 */
 @theme {
   --font-sans: "PingFang SC", "HarmonyOS Sans SC", "Source Han Sans SC", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
-  --color-brand-50: #edf8f5;
-  --color-brand-100: #d4efe8;
-  --color-brand-200: #a8dfd2;
-  --color-brand-300: #72c6b5;
-  --color-brand-400: #3faa96;
-  --color-brand-500: #1c9080;
-  --color-brand-600: #137366;
-  --color-brand-700: #105c53;
-  --color-brand-800: #104a44;
-  --color-brand-900: #0e3d38;
-  --color-ink-900: #162a2c;
-  --color-ink-950: #0d1c1e;
-  --shadow-soft: 0 1px 2px rgba(15, 42, 42, 0.03), 0 4px 14px -8px rgba(15, 42, 42, 0.10);
-  --shadow-card: 0 1px 2px rgba(15, 42, 42, 0.03), 0 10px 30px -20px rgba(15, 42, 42, 0.16);
-  --shadow-lift: 0 2px 6px rgba(15, 42, 42, 0.05), 0 16px 36px -20px rgba(15, 42, 42, 0.22);
+  --color-brand-50: #eef3fd;
+  --color-brand-100: #dbe6fc;
+  --color-brand-200: #b9cdf8;
+  --color-brand-300: #8dacf2;
+  --color-brand-400: #5b86ea;
+  --color-brand-500: #3568df;
+  --color-brand-600: #2457d6;
+  --color-brand-700: #1d46b3;
+  --color-brand-800: #1a3c96;
+  --color-brand-900: #173278;
+  --color-ink-900: #1b2230;
+  --color-ink-950: #121824;
+  --shadow-soft: 0 1px 2px rgba(18, 24, 36, 0.04);
+  --shadow-card: 0 1px 2px rgba(18, 24, 36, 0.04);
+  --shadow-lift: 0 2px 6px rgba(18, 24, 36, 0.06);
 }
 
 @layer base {
@@ -25,24 +26,24 @@
     scroll-behavior: smooth;
   }
   body {
-    @apply bg-[#f5f8f8] text-slate-800 antialiased;
+    @apply bg-[#f5f6f8] text-[#1b2230] antialiased;
     font-family: var(--font-sans);
-    font-size: 14px;
-    line-height: 1.55;
+    font-size: 13px;
+    line-height: 1.5;
   }
   ::selection {
-    @apply bg-brand-200 text-brand-900;
+    @apply bg-brand-100 text-brand-900;
   }
   * {
     scrollbar-width: thin;
-    scrollbar-color: #cbd5e1 transparent;
+    scrollbar-color: #d2d7e0 transparent;
   }
   *::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 6px;
+    height: 6px;
   }
   *::-webkit-scrollbar-thumb {
-    background: #cbd5e1;
+    background: #d2d7e0;
     border-radius: 99px;
   }
   input[type="number"]::-webkit-inner-spin-button,
@@ -51,8 +52,8 @@
     margin: 0;
   }
   :focus-visible {
-    outline: 2px solid var(--color-brand-400);
-    outline-offset: 2px;
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 1px;
   }
   button, a {
     -webkit-tap-highlight-color: transparent;
@@ -70,18 +71,17 @@
 
 @layer components {
   .card {
-    @apply rounded-2xl border border-slate-200/70 bg-white;
-    box-shadow: var(--shadow-card);
+    @apply rounded-md border border-[#e3e6ec] bg-white;
   }
   .soft-panel {
-    @apply rounded-2xl border border-slate-200/60 bg-slate-50/80;
+    @apply rounded-md border border-[#e3e6ec] bg-[#fafbfc];
   }
   .input-base {
-    @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition
-      placeholder:text-slate-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-100/80 disabled:bg-slate-50 disabled:text-slate-400;
+    @apply h-9 w-full rounded-md border border-[#d9dde5] bg-white px-3 text-[13px] text-[#1b2230] outline-none transition-colors
+      placeholder:text-[#a0a9b8] focus:border-brand-500 focus:ring-2 focus:ring-brand-100 disabled:bg-[#f5f6f8] disabled:text-[#a0a9b8];
   }
   .label-base {
-    @apply mb-1.5 flex items-center gap-1 text-[13px] font-medium text-slate-600;
+    @apply mb-1 flex items-center gap-1 text-xs font-medium text-[#5a6475];
   }
   .tabular {
     font-variant-numeric: tabular-nums;
@@ -94,37 +94,37 @@
     scrollbar-width: none;
   }
   .data-table {
-    @apply w-full text-left text-[13px];
+    @apply w-full text-left text-[12.5px];
   }
   .data-table thead {
-    @apply border-b border-slate-100 bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500;
+    @apply border-b border-[#e3e6ec] bg-[#fafbfc] text-[11px] font-semibold text-[#7b8595];
   }
   .data-table tbody {
-    @apply divide-y divide-slate-100;
+    @apply divide-y divide-[#eef0f4];
   }
   .data-table tbody tr {
-    @apply transition hover:bg-brand-50/35;
+    @apply transition-colors hover:bg-[#f7f9fd];
   }
   .data-table th,
   .data-table td {
-    @apply px-3.5 py-3.5;
+    @apply px-3 py-2.5;
   }
   .data-table th:first-child,
   .data-table td:first-child {
-    @apply pl-5;
+    @apply pl-4;
   }
   .data-table th:last-child,
   .data-table td:last-child {
-    @apply pr-5;
+    @apply pr-4;
   }
 }
 
 @keyframes pop-in {
-  from { opacity: 0; transform: translateY(8px) scale(0.985); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 @keyframes slide-in-right {
-  from { opacity: 0; transform: translateX(24px); }
+  from { opacity: 0; transform: translateX(16px); }
   to { opacity: 1; transform: translateX(0); }
 }
 @keyframes fade-in {
@@ -132,13 +132,13 @@
   to { opacity: 1; }
 }
 @keyframes toast-in {
-  from { opacity: 0; transform: translateY(-10px) scale(0.98); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
 }
-.animate-pop { animation: pop-in 0.2s ease-out both; }
-.animate-slide-in { animation: slide-in-right 0.22s ease-out both; }
-.animate-fade { animation: fade-in 0.18s ease-out both; }
-.animate-toast { animation: toast-in 0.2s ease-out both; }
+.animate-pop { animation: pop-in 0.14s ease-out both; }
+.animate-slide-in { animation: slide-in-right 0.16s ease-out both; }
+.animate-fade { animation: fade-in 0.12s ease-out both; }
+.animate-toast { animation: toast-in 0.14s ease-out both; }
 
 /* 打印 */
 @media print {
@@ -167,11 +167,9 @@
     font-size: 10pt;
     line-height: 1.38;
   }
-  /* 打印时取消浅灰字，全部改为纯黑，避免针式/低精度打印发虚 */
   .print-sheet * {
     color: #000 !important;
   }
-  /* 不依赖“背景图形”也能看清：Logo 改为黑框黑字 */
   .print-sheet .bg-slate-900 {
     background: #fff !important;
     color: #000 !important;

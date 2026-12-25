@@ -18,7 +18,7 @@ export function StatusBadge({ status, className }: { status: OrderStatus; classN
   const meta = ORDER_STATUS_META[status] ?? ORDER_STATUS_META.pending
   const active = status === 'en_route' || status === 'working'
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ring-inset ${meta.tone} ${className ?? ''}`}>
+    <span className={`inline-flex items-center gap-1.5 rounded border px-1.5 py-px text-[11px] font-medium ${meta.tone} ${className ?? ''}`}>
       <span className={`h-1.5 w-1.5 rounded-full ${meta.dot} ${active ? 'animate-pulse' : ''}`} />
       {meta.label}
     </span>
