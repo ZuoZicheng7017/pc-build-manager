@@ -66,6 +66,9 @@ if (!accountCols.some((column) => column.name === 'role')) {
 if (!accountCols.some((column) => column.name === 'staff_id')) {
   control.exec('ALTER TABLE accounts ADD COLUMN staff_id INTEGER NOT NULL DEFAULT 0')
 }
+if (!accountCols.some((column) => column.name === 'last_login_at')) {
+  control.exec("ALTER TABLE accounts ADD COLUMN last_login_at TEXT NOT NULL DEFAULT ''")
+}
 
 const COOKIE = 'pc_account_session'
 const DAY = 24 * 60 * 60 * 1000
@@ -158,6 +161,18 @@ export function listAccounts(): Account[] {
 export function getAccountByUsername(username: string): Account | undefined {
   const row = control.prepare('SELECT * FROM accounts WHERE username = ?').get(username.trim()) as Record<string, unknown> | undefined
   return row ? rowToAccount(row) : undefined
+}
+
+/** 登录页默认展示最近成功登录的账户；从未登录过时回退到主账户 */
+export function getLastLoginAccount(): Account | undefined {
+  const row = control.prepare("SELECT * FROM accounts WHERE status = 'active' AND last_login_at <> '' ORDER BY last_login_at DESC, id LIMIT 1").get() as Record<string, unknown> | undefined
+  if (row) return rowToAccount(row)
+  const owner = control.prepare("SELECT * FROM accounts WHERE status = 'active' AND is_admin = 1 ORDER BY id LIMIT 1").get() as Record<string, unknown> | undefined
+  return owner ? rowToAccount(owner) : undefined
+}
+
+export function touchLastLogin(id: number): void {
+  control.prepare('UPDATE accounts SET last_login_at = ? WHERE id = ?').run(now(), id)
 }
 
 export function verifyPassword(username: string, password: string): Account | undefined {

@@ -19,8 +19,9 @@ import { registerPurchaseRoutes } from './routes/purchases'
 import { startAutoBackupLoop } from './backup'
 import {
   avatarFileFor, avatarUploadDir, changeOwnPassword, clearSessionCookie, createAccount, createSession, deleteAccount, ensureOwnerAccount,
-  getAccount, listAccounts, logout, mediaAccountForPath, removeAccountAvatar, renameAccount, sessionAccount, sessionToken,
-  setAccountAvatar, setAccountNickname, setAccountPassword, setAccountStatus, setSessionCookie,
+  getAccount, getAccountByUsername, getLastLoginAccount, listAccounts, logout, mediaAccountForPath, removeAccountAvatar,
+  renameAccount, sessionAccount, sessionToken, setAccountAvatar, setAccountNickname, setAccountPassword, setAccountStatus,
+  setSessionCookie, touchLastLogin,
   shareAccount, shareGrantsMedia, storageAccountId, tenantFor, verifyPassword,
 } from './accounts'
 import { runWithTenant } from './context'
@@ -101,8 +102,28 @@ router.post('/api/auth/login', async (ctx) => {
     return
   }
   loginAttempts.delete(key)
+  touchLastLogin(account.id)
   setSessionCookie(ctx.res, createSession(account.id))
   sendJson(ctx.res, { ok: true, account })
+})
+/** 登录页品牌信息：未输入用户名时展示最近登录账户，输入后按用户名展示对应头像与昵称 */
+router.get('/api/auth/login-brand', (ctx) => {
+  const username = String(ctx.url.searchParams.get('username') ?? '').trim()
+  const account = username ? getAccountByUsername(username) : getLastLoginAccount()
+  const active = account?.status === 'active' ? account : undefined
+  sendJson(ctx.res, {
+    username: active?.username ?? '',
+    nickname: active?.nickname ?? '',
+    hasAvatar: Boolean(active?.avatar),
+    avatarUrl: active?.avatar
+      ? `/api/auth/login-avatar?u=${encodeURIComponent(active.username)}&v=${encodeURIComponent(active.avatar)}`
+      : '',
+  })
+})
+router.get('/api/auth/login-avatar', (ctx) => {
+  const username = String(ctx.url.searchParams.get('u') ?? '').trim()
+  const account = username ? getAccountByUsername(username) : getLastLoginAccount()
+  serveAccountAvatar(ctx.res, account?.status === 'active' ? account : undefined)
 })
 router.post('/api/auth/logout', (ctx) => {
   logout(ctx.req)
@@ -456,7 +477,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     const account = sessionAccount(req)
-    const publicApi = /^\/api\/auth\/(status|login|logout)$/.test(pathname) || pathname === '/api/health' || pathname.startsWith('/api/share/')
+    const publicApi = /^\/api\/auth\/(status|login|logout|login-brand|login-avatar)$/.test(pathname) || pathname === '/api/health' || pathname.startsWith('/api/share/')
     if (pathname.startsWith('/api/') && !publicApi && !account) {
       sendJson(res, { error: '请先登录', authRequired: true }, 401)
       return
