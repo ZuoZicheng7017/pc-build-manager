@@ -25,8 +25,8 @@ type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'soft' | 'da
 type ButtonSize = 'sm' | 'md' | 'lg' | 'icon'
 
 const buttonVariants: Record<ButtonVariant, string> = {
-  primary: 'bg-brand-600 text-white shadow-sm shadow-brand-600/15 hover:bg-brand-700 active:bg-brand-800',
-  secondary: 'border border-slate-200 bg-white text-slate-700 shadow-sm shadow-slate-900/[0.02] hover:border-slate-300 hover:bg-slate-50',
+  primary: 'bg-gradient-to-b from-brand-600 to-brand-700 text-white shadow-sm shadow-brand-700/20 hover:from-brand-500 hover:to-brand-600 active:from-brand-700 active:to-brand-800',
+  secondary: 'border border-slate-200 bg-white text-slate-700 shadow-sm shadow-slate-900/[0.02] hover:border-brand-200 hover:bg-brand-50/40 hover:text-brand-700',
   ghost: 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
   danger: 'bg-rose-600 text-white shadow-sm shadow-rose-600/20 hover:bg-rose-700',
   soft: 'bg-brand-50 text-brand-700 hover:bg-brand-100',
@@ -34,10 +34,10 @@ const buttonVariants: Record<ButtonVariant, string> = {
 }
 
 const buttonSizes: Record<ButtonSize, string> = {
-  sm: 'h-8 gap-1.5 rounded-lg px-3 text-xs',
-  md: 'h-10 gap-2 rounded-lg px-4 text-sm',
-  lg: 'h-11 gap-2 rounded-lg px-5 text-sm',
-  icon: 'h-9 w-9 rounded-lg',
+  sm: 'h-9 gap-1.5 rounded-xl px-3.5 text-xs',
+  md: 'h-10 gap-2 rounded-xl px-4 text-sm',
+  lg: 'h-11 gap-2 rounded-xl px-5 text-sm',
+  icon: 'h-10 w-10 rounded-xl',
 }
 
 export function Button({
@@ -58,7 +58,7 @@ export function Button({
       type="button"
       disabled={disabled || loading}
       className={cn(
-        'inline-flex shrink-0 items-center justify-center font-medium outline-none transition focus-visible:ring-4 focus-visible:ring-brand-200 disabled:cursor-not-allowed disabled:opacity-55',
+        'inline-flex shrink-0 items-center justify-center font-semibold outline-none transition duration-150 active:scale-[0.985] focus-visible:ring-4 focus-visible:ring-brand-200 disabled:cursor-not-allowed disabled:opacity-55',
         buttonVariants[variant],
         buttonSizes[size],
         className,
@@ -136,7 +136,7 @@ export type BadgeTone = keyof typeof badgeTones
 
 export function Badge({ tone = 'slate', className, children }: { tone?: BadgeTone; className?: string; children: ReactNode }) {
   return (
-    <span className={cn('inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium ring-1 ring-inset', badgeTones[tone], className)}>
+    <span className={cn('inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ring-inset', badgeTones[tone], className)}>
       {children}
     </span>
   )
@@ -198,18 +198,18 @@ export function Modal({
       role="dialog"
       aria-modal="true"
     >
-      <div className={cn('animate-pop flex max-h-[94dvh] w-full flex-col overflow-hidden rounded-t-xl bg-white shadow-2xl sm:max-h-[88vh] sm:rounded-xl', modalSizes[size])}>
-        <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4">
+      <div className={cn('animate-pop flex max-h-[94dvh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:max-h-[88vh] sm:rounded-2xl', modalSizes[size])}>
+        <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-6 py-5">
           <div className="min-w-0">
-            <h2 className="text-[15px] font-semibold text-slate-900">{title}</h2>
-            {description && <p className="mt-0.5 text-xs leading-relaxed text-slate-400">{description}</p>}
+            <h2 className="text-base font-bold text-slate-900">{title}</h2>
+            {description && <p className="mt-1 text-xs leading-relaxed text-slate-500">{description}</p>}
           </div>
-          <button type="button" onClick={onClose} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600" aria-label="关闭">
+          <button type="button" onClick={onClose} className="rounded-xl p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600" aria-label="关闭">
             <X size={18} />
           </button>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
-        {footer && <div className="flex items-center justify-end gap-2 border-t border-slate-100 bg-white px-5 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))]">{footer}</div>}
+        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">{children}</div>
+        {footer && <div className="flex items-center justify-end gap-2 border-t border-slate-100 bg-slate-50/50 px-6 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">{footer}</div>}
       </div>
     </div>,
     document.body,
@@ -276,7 +276,7 @@ export function Tabs<T extends string>({
   className?: string
 }) {
   return (
-    <div className={cn('no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 py-0.5', className)}>
+    <div className={cn('no-scrollbar inline-flex max-w-full gap-1 overflow-x-auto rounded-xl bg-slate-100/90 p-1 ring-1 ring-inset ring-slate-200/60', className)}>
       {items.map((item) => {
         const active = item.key === value
         return (
@@ -285,13 +285,13 @@ export function Tabs<T extends string>({
             type="button"
             onClick={() => onChange(item.key)}
             className={cn(
-              'inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-medium transition',
-              active ? 'bg-brand-600 text-white shadow-sm shadow-brand-600/20' : 'text-slate-500 hover:bg-white hover:text-slate-800',
+              'inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-[13px] font-semibold transition',
+              active ? 'bg-white text-brand-700 shadow-sm ring-1 ring-slate-200/70' : 'text-slate-500 hover:text-slate-800',
             )}
           >
             {item.label}
             {item.count !== undefined && (
-              <span className={cn('rounded-full px-1.5 py-px text-[10px] tabular', active ? 'bg-white/15 text-white' : 'bg-slate-200/70 text-slate-500')}>
+              <span className={cn('rounded-full px-1.5 py-px text-[10px] tabular', active ? 'bg-brand-50 text-brand-700' : 'bg-slate-200/80 text-slate-500')}>
                 {item.count}
               </span>
             )}
@@ -314,13 +314,13 @@ export function PageHeader({
   eyebrow?: ReactNode
 }) {
   return (
-    <div className="mb-5 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        {eyebrow && <p className="mb-1 text-xs font-medium uppercase tracking-wider text-slate-400">{eyebrow}</p>}
-        <h1 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">{title}</h1>
-        {description && <p className="mt-1 text-[13px] leading-relaxed text-slate-500">{description}</p>}
+    <div className="mb-6 flex flex-col gap-4 sm:mb-7 sm:flex-row sm:items-end sm:justify-between">
+      <div className="min-w-0">
+        {eyebrow && <p className="mb-1.5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-600"><span className="h-3 w-0.5 rounded-full bg-brand-500" />{eyebrow}</p>}
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px] sm:leading-tight">{title}</h1>
+        {description && <p className="mt-1.5 text-sm leading-relaxed text-slate-500">{description}</p>}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2.5">{actions}</div>}
     </div>
   )
 }
@@ -343,14 +343,14 @@ export function CardSection({
 }) {
   return (
     <section className={cn('card overflow-hidden', className)}>
-      <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-4 py-3.5 sm:px-5">
+      <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
         <div className="min-w-0">
-          <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
-          {description && <p className="mt-0.5 text-xs text-slate-400">{description}</p>}
+          <h2 className="text-[15px] font-bold tracking-tight text-slate-900">{title}</h2>
+          {description && <p className="mt-0.5 text-xs text-slate-500">{description}</p>}
         </div>
         {action && <div className="shrink-0">{action}</div>}
       </div>
-      <div className={flush ? '' : 'p-4 sm:p-5'}>{children}</div>
+      <div className={flush ? '' : 'p-5 sm:p-6'}>{children}</div>
     </section>
   )
 }
@@ -369,8 +369,8 @@ export function SectionTitle({
   return (
     <div className={cn('flex items-start justify-between gap-3', className)}>
       <div>
-        <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
-        {description && <p className="mt-0.5 text-xs text-slate-400">{description}</p>}
+        <h2 className="text-[15px] font-bold tracking-tight text-slate-900">{title}</h2>
+        {description && <p className="mt-0.5 text-xs text-slate-500">{description}</p>}
       </div>
       {action}
     </div>
@@ -378,12 +378,12 @@ export function SectionTitle({
 }
 
 const statTones = {
-  brand: 'bg-brand-50 text-brand-600',
-  emerald: 'bg-emerald-50 text-emerald-600',
-  amber: 'bg-amber-50 text-amber-600',
-  rose: 'bg-rose-50 text-rose-600',
-  blue: 'bg-blue-50 text-blue-600',
-  violet: 'bg-violet-50 text-violet-600',
+  brand: { icon: 'bg-brand-50 text-brand-600', bar: 'bg-brand-500' },
+  emerald: { icon: 'bg-emerald-50 text-emerald-600', bar: 'bg-emerald-500' },
+  amber: { icon: 'bg-amber-50 text-amber-600', bar: 'bg-amber-500' },
+  rose: { icon: 'bg-rose-50 text-rose-600', bar: 'bg-rose-500' },
+  blue: { icon: 'bg-blue-50 text-blue-600', bar: 'bg-blue-500' },
+  violet: { icon: 'bg-violet-50 text-violet-600', bar: 'bg-violet-500' },
 }
 
 export function StatCard({
@@ -401,30 +401,33 @@ export function StatCard({
   tone?: keyof typeof statTones
   onClick?: () => void
 }) {
+  const t = statTones[tone]
   const content = (
     <>
-      <div className="flex items-start justify-between">
-        <p className="text-[13px] font-medium text-slate-500">{label}</p>
-        <span className={cn('flex h-9 w-9 items-center justify-center rounded-xl', statTones[tone])}>{icon}</span>
+      <span className={cn('absolute inset-x-5 top-0 h-0.5 rounded-b-full', t.bar)} />
+      <div className="flex items-start justify-between gap-2">
+        <p className="pt-0.5 text-[13px] font-semibold text-slate-500">{label}</p>
+        <span className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl', t.icon)}>{icon}</span>
       </div>
       <div>
-        <p className="tabular text-[26px] font-semibold leading-none tracking-tight text-slate-900">{value}</p>
-        {hint && <p className="mt-2 text-xs leading-relaxed text-slate-400">{hint}</p>}
+        <p className="tabular text-[30px] font-bold leading-none tracking-tight text-slate-900 sm:text-[32px]">{value}</p>
+        {hint && <p className="mt-2.5 text-xs leading-relaxed text-slate-500">{hint}</p>}
       </div>
     </>
   )
+  const cls = 'card relative flex w-full flex-col gap-4 overflow-hidden p-5 sm:p-6'
   if (onClick) {
     return (
       <button
         type="button"
         onClick={onClick}
-        className="card flex w-full flex-col gap-3 p-4 text-left transition hover:-translate-y-0.5 hover:border-slate-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-200 sm:p-5"
+        className={cn(cls, 'text-left transition duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-200')}
       >
         {content}
       </button>
     )
   }
-  return <div className="card flex flex-col gap-3 p-4 sm:p-5">{content}</div>
+  return <div className={cls}>{content}</div>
 }
 
 export function EmptyState({
@@ -441,13 +444,13 @@ export function EmptyState({
   className?: string
 }) {
   return (
-    <div className={cn('flex flex-col items-center justify-center px-6 py-12 text-center', className)}>
-      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-400 ring-1 ring-inset ring-brand-100">
-        {icon ?? <Inbox size={22} />}
+    <div className={cn('flex flex-col items-center justify-center px-6 py-14 text-center', className)}>
+      <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-500 ring-1 ring-inset ring-brand-100">
+        {icon ?? <Inbox size={24} />}
       </div>
-      <p className="text-sm font-medium text-slate-700">{title}</p>
-      {description && <p className="mt-1 max-w-xs text-xs leading-relaxed text-slate-400">{description}</p>}
-      {action && <div className="mt-4">{action}</div>}
+      <p className="text-sm font-semibold text-slate-800">{title}</p>
+      {description && <p className="mt-1.5 max-w-xs text-xs leading-relaxed text-slate-500">{description}</p>}
+      {action && <div className="mt-5">{action}</div>}
     </div>
   )
 }

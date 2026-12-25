@@ -14,7 +14,9 @@
   --color-brand-900: #0e3d38;
   --color-ink-900: #162a2c;
   --color-ink-950: #0d1c1e;
-  --shadow-soft: 0 1px 2px rgba(15, 42, 42, 0.03), 0 8px 24px -18px rgba(15, 42, 42, 0.18);
+  --shadow-soft: 0 1px 2px rgba(15, 42, 42, 0.03), 0 4px 14px -8px rgba(15, 42, 42, 0.10);
+  --shadow-card: 0 1px 2px rgba(15, 42, 42, 0.03), 0 10px 30px -20px rgba(15, 42, 42, 0.16);
+  --shadow-lift: 0 2px 6px rgba(15, 42, 42, 0.05), 0 16px 36px -20px rgba(15, 42, 42, 0.22);
 }
 
 @layer base {
@@ -23,8 +25,10 @@
     scroll-behavior: smooth;
   }
   body {
-    @apply bg-[#f3f6f6] text-slate-800 antialiased;
+    @apply bg-[#f5f8f8] text-slate-800 antialiased;
     font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.55;
   }
   ::selection {
     @apply bg-brand-200 text-brand-900;
@@ -66,11 +70,14 @@
 
 @layer components {
   .card {
-    @apply rounded-xl border border-slate-200/80 bg-white;
-    box-shadow: var(--shadow-soft);
+    @apply rounded-2xl border border-slate-200/70 bg-white;
+    box-shadow: var(--shadow-card);
+  }
+  .soft-panel {
+    @apply rounded-2xl border border-slate-200/60 bg-slate-50/80;
   }
   .input-base {
-    @apply w-full rounded-lg border border-slate-200/90 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition
+    @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition
       placeholder:text-slate-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-100/80 disabled:bg-slate-50 disabled:text-slate-400;
   }
   .label-base {
@@ -87,28 +94,28 @@
     scrollbar-width: none;
   }
   .data-table {
-    @apply w-full text-left text-xs;
+    @apply w-full text-left text-[13px];
   }
   .data-table thead {
-    @apply border-b border-slate-100 bg-slate-50/70 text-[10px] uppercase tracking-wider text-slate-400;
+    @apply border-b border-slate-100 bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500;
   }
   .data-table tbody {
     @apply divide-y divide-slate-100;
   }
   .data-table tbody tr {
-    @apply transition hover:bg-slate-50/60;
+    @apply transition hover:bg-brand-50/35;
   }
   .data-table th,
   .data-table td {
-    @apply px-3 py-3;
+    @apply px-3.5 py-3.5;
   }
   .data-table th:first-child,
   .data-table td:first-child {
-    @apply pl-4;
+    @apply pl-5;
   }
   .data-table th:last-child,
   .data-table td:last-child {
-    @apply pr-4;
+    @apply pr-5;
   }
 }
 
