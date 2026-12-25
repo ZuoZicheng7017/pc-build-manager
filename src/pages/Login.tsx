@@ -63,10 +63,10 @@ export default function Login({ onSuccess }: { onSuccess: () => void }) {
   return (
     <div
       className="flex min-h-dvh items-center justify-center bg-cover bg-center px-4 py-10"
-      style={{ backgroundImage: "linear-gradient(90deg, rgba(248,249,252,.58) 0%, rgba(248,249,252,.28) 55%, rgba(248,249,252,.06) 100%), url('/login-bg.jpg')" }}
+      style={{ backgroundImage: "linear-gradient(90deg, rgba(243,246,246,.52) 0%, rgba(243,246,246,.18) 52%, rgba(243,246,246,.04) 100%), url('/login-bg.jpg')" }}
     >
       <div className="w-full max-w-md">
-        <div className="card overflow-hidden">
+        <div className="card overflow-hidden shadow-[0_20px_60px_-24px_rgba(14,61,56,.32)]">
           <div className="border-b border-slate-100 px-6 pb-7 pt-9 text-center">
             {brand?.avatarUrl ? (
               <UserAvatar
