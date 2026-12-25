@@ -226,18 +226,22 @@ export default function Layout() {
             <span className="hidden text-[11.5px] text-white/70 xl:inline">PC Build Manager</span>
           </Link>
 
-          <form onSubmit={onGlobalSearch} role="search" className="hidden flex-1 justify-center px-4 md:flex">
-            <div className="relative w-full max-w-[440px]">
-              <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/70" />
-              <input
-                value={globalQ}
-                onChange={(e) => setGlobalQ(e.target.value)}
-                placeholder="搜索单号、客户、电话、地址…"
-                aria-label="全局搜索工单"
-                className="h-8 w-full rounded-lg border border-white/20 bg-white/15 pl-8 pr-3 text-[12.5px] text-white outline-none transition-colors placeholder:text-white/70 focus:border-white/45 focus:bg-white/22"
-              />
-            </div>
-          </form>
+          {location.pathname.startsWith('/orders') ? (
+            <div className="flex-1" aria-hidden="true" />
+          ) : (
+            <form onSubmit={onGlobalSearch} role="search" className="hidden flex-1 justify-center px-4 md:flex">
+              <div className="relative w-full max-w-[440px]">
+                <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/70" />
+                <input
+                  value={globalQ}
+                  onChange={(e) => setGlobalQ(e.target.value)}
+                  placeholder="搜索单号、客户、电话、地址…"
+                  aria-label="全局搜索工单"
+                  className="h-8 w-full rounded-lg border border-white/20 bg-white/15 pl-8 pr-3 text-[12.5px] text-white outline-none transition-colors placeholder:text-white/70 focus:border-white/45 focus:bg-white/22"
+                />
+              </div>
+            </form>
+          )}
 
           <div className="flex shrink-0 items-center gap-2">
             <span className="hidden text-[12px] text-white/80 xl:inline">{currentDateLabel()}</span>

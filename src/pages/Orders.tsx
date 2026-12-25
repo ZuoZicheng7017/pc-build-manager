@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { CheckSquare, ClipboardList, Download, FilterX, Plus, SlidersHorizontal, Square, X } from 'lucide-react'
 import type { Order, OrderListResult, OrderStatus, Staff } from '../../shared/types'
 import { ORDER_STATUSES, ORDER_STATUS_META, SERVICE_TYPE_LABELS, PARTS_SOURCE_LABELS } from '../../shared/types'
@@ -43,9 +43,11 @@ export default function Orders() {
   useDocTitle('装机工单')
   const { toast, confirm } = useFeedback()
   const [searchParams] = useSearchParams()
+  const location = useLocation()
   const initialStatus = searchParams.get('status')
+  const urlQ = searchParams.get('q') ?? ''
   const [status, setStatus] = useState<string>(initialStatus && ORDER_STATUSES.includes(initialStatus as never) ? initialStatus : 'all')
-  const [q, setQ] = useState('')
+  const [q, setQ] = useState(urlQ)
   const [staffId, setStaffId] = useState(0)
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
@@ -58,6 +60,7 @@ export default function Orders() {
   const debouncedQ = useDebounced(q)
   const { data: staff } = useApi<Staff[]>(() => api.staff.list(), [])
 
+  useEffect(() => { setQ(urlQ) }, [location.key, urlQ])
   useEffect(() => { setPage(1) }, [debouncedQ, status, staffId, from, to, sort])
 
   const filters = useMemo(() => ({
@@ -154,9 +157,6 @@ export default function Orders() {
             <Button variant="secondary" onClick={exportFiltered} loading={busy && !selectMode}>
               <Download size={15} /> 导出 CSV
             </Button>
-            <Link to="/orders/new">
-              <Button><Plus size={16} /> 新建工单</Button>
-            </Link>
           </>
         }
       />
