@@ -203,8 +203,14 @@ export default function Layout() {
   }, [reloadSettings])
 
   useEffect(() => {
-    document.body.style.overflow = menuOpen ? 'hidden' : ''
-    return () => { document.body.style.overflow = '' }
+    if (!menuOpen) return
+    document.body.style.overflow = 'hidden'
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false) }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = ''
+      window.removeEventListener('keydown', onKey)
+    }
   }, [menuOpen])
 
   useEffect(() => {
@@ -255,13 +261,8 @@ export default function Layout() {
             </div>
 
             <div className="flex items-center gap-2">
-              <Link
-                to="/orders/new"
-                className="hidden h-9 items-center gap-1.5 rounded-lg bg-brand-600 px-3.5 text-[13px] font-medium text-white shadow-sm shadow-brand-600/25 transition hover:bg-brand-700 sm:inline-flex"
-              >
-                <Plus size={15} /> 新建工单
-              </Link>
-              <Link to="/orders/new" className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-white sm:hidden" aria-label="新建工单">
+              {/* 桌面端侧边栏已有「新建工单」主按钮，这里避免重复 */}
+              <Link to="/orders/new" className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-white shadow-sm shadow-brand-600/25 transition hover:bg-brand-700 lg:hidden" aria-label="新建工单">
                 <Plus size={17} />
               </Link>
               <button
@@ -329,8 +330,11 @@ export default function Layout() {
                   <Cpu size={16} />
                 </span>
                 <div>
-                  <p className="text-sm font-semibold text-slate-900">装机管家</p>
-                  <p className="text-[10px] text-slate-400">PC Build Manager</p>
+                  <p className="flex items-center gap-1.5 text-sm font-semibold text-slate-900">
+                    {account?.username || shopName || '装机管家'}
+                    {isEngineer && <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[9px] font-medium text-amber-600">员工</span>}
+                  </p>
+                  <p className="text-[10px] text-slate-400">{shopName || 'PC Build Manager'}</p>
                 </div>
               </div>
               <button type="button" onClick={() => setMenuOpen(false)} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100" aria-label="关闭">

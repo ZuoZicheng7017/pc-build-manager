@@ -7,7 +7,7 @@ import { useApi, useDocTitle } from '../lib/hooks'
 import { fmtDateTime, marginPercent, money, moneyInput, parseMoney } from '../lib/format'
 import { useFeedback } from '../lib/feedback'
 import {
-  Badge, Button, EmptyState, ErrorBlock, Field, Input, LoadingBlock, Modal, PageHeader, SearchInput, Select, StatCard, Tabs, Textarea,
+  Badge, Button, EmptyState, ErrorBlock, Field, Input, ListSkeleton, LoadingBlock, Modal, PageHeader, SearchInput, Select, StatCard, Tabs, Textarea,
 } from '../components/ui'
 
 interface PartForm {
@@ -235,7 +235,7 @@ export default function Parts() {
       </div>
 
       {error && <ErrorBlock message={error} onRetry={reload} />}
-      {loading && !parts && <LoadingBlock label="正在读取配件…" />}
+      {loading && !parts && !error && <ListSkeleton rows={5} />}
 
       {!error && parts && filtered.length === 0 && (
         <div className="card">

@@ -6,7 +6,7 @@ import { ORDER_STATUSES, ORDER_STATUS_META } from '../../shared/types'
 import { api } from '../lib/api'
 import { useApi, useDebounced, useDocTitle } from '../lib/hooks'
 import { OrderCard } from '../components/OrderCard'
-import { Button, EmptyState, ErrorBlock, LoadingBlock, PageHeader, Pagination, SearchInput, Select, Tabs } from '../components/ui'
+import { Button, EmptyState, ErrorBlock, ListSkeleton, PageHeader, Pagination, SearchInput, Select, Tabs } from '../components/ui'
 
 const PAGE_SIZE = 10
 
@@ -99,7 +99,7 @@ export default function Orders() {
       </div>
 
       {error && <ErrorBlock message={error} onRetry={reload} />}
-      {loading && !data && <LoadingBlock label="正在读取工单…" />}
+      {loading && !data && !error && <ListSkeleton rows={5} />}
 
       {!error && data && data.items.length === 0 && (
         <div className="card">

@@ -43,7 +43,6 @@ export default function Dashboard() {
   return (
     <div>
       <PageHeader
-        eyebrow={currentDateLabel()}
         title={<span>{greeting()}，今天也要一次点亮 <span className="align-middle text-xl">⚡</span></span>}
         description={
           stats.todayOrders > 0
@@ -51,14 +50,9 @@ export default function Dashboard() {
             : '今天暂时没有上门安排，可以整理配件价格或维护常用配置。'
         }
         actions={
-          <>
-            <Link to="/orders">
-              <Button variant="secondary" size="md">查看全部工单</Button>
-            </Link>
-            <Link to="/orders/new">
-              <Button><Plus size={16} /> 新建工单</Button>
-            </Link>
-          </>
+          <Link to="/orders">
+            <Button variant="secondary" size="md">查看全部工单</Button>
+          </Link>
         }
       />
 

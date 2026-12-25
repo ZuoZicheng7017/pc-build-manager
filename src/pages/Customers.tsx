@@ -6,7 +6,7 @@ import { CUSTOMER_LEVELS, CUSTOMER_LEVEL_LABELS } from '../../shared/types'
 import { api } from '../lib/api'
 import { useApi, useDebounced, useDocTitle } from '../lib/hooks'
 import { money, relativeTime } from '../lib/format'
-import { Avatar, Button, EmptyState, ErrorBlock, LoadingBlock, PageHeader, SearchInput, Tabs } from '../components/ui'
+import { Avatar, Button, EmptyState, ErrorBlock, GridSkeleton, PageHeader, SearchInput, Tabs } from '../components/ui'
 import { CustomerLevelBadge } from '../components/badges'
 import { CustomerFormModal } from '../components/CustomerForm'
 
@@ -47,7 +47,7 @@ export default function Customers() {
       </div>
 
       {error && <ErrorBlock message={error} onRetry={reload} />}
-      {loading && !data && <LoadingBlock label="正在读取客户…" />}
+      {loading && !data && !error && <GridSkeleton count={6} />}
 
       {!error && data && data.length === 0 && (
         <div className="card">

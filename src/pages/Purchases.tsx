@@ -6,7 +6,7 @@ import { api, errorMessage } from '../lib/api'
 import { useApi, useDebounced, useDocTitle } from '../lib/hooks'
 import { money, moneyInput, parseMoney } from '../lib/format'
 import { useFeedback } from '../lib/feedback'
-import { Badge, Button, EmptyState, ErrorBlock, Field, Input, LoadingBlock, Modal, PageHeader, SearchInput, Select, Tabs, Textarea } from '../components/ui'
+import { Badge, Button, EmptyState, ErrorBlock, Field, Input, ListSkeleton, Modal, PageHeader, SearchInput, Select, Tabs, Textarea } from '../components/ui'
 import { PaymentBadge } from '../components/badges'
 
 type PurchaseRow = PurchaseOrder & { part_summary?: string; item_count?: number }
@@ -308,7 +308,7 @@ export default function Purchases() {
       </div>
 
       {error && <ErrorBlock message={error} onRetry={reload} />}
-      {loading && !list && <LoadingBlock label="正在读取采购单…" />}
+      {loading && !list && !error && <ListSkeleton rows={4} />}
 
       {!error && list && list.length === 0 && (
         <div className="card">

@@ -371,11 +371,8 @@ export function StatCard({
   tone?: keyof typeof statTones
   onClick?: () => void
 }) {
-  return (
-    <div
-      onClick={onClick}
-      className={cn('card flex flex-col gap-3 p-4 sm:p-5', onClick && 'cursor-pointer transition hover:-translate-y-0.5 hover:border-slate-300')}
-    >
+  const content = (
+    <>
       <div className="flex items-start justify-between">
         <p className="text-[13px] font-medium text-slate-500">{label}</p>
         <span className={cn('flex h-9 w-9 items-center justify-center rounded-xl', statTones[tone])}>{icon}</span>
@@ -384,8 +381,20 @@ export function StatCard({
         <p className="tabular text-[26px] font-semibold leading-none tracking-tight text-slate-900">{value}</p>
         {hint && <p className="mt-2 text-xs leading-relaxed text-slate-400">{hint}</p>}
       </div>
-    </div>
+    </>
   )
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        className="card flex w-full flex-col gap-3 p-4 text-left transition hover:-translate-y-0.5 hover:border-slate-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-200 sm:p-5"
+      >
+        {content}
+      </button>
+    )
+  }
+  return <div className="card flex flex-col gap-3 p-4 sm:p-5">{content}</div>
 }
 
 export function EmptyState({
@@ -418,6 +427,52 @@ export function LoadingBlock({ label = '正在加载…', className }: { label?:
     <div className={cn('flex items-center justify-center gap-2 py-16 text-sm text-slate-400', className)}>
       <Loader2 size={16} className="animate-spin" />
       {label}
+    </div>
+  )
+}
+
+/** 首屏骨架屏：与卡片/列表布局对齐，减少加载时的跳动 */
+export function Skeleton({ className }: { className?: string }) {
+  return <div className={cn('animate-pulse rounded-lg bg-slate-100', className)} />
+}
+
+export function ListSkeleton({ rows = 4, className }: { rows?: number; className?: string }) {
+  return (
+    <div className={cn('card divide-y divide-slate-100', className)} aria-hidden="true">
+      {Array.from({ length: rows }, (_, i) => (
+        <div key={i} className="flex items-center gap-3 p-4 sm:p-5">
+          <Skeleton className="h-10 w-10 shrink-0 rounded-xl" />
+          <div className="min-w-0 flex-1 space-y-2">
+            <Skeleton className="h-3.5 w-1/3" />
+            <Skeleton className="h-3 w-2/3" />
+          </div>
+          <Skeleton className="h-5 w-16 shrink-0" />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+export function GridSkeleton({ count = 6, className }: { count?: number; className?: string }) {
+  return (
+    <div className={cn('grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3', className)} aria-hidden="true">
+      {Array.from({ length: count }, (_, i) => (
+        <div key={i} className="card space-y-3 p-4 sm:p-5">
+          <div className="flex items-center gap-3">
+            <Skeleton className="h-12 w-12 shrink-0 rounded-full" />
+            <div className="flex-1 space-y-2">
+              <Skeleton className="h-3.5 w-1/2" />
+              <Skeleton className="h-3 w-1/3" />
+            </div>
+          </div>
+          <Skeleton className="h-3 w-4/5" />
+          <div className="grid grid-cols-3 gap-2 border-t border-slate-100 pt-3">
+            <Skeleton className="h-6" />
+            <Skeleton className="h-6" />
+            <Skeleton className="h-6" />
+          </div>
+        </div>
+      ))}
     </div>
   )
 }
