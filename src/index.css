@@ -14,7 +14,7 @@
   --color-brand-900: #312e81;
   --color-ink-900: #0f172a;
   --color-ink-950: #080e1c;
-  --shadow-soft: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px -20px rgba(15, 23, 42, 0.25);
+  --shadow-soft: 0 1px 2px rgba(15, 23, 42, 0.03), 0 6px 20px -14px rgba(15, 23, 42, 0.16);
 }
 
 @layer base {
@@ -24,7 +24,7 @@
   }
   body {
     @apply text-slate-800 antialiased;
-    background-color: #f5f6fa;
+    background-color: #f8f9fc;
     background-image: url('/bg-ambient.svg');
     background-size: cover;
     background-position: center;
@@ -71,12 +71,12 @@
 
 @layer components {
   .card {
-    @apply rounded-2xl border border-slate-200/80 bg-white;
+    @apply rounded-2xl border border-slate-200/70 bg-white;
     box-shadow: var(--shadow-soft);
   }
   .input-base {
     @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition
-      placeholder:text-slate-400 focus:border-brand-400 focus:ring-4 focus:ring-brand-100 disabled:bg-slate-50 disabled:text-slate-400;
+      placeholder:text-slate-400 focus:border-brand-400 focus:ring-4 focus:ring-brand-100/70 disabled:bg-slate-50 disabled:text-slate-400;
   }
   .label-base {
     @apply mb-1.5 flex items-center gap-1 text-[13px] font-medium text-slate-600;
