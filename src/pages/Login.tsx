@@ -61,7 +61,10 @@ export default function Login({ onSuccess }: { onSuccess: () => void }) {
   const displayName = brand?.nickname || brand?.username || '装机管家'
 
   return (
-    <div className="flex min-h-dvh items-center justify-center px-4 py-10">
+    <div
+      className="flex min-h-dvh items-center justify-center bg-cover bg-center px-4 py-10"
+      style={{ backgroundImage: "linear-gradient(90deg, rgba(248,249,252,.58) 0%, rgba(248,249,252,.28) 55%, rgba(248,249,252,.06) 100%), url('/login-bg.jpg')" }}
+    >
       <div className="w-full max-w-md">
         <div className="card overflow-hidden">
           <div className="border-b border-slate-100 px-6 pb-7 pt-9 text-center">
