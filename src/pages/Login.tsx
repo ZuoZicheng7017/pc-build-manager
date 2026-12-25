@@ -61,12 +61,10 @@ export default function Login({ onSuccess }: { onSuccess: () => void }) {
   const displayName = brand?.nickname || brand?.username || '装机管家'
 
   return (
-    <div className="relative flex min-h-dvh items-center justify-center overflow-hidden px-4 py-10">
-      <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-brand-200/40 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-24 -right-24 h-80 w-80 rounded-full bg-brand-300/25 blur-3xl" />
-      <div className="relative w-full max-w-md">
+    <div className="flex min-h-dvh items-center justify-center px-4 py-10">
+      <div className="w-full max-w-md">
         <div className="card overflow-hidden">
-          <div className="border-b border-slate-100 bg-gradient-to-b from-brand-50/80 to-white px-6 pb-6 pt-8 text-center">
+          <div className="border-b border-slate-100 px-6 pb-7 pt-9 text-center">
             {brand?.avatarUrl ? (
               <UserAvatar
                 name={displayName}
