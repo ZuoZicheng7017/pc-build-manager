@@ -125,7 +125,7 @@ export default function CustomerDetail() {
         <Link to="/customers" className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-slate-600"><ArrowLeft size={13} /> 返回客户列表</Link>
       </div>
 
-      <div className="card mb-4 flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+      <div className="card mb-4 flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-4">
         <div className="flex min-w-0 items-center gap-4">
           <Avatar name={data.name} color={data.level === 'vip' ? '#b45309' : data.level === 'key' ? '#137366' : '#64748b'} size="lg" />
           <div className="min-w-0">
@@ -159,29 +159,29 @@ export default function CustomerDetail() {
         <StatCard label="最近预约" value={data.stats.last_order_at ? monthDay(data.stats.last_order_at) : '—'} hint={data.stats.last_order_at ? fmtDateTime(data.stats.last_order_at) : '还没有记录'} icon={<CalendarDays size={18} />} tone="amber" />
       </div>
 
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3 xl:gap-5">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3 xl:gap-3">
         <div className="space-y-4 xl:col-span-2">
-          <section className="card p-4 sm:p-5">
+          <section className="card p-4 sm:p-4">
             <h2 className="text-sm font-semibold text-slate-900">联系与地址</h2>
             <div className="mt-3 space-y-3 text-xs">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-50 text-slate-400"><Phone size={14} /></span>
+                <span className="flex h-8 w-8 items-center justify-center rounded bg-slate-50 text-slate-400"><Phone size={14} /></span>
                 <div className="flex-1">
                   <p className="text-[10px] text-slate-400">手机号</p>
                   {data.phone ? <a href={`tel:${data.phone}`} className="mt-0.5 block font-medium text-slate-700 hover:text-brand-600">{data.phone}</a> : <p className="mt-0.5 font-medium text-slate-700">未填写</p>}
                 </div>
-                {data.phone && <button type="button" onClick={() => copy(data.phone, '电话')} className="rounded-lg p-2 text-slate-300 hover:bg-slate-50 hover:text-slate-600"><Copy size={14} /></button>}
+                {data.phone && <button type="button" onClick={() => copy(data.phone, '电话')} className="rounded p-2 text-slate-300 hover:bg-slate-50 hover:text-slate-600"><Copy size={14} /></button>}
               </div>
               <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-50 text-slate-400"><MessageSquare size={14} /></span>
+                <span className="flex h-8 w-8 items-center justify-center rounded bg-slate-50 text-slate-400"><MessageSquare size={14} /></span>
                 <div className="flex-1">
                   <p className="text-[10px] text-slate-400">微信</p>
                   <p className="mt-0.5 font-medium text-slate-700">{data.wechat || '未填写'}</p>
                 </div>
-                {data.wechat && <button type="button" onClick={() => copy(data.wechat, '微信号')} className="rounded-lg p-2 text-slate-300 hover:bg-slate-50 hover:text-slate-600"><Copy size={14} /></button>}
+                {data.wechat && <button type="button" onClick={() => copy(data.wechat, '微信号')} className="rounded p-2 text-slate-300 hover:bg-slate-50 hover:text-slate-600"><Copy size={14} /></button>}
               </div>
               <div className="flex items-start gap-2.5">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-50 text-slate-400"><MapPin size={14} /></span>
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-slate-50 text-slate-400"><MapPin size={14} /></span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-[10px] text-slate-400">常用地址</p>
@@ -192,7 +192,7 @@ export default function CustomerDetail() {
                   ) : (
                     <div className="mt-2 space-y-2">
                       {data.addresses.map((address) => (
-                        <div key={address.id} className={`rounded-xl border p-2.5 ${address.is_default ? 'border-brand-100 bg-brand-50/30' : 'border-slate-100'}`}>
+                        <div key={address.id} className={`rounded border p-2.5 ${address.is_default ? 'border-brand-100 bg-brand-50/30' : 'border-slate-100'}`}>
                           <div className="flex items-center gap-2">
                             <span className="rounded bg-white px-1.5 py-0.5 text-[10px] font-medium text-slate-500 ring-1 ring-slate-200">{address.label}</span>
                             {address.is_default === 1 && <span className="text-[10px] text-brand-600">默认</span>}
@@ -215,7 +215,7 @@ export default function CustomerDetail() {
 
             {(data.tags || data.notes) && <div className="mt-4 border-t border-slate-100 pt-3">
               {data.tags && <div className="flex flex-wrap gap-1.5">{data.tags.split(',').filter(Boolean).map((tag) => <span key={tag} className="rounded-full bg-brand-50 px-2 py-0.5 text-[10px] text-brand-600">#{tag.trim()}</span>)}</div>}
-              {data.notes && <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-[11px] leading-relaxed text-amber-700">{data.notes}</p>}
+              {data.notes && <p className="mt-2 rounded bg-amber-50 px-3 py-2 text-[11px] leading-relaxed text-amber-700">{data.notes}</p>}
             </div>}
           </section>
 
@@ -238,7 +238,7 @@ export default function CustomerDetail() {
         </div>
 
         <aside className="space-y-4">
-          <section className="card p-4 sm:p-5">
+          <section className="card p-4 sm:p-4">
             <h2 className="text-sm font-semibold text-slate-900">客户概览</h2>
             <div className="mt-3 space-y-2.5 text-xs">
               <div className="flex justify-between"><span className="text-slate-400">客户等级</span><span className="font-medium text-slate-700">{CUSTOMER_LEVEL_LABELS[data.level]}</span></div>
@@ -250,13 +250,13 @@ export default function CustomerDetail() {
             </div>
           </section>
 
-          <section className="card p-4 text-xs leading-relaxed text-slate-500 sm:p-5">
+          <section className="card p-4 text-xs leading-relaxed text-slate-500 sm:p-4">
             <div className="flex items-center gap-2 text-slate-700"><Wallet size={14} className="text-brand-500" /> 客户价值</div>
             <p className="mt-2">累计消费 {money(data.stats.total_spent_cents)}，共完成 {data.stats.completed_count} 单。{data.stats.completed_count >= 2 ? '老客户，可优先安排并主动回访。' : '新客户，完工后记得邀请评价与转介绍。'}</p>
             <p className="mt-2 text-[11px] text-slate-400">平均客单价 {data.stats.completed_count > 0 ? `¥${moneyPlain(Math.round(data.stats.total_spent_cents / data.stats.completed_count))}` : '—'}</p>
           </section>
 
-          <section className="card p-4 sm:p-5">
+          <section className="card p-4 sm:p-4">
             <h2 className="text-sm font-semibold text-slate-900">最近订单状态</h2>
             {data.orders.slice(0, 3).map((order) => (
               <Link key={order.id} to={`/orders/${order.id}`} className="mt-3 flex items-center justify-between gap-2 text-xs">

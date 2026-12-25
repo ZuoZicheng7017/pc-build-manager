@@ -32,7 +32,7 @@ export function FollowUpCard({ order, onUpdated }: { order: OrderDetail; onUpdat
   }
 
   return (
-    <section className="card p-4 sm:p-5">
+    <section className="card p-4 sm:p-4">
       <div className="flex items-start justify-between gap-2">
         <div>
           <h2 className="flex items-center gap-1.5 text-sm font-semibold text-slate-900"><MessageSquareHeart size={15} className="text-rose-500" /> 售后回访</h2>

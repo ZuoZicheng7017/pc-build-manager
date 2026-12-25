@@ -65,7 +65,7 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
         {toasts.map((item) => (
           <div
             key={item.id}
-            className="animate-toast pointer-events-auto flex items-start gap-2.5 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-lg shadow-slate-900/5"
+            className="animate-toast pointer-events-auto flex items-start gap-2.5 rounded-md border border-[#e3e6ec] bg-white px-3.5 py-2.5 shadow-[0_4px_16px_rgba(18,24,36,0.10)]"
           >
             {item.type === 'success' && <CheckCircle2 className="mt-0.5 h-4.5 w-4.5 shrink-0 text-emerald-500" size={18} />}
             {item.type === 'error' && <AlertCircle className="mt-0.5 h-4.5 w-4.5 shrink-0 text-rose-500" size={18} />}
@@ -84,15 +84,15 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
       </div>
 
       {confirmState && (
-        <div className="fixed inset-0 z-[130] flex items-end justify-center bg-slate-900/30 p-4 backdrop-blur-[2px] sm:items-center" role="dialog" aria-modal="true">
-          <div className="animate-pop w-full max-w-sm rounded-xl bg-white p-5 shadow-2xl">
-            <h3 className="text-base font-semibold text-slate-900">{confirmState.title}</h3>
-            {confirmState.message && <div className="mt-2 text-sm leading-relaxed text-slate-500">{confirmState.message}</div>}
-            <div className="mt-6 flex justify-end gap-2">
+        <div className="fixed inset-0 z-[130] flex items-end justify-center bg-[#121824]/35 p-4 sm:items-center" role="dialog" aria-modal="true">
+          <div className="animate-pop w-full max-w-sm rounded border border-[#e3e6ec] bg-white p-4 shadow-[0_8px_28px_rgba(18,24,36,0.14)]">
+            <h3 className="text-[15px] font-semibold text-[#1b2230]">{confirmState.title}</h3>
+            {confirmState.message && <div className="mt-1.5 text-xs leading-relaxed text-[#7b8595]">{confirmState.message}</div>}
+            <div className="mt-5 flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => finish(false)}
-                className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
+                className="rounded border border-[#d9dde5] bg-white px-3 py-1.5 text-xs font-medium text-[#2c3442] transition-colors hover:bg-[#f7f9fc]"
               >
                 {confirmState.cancelText ?? '取消'}
               </button>
@@ -101,8 +101,8 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
                 onClick={() => finish(true)}
                 className={
                   confirmState.danger
-                    ? 'rounded-xl bg-rose-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-rose-700'
-                    : 'rounded-xl bg-brand-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-700'
+                    ? 'rounded bg-rose-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-rose-700'
+                    : 'rounded bg-brand-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-brand-700'
                 }
               >
                 {confirmState.confirmText ?? '确定'}

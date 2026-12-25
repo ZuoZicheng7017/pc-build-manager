@@ -62,7 +62,7 @@ export function CustomerSelect({
       </button>
 
       {open && (
-        <div className="absolute z-50 mt-1.5 w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl shadow-slate-900/10">
+        <div className="absolute z-50 mt-1 w-full overflow-hidden rounded-md border border-[#e3e6ec] bg-white shadow-[0_6px_20px_rgba(18,24,36,0.10)]">
           <div className="relative border-b border-slate-100 p-2">
             <Search size={14} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
@@ -70,7 +70,7 @@ export function CustomerSelect({
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
               placeholder="输入姓名、电话、微信…"
-              className="h-9 w-full rounded-lg bg-slate-50 pl-8 pr-8 text-xs text-slate-700 outline-none focus:ring-2 focus:ring-brand-100"
+              className="h-9 w-full rounded bg-slate-50 pl-8 pr-8 text-xs text-slate-700 outline-none focus:ring-2 focus:ring-brand-100"
             />
             {keyword && (
               <button type="button" onClick={() => setKeyword('')} className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400" aria-label="清空">
@@ -86,7 +86,7 @@ export function CustomerSelect({
                 key={customer.id}
                 type="button"
                 onClick={() => choose(customer.id)}
-                className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition hover:bg-slate-50"
+                className="flex w-full items-center gap-2.5 rounded px-2.5 py-2 text-left transition hover:bg-slate-50"
               >
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[11px] font-semibold text-slate-600">{customer.name.slice(0, 1)}</span>
                 <span className="min-w-0 flex-1">

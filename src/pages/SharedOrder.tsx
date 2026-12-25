@@ -26,7 +26,7 @@ export default function SharedOrder() {
       <header className="border-b border-brand-100 bg-brand-50/70 px-5 pb-8 pt-8">
         <div className="mx-auto max-w-lg">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 text-lg font-semibold text-white">装</span>
+            <span className="flex h-10 w-10 items-center justify-center rounded bg-brand-600 text-lg font-semibold text-white">装</span>
             <div>
               <p className="text-sm font-semibold text-slate-900">{shop.name || '装机管家'}</p>
               <p className="text-[10px] tracking-wider text-slate-400">上门装机服务 · 进度查询</p>
@@ -47,7 +47,7 @@ export default function SharedOrder() {
       <main className="mx-auto mt-4 max-w-lg space-y-3 px-4">
         <section className="card p-4">
           <div className="flex items-start gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><CalendarDays size={17} /></span>
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-brand-50 text-brand-600"><CalendarDays size={17} /></span>
             <div className="min-w-0 flex-1">
               <p className="text-[10px] text-slate-400">预约上门</p>
               <p className="mt-0.5 text-sm font-semibold text-slate-900">{fmtDateTime(order.appointment_at)}</p>
@@ -55,7 +55,7 @@ export default function SharedOrder() {
             </div>
           </div>
           {order.completed_at && <p className="mt-2 text-[10px] text-emerald-600">完成于 {fmtDateTime(order.completed_at)}</p>}
-          {order.description && <p className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-[11px] leading-relaxed text-slate-500">{order.description}</p>}
+          {order.description && <p className="mt-3 rounded bg-slate-50 px-3 py-2 text-[11px] leading-relaxed text-slate-500">{order.description}</p>}
         </section>
 
         <section className="card p-4">
@@ -91,7 +91,7 @@ export default function SharedOrder() {
           <div className="flex items-end justify-between">
             <div>
               <p className="text-[10px] text-slate-400">应收合计</p>
-              <p className="tabular mt-0.5 text-2xl font-semibold text-slate-900">{money(order.total_cents)}</p>
+              <p className="tabular mt-0.5 text-[19px] font-semibold text-slate-900">{money(order.total_cents)}</p>
             </div>
             <div className="text-right text-[10px] text-slate-400">
               <p>装机服务费 {money(order.labor_fee_cents)}</p>
@@ -100,7 +100,7 @@ export default function SharedOrder() {
               <p>质保 {order.warranty_months} 个月</p>
             </div>
           </div>
-          <div className="mt-3 flex items-center gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-[10px] text-emerald-700">
+          <div className="mt-3 flex items-center gap-2 rounded bg-emerald-50 px-3 py-2 text-[10px] text-emerald-700">
             <ShieldCheck size={13} /> {order.parts_source === 'customer' ? '配件由您自备，本单仅收取服务费' : '配件与服务费按工单结算'}
           </div>
         </section>
@@ -124,7 +124,7 @@ export default function SharedOrder() {
             <p className="mt-0.5 text-[10px] text-slate-400">共 {mediaImages.length} 张</p>
             <div className="mt-2 grid grid-cols-2 gap-2">
               {mediaImages.map((media) => (
-                <a key={media.id} href={media.url} target="_blank" rel="noreferrer" className="group relative overflow-hidden rounded-xl bg-slate-100">
+                <a key={media.id} href={media.url} target="_blank" rel="noreferrer" className="group relative overflow-hidden rounded bg-slate-100">
                   <img src={media.url} alt={media.caption} loading="lazy" decoding="async" className="aspect-[4/3] w-full object-cover transition group-hover:scale-[1.02]" />
                   <span className="absolute bottom-1.5 left-1.5 rounded bg-white/90 px-1.5 py-0.5 text-[8px] text-slate-700 shadow-sm">{MEDIA_CATEGORY_LABELS[media.category] ?? '现场'}</span>
                 </a>
@@ -136,7 +136,7 @@ export default function SharedOrder() {
         {signature && (
           <section className="card p-4">
             <h2 className="text-sm font-semibold text-slate-900">客户签名</h2>
-            <img src={signature.url} alt="客户签名" loading="lazy" decoding="async" className="mt-2 h-20 rounded-lg border border-slate-100 bg-white object-contain" />
+            <img src={signature.url} alt="客户签名" loading="lazy" decoding="async" className="mt-2 h-20 rounded border border-slate-100 bg-white object-contain" />
           </section>
         )}
 
@@ -145,7 +145,7 @@ export default function SharedOrder() {
             <h2 className="text-sm font-semibold text-slate-900">现场视频</h2>
             <div className="mt-2 space-y-2">
               {data.media.filter((m) => m.kind === 'video').map((media) => (
-                <video key={media.id} src={media.url} controls preload="metadata" className="w-full rounded-xl bg-slate-100" />
+                <video key={media.id} src={media.url} controls preload="metadata" className="w-full rounded bg-slate-100" />
               ))}
             </div>
           </section>
@@ -153,7 +153,7 @@ export default function SharedOrder() {
 
         <section className="card p-4">
           <p className="text-xs font-medium text-slate-700">需要联系装机师？</p>
-          <a href={`tel:${shop.phone}`} className="mt-2 flex items-center justify-center gap-2 rounded-xl bg-brand-600 py-3 text-sm font-medium text-white">
+          <a href={`tel:${shop.phone}`} className="mt-2 flex items-center justify-center gap-2 rounded bg-brand-600 py-3 text-sm font-medium text-white">
             <Phone size={15} /> {shop.phone || '电话联系'}
           </a>
           <p className="mt-2 text-center text-[10px] text-slate-400">服务由 {shop.name} 提供 · 单号 {order.order_no}</p>

@@ -94,7 +94,7 @@ export default function Templates() {
             const parts = tpl.items ?? []
             const overBudget = (tpl.budget_cents ?? 0) > 0 && (tpl.total_cents ?? 0) > tpl.budget_cents
             return (
-              <div key={tpl.id} className="card group flex flex-col p-4 transition hover:border-brand-200 hover:shadow-md sm:p-5">
+              <div key={tpl.id} className="card group flex flex-col p-4 transition hover:border-brand-200 hover:shadow-md sm:p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -114,11 +114,11 @@ export default function Templates() {
 
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {parts.slice(0, 4).map((item) => (
-                    <span key={`${item.id}-${item.part_id}`} className="max-w-full truncate rounded-lg bg-slate-50 px-2 py-1 text-[10px] text-slate-500">
+                    <span key={`${item.id}-${item.part_id}`} className="max-w-full truncate rounded bg-slate-50 px-2 py-1 text-[10px] text-slate-500">
                       <span className="mr-1 text-slate-300">{item.part_category}</span>{item.part_name} ×{item.qty}
                     </span>
                   ))}
-                  {parts.length > 4 && <span className="rounded-lg bg-slate-50 px-2 py-1 text-[10px] text-slate-400">+{parts.length - 4} 项</span>}
+                  {parts.length > 4 && <span className="rounded bg-slate-50 px-2 py-1 text-[10px] text-slate-400">+{parts.length - 4} 项</span>}
                   {parts.length === 0 && <span className="text-[11px] text-slate-400">暂未添加配件</span>}
                 </div>
 

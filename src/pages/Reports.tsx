@@ -61,7 +61,7 @@ export default function Reports() {
                   <div key={item.month} className="group flex h-full flex-1 flex-col items-center justify-end gap-1.5">
                     <span className="tabular text-[9px] text-slate-400 opacity-0 group-hover:opacity-100">{compactMoney(item.revenueCents)}</span>
                     <div className="flex w-full max-w-[48px] flex-1 items-end">
-                      <div className="w-full rounded-t-lg bg-gradient-to-t from-brand-600 to-brand-400 transition-all" style={{ height: `${Math.max(3, (item.revenueCents / maxRevenue) * 100)}%` }} title={`${item.month} · ${item.count} 单 · ${money(item.revenueCents)}`} />
+                      <div className="w-full max-w-[36px] rounded-t-sm bg-brand-600 transition-colors" style={{ height: `${Math.max(3, (item.revenueCents / maxRevenue) * 100)}%` }} title={`${item.month} · ${item.count} 单 · ${money(item.revenueCents)}`} />
                     </div>
                     <span className="text-[10px] text-slate-400">{item.month.slice(5)}月</span>
                   </div>
@@ -161,7 +161,7 @@ export default function Reports() {
               </CardSection>
             )}
 
-            <section className="card border-brand-100 bg-brand-50/70 p-4 sm:p-5">
+            <section className="card border-brand-100 bg-brand-50/70 p-4 sm:p-4">
               <h2 className="text-sm font-semibold text-brand-800">经营提示</h2>
               <p className="mt-2 text-xs leading-relaxed text-slate-600">
                 当前是{months === 1 ? '本月' : `近 ${months} 个月`}数据。客户自备配件模式下，收入主要来自服务费；重点看完工量、客单价和待收款。

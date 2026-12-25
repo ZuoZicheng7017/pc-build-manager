@@ -378,10 +378,10 @@ export default function OrderDetail() {
         }
       />
 
-      <section className="card mb-4 p-4 sm:p-5">
+      <section className="card mb-4 p-4 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><ClipboardCheck size={20} /></span>
+            <span className="flex h-10 w-10 items-center justify-center rounded bg-brand-50 text-brand-600"><ClipboardCheck size={20} /></span>
             <div>
               <p className="text-xs text-slate-400">当前进度</p>
               <p className="text-sm font-semibold text-slate-900">{ORDER_STATUS_META[order.status].label}{order.status === 'completed' ? ' · 已验收' : ''}</p>
@@ -421,7 +421,7 @@ export default function OrderDetail() {
         </div>
 
         {closed && (
-          <div className={`mt-4 flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-xs ${order.status === 'cancelled' ? 'bg-slate-100 text-slate-500' : 'bg-rose-50 text-rose-600'}`}>
+          <div className={`mt-4 flex items-center justify-between gap-3 rounded px-3.5 py-2.5 text-xs ${order.status === 'cancelled' ? 'bg-slate-100 text-slate-500' : 'bg-rose-50 text-rose-600'}`}>
             <span>{order.status === 'cancelled' ? '该工单已取消，可点击上方步骤恢复进度。' : '该工单正在售后处理中，可在处理完成后改回「已完成」。'}</span>
             <button type="button" onClick={() => applyStatus('completed')} className="shrink-0 font-medium underline-offset-2 hover:underline">标记完成</button>
           </div>
@@ -438,12 +438,12 @@ export default function OrderDetail() {
         </div>
       </section>
 
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3 xl:gap-5">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3 xl:gap-3">
         <div className="min-w-0 space-y-4 xl:col-span-2 xl:space-y-5">
-          <section className="card p-4 sm:p-5">
+          <section className="card p-4 sm:p-4">
             <div className="flex items-start justify-between gap-3">
               <div className="flex min-w-0 items-start gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600"><MapPin size={19} /></span>
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-emerald-50 text-emerald-600"><MapPin size={19} /></span>
                 <div className="min-w-0">
                   <p className="text-xs text-slate-400">上门地址</p>
                   <p className="mt-0.5 text-[15px] font-semibold leading-relaxed text-slate-900">{order.address || '未填写地址'}</p>
@@ -459,7 +459,7 @@ export default function OrderDetail() {
               </div>
             </div>
             {order.description && (
-              <div className="mt-3 flex items-start gap-2 rounded-xl bg-amber-50/70 px-3.5 py-2.5 text-xs leading-relaxed text-amber-800">
+              <div className="mt-3 flex items-start gap-2 rounded bg-amber-50/70 px-3.5 py-2.5 text-xs leading-relaxed text-amber-800">
                 <MessageSquare size={13} className="mt-0.5 shrink-0" />
                 <span className="whitespace-pre-wrap">{order.description}</span>
               </div>
@@ -467,7 +467,7 @@ export default function OrderDetail() {
           </section>
 
           {order.precheck.length > 0 && (
-            <section className="card p-4 sm:p-5">
+            <section className="card p-4 sm:p-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <h2 className="text-sm font-semibold text-slate-900">上门前确认</h2>
@@ -481,9 +481,9 @@ export default function OrderDetail() {
               </div>
 
               {!order.parts_confirmed && order.parts_source !== 'shop' && (
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-amber-50 px-3.5 py-2.5 text-[11px] text-amber-800">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded bg-amber-50 px-3.5 py-2.5 text-[11px] text-amber-800">
                   <span>自备件兼容性、DOA 与数据风险需客户确认，避免售后争议。</span>
-                  <button type="button" onClick={confirmPartsRisk} className="shrink-0 rounded-lg bg-amber-600 px-2.5 py-1 text-[10px] font-medium text-white hover:bg-amber-700">标记已确认</button>
+                  <button type="button" onClick={confirmPartsRisk} className="shrink-0 rounded bg-amber-600 px-2.5 py-1 text-[10px] font-medium text-white hover:bg-amber-700">标记已确认</button>
                 </div>
               )}
 
@@ -493,14 +493,14 @@ export default function OrderDetail() {
                     key={item.id}
                     type="button"
                     onClick={() => togglePrecheck(item)}
-                    className={`flex items-center gap-2.5 rounded-xl border px-3 py-2 text-left text-[11px] transition ${item.done ? 'border-emerald-100 bg-emerald-50/50 text-slate-400' : 'border-slate-100 bg-white text-slate-600 hover:border-slate-200'}`}
+                    className={`flex items-center gap-2.5 rounded border px-3 py-2 text-left text-[11px] transition ${item.done ? 'border-emerald-100 bg-emerald-50/50 text-slate-400' : 'border-slate-100 bg-white text-slate-600 hover:border-slate-200'}`}
                   >
                     <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${item.done ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-slate-300'}`}>{item.done && <Check size={10} />}</span>
                     <span className={item.done ? 'line-through' : ''}>{item.label}</span>
                   </button>
                 ))}
               </div>
-              {order.parts_confirm_note && <p className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-[11px] leading-relaxed text-slate-500">{order.parts_confirm_note}</p>}
+              {order.parts_confirm_note && <p className="mt-3 rounded bg-slate-50 px-3 py-2 text-[11px] leading-relaxed text-slate-500">{order.parts_confirm_note}</p>}
             </section>
           )}
 
@@ -555,7 +555,7 @@ export default function OrderDetail() {
             )}
           </section>
 
-          <section className="card p-4 sm:p-5">
+          <section className="card p-4 sm:p-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h2 className="text-sm font-semibold text-slate-900">费用与收款</h2>
@@ -567,7 +567,7 @@ export default function OrderDetail() {
             </div>
 
             {order.services.length > 0 && (
-              <div className="mt-3 rounded-xl border border-slate-100 bg-slate-50/60 px-3.5 py-3">
+              <div className="mt-3 rounded border border-slate-100 bg-slate-50/60 px-3.5 py-3">
                 <p className="mb-1.5 text-[10px] font-medium uppercase tracking-wider text-slate-400">服务项目</p>
                 <div className="space-y-1 text-xs">
                   {order.services.map((service) => (
@@ -605,10 +605,10 @@ export default function OrderDetail() {
               </div>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-end justify-between gap-3 rounded-xl border border-brand-100 bg-brand-50/70 px-4 py-3.5">
+            <div className="mt-4 flex flex-wrap items-end justify-between gap-3 rounded border border-brand-100 bg-brand-50/70 px-4 py-3.5">
               <div>
                 <p className="text-[10px] uppercase tracking-wider text-slate-500">应收合计</p>
-                <p className="tabular mt-0.5 text-2xl font-semibold text-brand-800">{money(order.total_cents)}</p>
+                <p className="tabular mt-0.5 text-[19px] font-semibold text-brand-800">{money(order.total_cents)}</p>
               </div>
               <div className="text-right text-[11px] text-slate-500">
                 <p>{order.parts_source === 'customer' ? '客户自备 · 仅收装机服务费' : '配件 + 服务费'}</p>
@@ -618,7 +618,7 @@ export default function OrderDetail() {
             </div>
           </section>
 
-          <section className="card p-4 sm:p-5">
+          <section className="card p-4 sm:p-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h2 className="text-sm font-semibold text-slate-900">现场记录</h2>
@@ -644,7 +644,7 @@ export default function OrderDetail() {
             {uploads.length > 0 && (
               <div className="mt-4 space-y-2">
                 {uploads.map((task) => (
-                  <div key={task.id} className="rounded-xl border border-brand-100 bg-brand-50/50 px-3 py-2.5">
+                  <div key={task.id} className="rounded border border-brand-100 bg-brand-50/50 px-3 py-2.5">
                     <div className="flex items-center justify-between text-[11px]">
                       <span className="flex min-w-0 items-center gap-1.5 text-brand-700">
                         <Upload size={12} /> <span className="truncate">{task.name}</span>
@@ -658,36 +658,36 @@ export default function OrderDetail() {
             )}
 
             {signature && (
-              <div className="mt-4 flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/60 p-3">
-                <img src={signature.url} alt="客户签名" loading="lazy" decoding="async" className="h-14 w-32 rounded-lg border border-slate-200 bg-white object-contain" />
+              <div className="mt-4 flex items-center gap-3 rounded border border-slate-100 bg-slate-50/60 p-3">
+                <img src={signature.url} alt="客户签名" loading="lazy" decoding="async" className="h-14 w-32 rounded border border-slate-200 bg-white object-contain" />
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-medium text-slate-700">客户签名已留存</p>
                   <p className="mt-0.5 text-[10px] text-slate-400">{fmtDateTime(signature.created_at)} · 可打印在验收单</p>
                 </div>
-                <button type="button" onClick={() => deleteMedia(signature)} className="rounded-lg p-2 text-slate-300 hover:bg-rose-50 hover:text-rose-500" aria-label="删除签名"><Trash2 size={14} /></button>
+                <button type="button" onClick={() => deleteMedia(signature)} className="rounded p-2 text-slate-300 hover:bg-rose-50 hover:text-rose-500" aria-label="删除签名"><Trash2 size={14} /></button>
               </div>
             )}
 
             {order.media.length === 0 ? (
-              <div className="mt-4 rounded-xl border border-dashed border-slate-200 bg-slate-50/50 px-4 py-8 text-center">
+              <div className="mt-4 rounded border border-dashed border-slate-200 bg-slate-50/50 px-4 py-8 text-center">
                 <Camera size={22} className="mx-auto text-slate-300" />
                 <p className="mt-2 text-xs text-slate-400">还没有现场记录，拍照或上传一段视频留个底</p>
               </div>
             ) : (
               <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                 {order.media.map((media, index) => (
-                  <div key={media.id} className="group relative overflow-hidden rounded-xl bg-slate-100">
+                  <div key={media.id} className="group relative overflow-hidden rounded border border-[#e3e6ec] bg-[#f5f6f8]">
                     <button type="button" onClick={() => setPreviewIndex(index)} className="block aspect-[4/3] w-full">
                       {media.kind === 'image' ? (
                         <img src={media.url} alt={media.caption || media.file_name} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]" />
                       ) : (
                         <div className="relative flex h-full w-full items-center justify-center bg-slate-200">
                           <video src={media.url} preload="metadata" muted className="absolute inset-0 h-full w-full object-cover opacity-80" />
-                          <span className="relative z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-brand-700 shadow-lg"><Video size={18} /></span>
+                          <span className="relative z-10 flex h-9 w-9 items-center justify-center rounded bg-white text-brand-600"><Video size={16} /></span>
                         </div>
                       )}
                     </button>
-                    <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-white/95 via-white/75 to-transparent p-2 pt-6">
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 border-t border-[#e3e6ec] bg-white/95 p-2">
                       <div className="flex items-center gap-1.5">
                         <span className="rounded bg-white/90 px-1 py-0.5 text-[8px] text-brand-700 shadow-sm">{MEDIA_CATEGORY_LABELS[media.category] ?? '现场'}</span>
                         <p className="truncate text-[10px] font-medium text-slate-800">{media.caption || (media.kind === 'video' ? '现场视频' : '现场照片')}</p>
@@ -702,7 +702,7 @@ export default function OrderDetail() {
                     <button
                       type="button"
                       onClick={() => deleteMedia(media)}
-                      className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-slate-600 opacity-0 shadow-sm backdrop-blur transition hover:bg-rose-50 hover:text-rose-600 group-hover:opacity-100"
+                      className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded border border-[#e3e6ec] bg-white text-[#5a6475] opacity-0 transition-opacity hover:bg-rose-50 hover:text-rose-600 group-hover:opacity-100"
                       aria-label="删除"
                     >
                       <Trash2 size={13} />
@@ -713,7 +713,7 @@ export default function OrderDetail() {
             )}
           </section>
 
-          <section className="card p-4 sm:p-5">
+          <section className="card p-4 sm:p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-sm font-semibold text-slate-900">装机检查清单</h2>
@@ -734,7 +734,7 @@ export default function OrderDetail() {
                     key={item.id}
                     type="button"
                     onClick={() => toggleChecklist(item)}
-                    className={`flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left text-xs transition ${item.done ? 'border-emerald-100 bg-emerald-50/50 text-slate-400' : 'border-slate-100 bg-white text-slate-700 hover:border-slate-200'}`}
+                    className={`flex items-center gap-2.5 rounded border px-3 py-2.5 text-left text-xs transition ${item.done ? 'border-emerald-100 bg-emerald-50/50 text-slate-400' : 'border-slate-100 bg-white text-slate-700 hover:border-slate-200'}`}
                   >
                     <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition ${item.done ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-slate-300 bg-white'}`}>
                       {item.done && <Check size={12} />}
@@ -752,7 +752,7 @@ export default function OrderDetail() {
         </div>
 
         <aside className="min-w-0 space-y-4 xl:space-y-5">
-          <section className="card p-4 sm:p-5">
+          <section className="card p-4 sm:p-4">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold text-slate-900">客户信息</h2>
               {order.customer && <Link to={`/customers/${order.customer.id}`} className="text-xs font-medium text-brand-600 hover:text-brand-700">客户档案</Link>}
@@ -781,14 +781,14 @@ export default function OrderDetail() {
                     {order.customer.tags.split(',').filter(Boolean).map((tag) => <span key={tag} className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] text-slate-500">#{tag.trim()}</span>)}
                   </div>
                 )}
-                {order.customer.notes && <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-[11px] leading-relaxed text-amber-700">{order.customer.notes}</p>}
+                {order.customer.notes && <p className="mt-3 rounded bg-amber-50 px-3 py-2 text-[11px] leading-relaxed text-amber-700">{order.customer.notes}</p>}
               </div>
             ) : (
               <p className="mt-3 text-xs text-slate-400">客户信息已删除</p>
             )}
           </section>
 
-          <section className="card p-4 sm:p-5">
+          <section className="card p-4 sm:p-4">
             <h2 className="text-sm font-semibold text-slate-900">工单信息</h2>
             <div className="mt-3 space-y-2.5 text-xs">
               <div className="flex justify-between gap-3"><span className="shrink-0 text-slate-400">工单号</span><button type="button" onClick={() => copy(order.order_no, '单号')} className="font-medium text-slate-700 hover:text-brand-600">{order.order_no}</button></div>
@@ -801,7 +801,7 @@ export default function OrderDetail() {
             </div>
           </section>
 
-          <section className="card p-4 sm:p-5">
+          <section className="card p-4 sm:p-4">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold text-slate-900">进度时间线</h2>
               <span className="text-[10px] text-slate-400">{order.logs.length} 条</span>
@@ -825,7 +825,7 @@ export default function OrderDetail() {
             )}
           </section>
 
-          <section className="card p-4 text-xs leading-relaxed text-slate-500 sm:p-5">
+          <section className="card p-4 text-xs leading-relaxed text-slate-500 sm:p-4">
             <div className="flex items-center gap-2 text-slate-700"><Wallet size={14} className="text-brand-500" /> 收款提示</div>
             <p className="mt-2">完工后请当场和客户核对费用，在「收款记录」中登记定金、尾款或退款，欠款会自动计算。</p>
           </section>
@@ -900,7 +900,7 @@ export default function OrderDetail() {
             </>
           }
         >
-          <div className="flex min-h-[280px] items-center justify-center rounded-xl bg-slate-100">
+          <div className="flex min-h-[280px] items-center justify-center rounded bg-slate-100">
             {preview.kind === 'video' ? (
               <video src={preview.url} controls autoPlay className="max-h-[68vh] w-full" />
             ) : (
@@ -919,7 +919,7 @@ export default function OrderDetail() {
         footer={<><Button variant="secondary" onClick={() => setPayOpen(false)}>关闭</Button><Button onClick={savePayment} loading={savingPay}><CreditCard size={14} /> 记录收款</Button></>}
       >
         <div className="space-y-4">
-          <div className="flex items-center justify-between rounded-xl border border-brand-100 bg-brand-50/70 px-4 py-3">
+          <div className="flex items-center justify-between rounded border border-brand-100 bg-brand-50/70 px-4 py-3">
             <div>
               <p className="text-[10px] uppercase tracking-wider text-slate-500">已收 / 应收</p>
               <p className="tabular mt-0.5 text-lg font-semibold text-brand-800">{money(order.paid_cents)} <span className="text-xs font-normal text-slate-500">/ {money(order.total_cents)}</span></p>
@@ -930,9 +930,9 @@ export default function OrderDetail() {
           <div>
             <p className="mb-2 text-xs font-medium text-slate-600">历史收款</p>
             {order.payments.length === 0 ? (
-              <p className="rounded-xl bg-slate-50 px-3.5 py-4 text-center text-[11px] text-slate-400">还没有收款记录</p>
+              <p className="rounded bg-slate-50 px-3.5 py-4 text-center text-[11px] text-slate-400">还没有收款记录</p>
             ) : (
-              <div className="divide-y divide-slate-100 rounded-xl border border-slate-100">
+              <div className="divide-y divide-slate-100 rounded border border-slate-100">
                 {order.payments.map((payment) => {
                   const tone = payment.kind === 'refund' ? 'red' : payment.kind === 'deposit' ? 'blue' : payment.kind === 'final' ? 'green' : 'slate'
                   return (
@@ -950,7 +950,7 @@ export default function OrderDetail() {
             )}
           </div>
 
-          <div className="rounded-xl border border-slate-200 p-3">
+          <div className="rounded border border-slate-200 p-3">
             <p className="mb-3 text-xs font-medium text-slate-600">新增收款</p>
             <div className="grid grid-cols-2 gap-3">
               <Field label="类型">

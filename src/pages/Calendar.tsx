@@ -137,7 +137,7 @@ export default function Calendar() {
         </div>
       </div>
 
-      <div className="card mt-4 p-4 sm:p-5">
+      <div className="card mt-4 p-4 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900"><CalendarDays size={15} className="text-brand-500" />{dayjs(selected).format('M 月 D 日')} {selected === today ? '· 今天' : ''}</h2>
@@ -182,7 +182,7 @@ export default function Calendar() {
 
 function OrderRow({ order }: { order: Order }) {
   return (
-    <div className="flex items-center gap-2 rounded-xl border border-slate-100 pr-3 transition hover:border-slate-200 hover:bg-slate-50/60">
+    <div className="flex items-center gap-2 rounded border border-slate-100 pr-3 transition hover:border-slate-200 hover:bg-slate-50/60">
       <Link to={`/orders/${order.id}`} className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2.5">
         <div className="w-12 shrink-0 text-center">
           <p className="tabular text-[13px] font-semibold text-slate-900">{order.appointment_at.slice(11, 16)}</p>
@@ -203,7 +203,7 @@ function OrderRow({ order }: { order: Order }) {
           href={mapSearchUrl(order.address)}
           target="_blank"
           rel="noreferrer"
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-400 transition hover:border-brand-200 hover:text-brand-600"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded border border-slate-200 bg-white text-slate-400 transition hover:border-brand-200 hover:text-brand-600"
           title="在地图中搜索该地址"
           aria-label="在地图中搜索该地址"
         >

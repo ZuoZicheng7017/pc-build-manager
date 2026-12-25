@@ -38,7 +38,7 @@ export default function OrderPrint() {
         </div>
       </div>
 
-      <div className="print-sheet mx-auto max-w-[210mm] bg-white px-8 py-10 shadow-xl shadow-slate-900/5 print:px-0 print:py-0 print:shadow-none sm:px-12">
+      <div className="print-sheet mx-auto max-w-[210mm] border border-[#e3e6ec] bg-white px-8 py-8 print:px-0 print:py-0 print:shadow-none sm:px-10">
         <header className="flex items-start justify-between gap-6 border-b-2 border-slate-900 pb-5">
           <div>
             <div className="flex items-center gap-2.5">

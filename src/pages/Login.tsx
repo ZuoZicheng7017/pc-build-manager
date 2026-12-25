@@ -83,7 +83,7 @@ export default function Login({ onSuccess }: { onSuccess: () => void }) {
               </p>
             </div>
           </div>
-          <form onSubmit={submit} className="p-5">
+          <form onSubmit={submit} className="p-4">
             <p className="mb-3 flex items-center gap-1.5 text-xs font-semibold text-[#2c3442]">
               <LockKeyhole size={14} className="text-brand-600" /> 登录账户
             </p>

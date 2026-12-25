@@ -80,10 +80,10 @@ export function SignaturePad({ onSave, saving }: { onSave: (blob: Blob) => void;
 
   return (
     <div>
-      <div className="rounded-xl border-2 border-dashed border-slate-200 bg-white p-1">
+      <div className="rounded border-2 border-dashed border-slate-200 bg-white p-1">
         <canvas
           ref={canvasRef}
-          className="h-40 w-full touch-none rounded-lg bg-white"
+          className="h-40 w-full touch-none rounded bg-white"
           onPointerDown={start}
           onPointerMove={move}
           onPointerUp={end}

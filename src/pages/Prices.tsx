@@ -199,7 +199,7 @@ export default function Prices() {
           </div>
           <Field label="供应商"><Input value={form.supplier} onChange={(e) => setForm({ ...form, supplier: e.target.value })} /></Field>
           <Field label="调价原因 / 备注"><Input value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} placeholder="如：内存涨价、促销让利" /></Field>
-          <div className="flex items-center justify-between rounded-xl bg-slate-50 px-3.5 py-3 text-xs">
+          <div className="flex items-center justify-between rounded bg-slate-50 px-3.5 py-3 text-xs">
             <div>
               <p className="text-slate-400">调价后毛利</p>
               <p className="tabular mt-0.5 text-base font-semibold text-slate-900">{money(parseMoney(form.sale) - parseMoney(form.cost))}</p>

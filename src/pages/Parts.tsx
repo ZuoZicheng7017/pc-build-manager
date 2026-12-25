@@ -287,7 +287,7 @@ export default function Parts() {
           <button
             type="button"
             onClick={() => setLowStock((v) => !v)}
-            className={`flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-medium transition ${lowStock ? 'border-amber-200 bg-amber-50 text-amber-700' : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-50'}`}
+            className={`flex h-10 shrink-0 items-center justify-center gap-1.5 rounded border px-3 text-xs font-medium transition ${lowStock ? 'border-amber-200 bg-amber-50 text-amber-700' : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-50'}`}
           >
             <AlertTriangle size={14} /> 仅看低库存
           </button>
@@ -381,10 +381,10 @@ export default function Parts() {
                         </td>
                         <td className="px-4 py-3">
                           <div className="flex justify-end gap-1">
-                            <button type="button" onClick={() => openStock(part)} className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-300 hover:bg-slate-100 hover:text-slate-600" aria-label="库存"><PackagePlus size={14} /></button>
-                            <button type="button" onClick={() => showHistory(part)} className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-300 hover:bg-slate-100 hover:text-slate-600" aria-label="库存流水"><History size={14} /></button>
-                            <button type="button" onClick={() => { setEditing(part); setOpen(true) }} className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-300 hover:bg-slate-100 hover:text-slate-600" aria-label="编辑"><Pencil size={14} /></button>
-                            <button type="button" onClick={() => remove(part)} className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-300 hover:bg-rose-50 hover:text-rose-600" aria-label="删除"><Trash2 size={14} /></button>
+                            <button type="button" onClick={() => openStock(part)} className="flex h-7 w-7 items-center justify-center rounded text-slate-300 hover:bg-slate-100 hover:text-slate-600" aria-label="库存"><PackagePlus size={14} /></button>
+                            <button type="button" onClick={() => showHistory(part)} className="flex h-7 w-7 items-center justify-center rounded text-slate-300 hover:bg-slate-100 hover:text-slate-600" aria-label="库存流水"><History size={14} /></button>
+                            <button type="button" onClick={() => { setEditing(part); setOpen(true) }} className="flex h-7 w-7 items-center justify-center rounded text-slate-300 hover:bg-slate-100 hover:text-slate-600" aria-label="编辑"><Pencil size={14} /></button>
+                            <button type="button" onClick={() => remove(part)} className="flex h-7 w-7 items-center justify-center rounded text-slate-300 hover:bg-rose-50 hover:text-rose-600" aria-label="删除"><Trash2 size={14} /></button>
                           </div>
                         </td>
                       </tr>
@@ -429,10 +429,10 @@ export default function Parts() {
                   <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5">
                     <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${low ? 'bg-rose-50 text-rose-600' : 'bg-slate-100 text-slate-500'}`}>库存 {part.stock} / 预警 {part.min_stock}</span>
                     <div className="flex gap-1">
-                      <button type="button" onClick={() => openStock(part)} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100" aria-label="库存"><PackagePlus size={14} /></button>
-                      <button type="button" onClick={() => showHistory(part)} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100" aria-label="库存流水"><History size={14} /></button>
-                      <button type="button" onClick={() => { setEditing(part); setOpen(true) }} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100"><Pencil size={14} /></button>
-                      <button type="button" onClick={() => remove(part)} className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"><Trash2 size={14} /></button>
+                      <button type="button" onClick={() => openStock(part)} className="rounded p-1.5 text-slate-400 hover:bg-slate-100" aria-label="库存"><PackagePlus size={14} /></button>
+                      <button type="button" onClick={() => showHistory(part)} className="rounded p-1.5 text-slate-400 hover:bg-slate-100" aria-label="库存流水"><History size={14} /></button>
+                      <button type="button" onClick={() => { setEditing(part); setOpen(true) }} className="rounded p-1.5 text-slate-400 hover:bg-slate-100"><Pencil size={14} /></button>
+                      <button type="button" onClick={() => remove(part)} className="rounded p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"><Trash2 size={14} /></button>
                     </div>
                   </div>
                 </div>
@@ -444,12 +444,12 @@ export default function Parts() {
 
       {selectMode && (
         <div className="fixed inset-x-0 bottom-20 z-30 mx-auto max-w-3xl px-4 lg:bottom-6">
-          <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-xl backdrop-blur-md">
-            <span className="text-xs font-medium text-slate-700">已选 {selectedIds.size} 项</span>
+          <div className="flex flex-wrap items-center gap-2 rounded-md border border-[#e3e6ec] bg-white p-2.5 shadow-[0_4px_16px_rgba(18,24,36,0.10)]">
+            <span className="text-xs font-medium text-[#2c3442]">已选 {selectedIds.size} 项</span>
             <button type="button" onClick={() => setSelectedIds(new Set(filtered.map((p) => p.id)))} className="text-xs font-medium text-brand-600 hover:text-brand-700">全选当前结果</button>
             <div className="ml-auto flex items-center gap-2">
               <Button size="sm" variant="danger" disabled={!selectedIds.size} loading={batchBusy} onClick={batchRemove}>批量移入回收站</Button>
-              <button type="button" onClick={() => { setSelectMode(false); setSelectedIds(new Set()) }} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100" aria-label="退出选择"><X size={16} /></button>
+              <button type="button" onClick={() => { setSelectMode(false); setSelectedIds(new Set()) }} className="rounded p-1.5 text-[#8d97a6] hover:bg-[#f0f2f5]" aria-label="退出选择"><X size={16} /></button>
             </div>
           </div>
         </div>
