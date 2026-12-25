@@ -534,7 +534,7 @@ const server = http.createServer(async (req, res) => {
       } catch {
         manifest = {
           name: '装机管家 · 上门装机管理', short_name: '装机管家', start_url: '/', display: 'standalone',
-          background_color: '#f5f6f8', theme_color: '#2457d6', lang: 'zh-CN', icons: [],
+          background_color: '#eef2f5', theme_color: '#1199c4', lang: 'zh-CN', icons: [],
         }
       }
       const file = account ? avatarFileFor(account) : undefined
