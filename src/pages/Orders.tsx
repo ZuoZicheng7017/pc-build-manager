@@ -161,7 +161,7 @@ export default function Orders() {
         }
       />
 
-      <div className="card mb-4 p-3 sm:p-4">
+      <div className="soft-panel mb-5 p-4 sm:p-5">
         <Tabs
           value={status}
           onChange={setStatus}
@@ -171,42 +171,44 @@ export default function Orders() {
           ]}
         />
 
-        <div className="mt-3 flex flex-col gap-2 border-t border-slate-100 pt-3 sm:flex-row sm:flex-wrap sm:items-center">
-          <SearchInput value={q} onChange={setQ} placeholder="搜索单号、客户、电话、地址…" className="w-full sm:max-w-xs" />
-          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
-            <Select value={staffId} onChange={(e) => setStaffId(Number(e.target.value))} className="h-10 py-0 text-xs">
+        <div className="mt-4 border-t border-slate-200/70 pt-4">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-12">
+            <SearchInput value={q} onChange={setQ} placeholder="搜索单号、客户、电话、地址…" className="sm:col-span-5" />
+            <Select value={staffId} onChange={(e) => setStaffId(Number(e.target.value))} className="h-10 py-0 text-xs sm:col-span-3">
               <option value={0}>全部员工</option>
               {staff?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
             </Select>
-            <Select value={sort} onChange={(e) => setSort(e.target.value as SortKey)} className="h-10 py-0 text-xs">
+            <Select value={sort} onChange={(e) => setSort(e.target.value as SortKey)} className="h-10 py-0 text-xs sm:col-span-4">
               {Object.entries(SORT_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
             </Select>
-            <label className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5">
-              <span className="shrink-0 text-[11px] text-slate-400">起</span>
+          </div>
+          <div className="mt-2.5 flex flex-wrap items-center gap-2.5">
+            <label className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 shadow-sm shadow-slate-900/[0.02]">
+              <span className="shrink-0 text-[11px] font-medium text-slate-400">起</span>
               <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="h-9 w-full min-w-0 bg-transparent text-xs text-slate-600 outline-none" />
             </label>
-            <label className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5">
-              <span className="shrink-0 text-[11px] text-slate-400">止</span>
+            <label className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 shadow-sm shadow-slate-900/[0.02]">
+              <span className="shrink-0 text-[11px] font-medium text-slate-400">止</span>
               <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="h-9 w-full min-w-0 bg-transparent text-xs text-slate-600 outline-none" />
             </label>
             <Button
-              variant={selectMode ? 'soft' : 'ghost'}
+              variant={selectMode ? 'soft' : 'secondary'}
               size="sm"
               onClick={() => { setSelectMode((v) => !v); setSelectedIds(new Set()) }}
-              className="h-9"
+              className="h-10"
             >
               {selectMode ? <CheckSquare size={15} /> : <Square size={15} />}
               {selectMode ? '退出选择' : '批量选择'}
             </Button>
             {hasFilters && (
-              <Button variant="ghost" size="sm" onClick={reset} className="h-9 justify-start text-slate-400">
+              <Button variant="ghost" size="sm" onClick={reset} className="h-10 text-slate-500">
                 <FilterX size={14} /> 清空筛选
               </Button>
             )}
-          </div>
-          <div className="ml-auto hidden items-center gap-1.5 text-[11px] text-slate-400 sm:flex">
-            <SlidersHorizontal size={13} />
-            {data ? `共 ${data.total} 单` : '按预约时间排序'}
+            <div className="ml-auto hidden items-center gap-1.5 text-xs font-medium text-slate-500 sm:flex">
+              <SlidersHorizontal size={14} className="text-brand-600" />
+              {data ? `共 ${data.total} 单` : '按预约时间排序'}
+            </div>
           </div>
         </div>
       </div>
@@ -229,7 +231,7 @@ export default function Orders() {
 
       {data && data.items.length > 0 && (
         <div className={refreshing ? 'pointer-events-none opacity-60 transition' : ''}>
-          <div className="space-y-2.5">
+          <div className="space-y-3.5">
             {data.items.map((order: Order) => (
               <OrderCard
                 key={order.id}

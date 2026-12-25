@@ -65,49 +65,49 @@ export default function Login({ onSuccess }: { onSuccess: () => void }) {
       className="flex min-h-dvh items-center justify-center bg-cover bg-center px-4 py-10"
       style={{ backgroundImage: "linear-gradient(90deg, rgba(243,246,246,.52) 0%, rgba(243,246,246,.18) 52%, rgba(243,246,246,.04) 100%), url('/login-bg.jpg')" }}
     >
-      <div className="w-full max-w-md">
-        <div className="card overflow-hidden shadow-[0_20px_60px_-24px_rgba(14,61,56,.32)]">
-          <div className="border-b border-slate-100 px-6 pb-7 pt-9 text-center">
+      <div className="w-full max-w-[420px]">
+        <div className="card overflow-hidden rounded-[20px] shadow-[0_24px_70px_-24px_rgba(14,61,56,.30)]">
+          <div className="border-b border-slate-100 bg-gradient-to-b from-brand-50/60 to-white px-7 pb-7 pt-9 text-center">
             {brand?.avatarUrl ? (
               <UserAvatar
                 name={displayName}
                 src={brand.avatarUrl}
                 size="lg"
-                className="mx-auto h-20 w-20 rounded-2xl text-2xl ring-4 ring-white shadow-lg shadow-brand-900/10"
+                className="mx-auto h-20 w-20 rounded-[20px] text-2xl ring-4 ring-white shadow-lg shadow-brand-900/10"
               />
             ) : (
-              <span className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-400 via-brand-500 to-brand-700 text-white shadow-lg shadow-brand-900/25">
+              <span className="mx-auto flex h-20 w-20 items-center justify-center rounded-[20px] bg-gradient-to-br from-brand-400 via-brand-500 to-brand-700 text-white shadow-lg shadow-brand-700/25">
                 <Cpu size={34} strokeWidth={1.9} />
               </span>
             )}
-            <h1 className="mt-4 text-lg font-semibold text-slate-900">
+            <h1 className="mt-5 text-xl font-bold tracking-tight text-slate-900">
               {brand?.nickname || brand?.username ? `欢迎回来，${displayName}` : '装机管家'}
             </h1>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1.5 text-xs text-slate-500">
               {brand?.username ? `@${brand.username} · 登录以继续管理装机业务` : '客户地址和现场照片已加密保护'}
             </p>
           </div>
-          <form onSubmit={submit} className="p-6">
-            <div className="mb-4 flex items-center gap-2 text-sm font-semibold text-slate-900">
+          <form onSubmit={submit} className="p-7">
+            <div className="mb-4 flex items-center gap-2 text-sm font-bold text-slate-900">
               <LockKeyhole size={16} className="text-brand-600" /> 登录账户
             </div>
-            <div className="relative mb-2">
-              <UserRound size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <div className="relative mb-3">
+              <UserRound size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
               <Input
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="用户名，例如：xiaozuozhuangji"
                 autoFocus
-                className="h-11 pl-9"
+                className="h-11 pl-10"
               />
             </div>
             <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="密码" className="h-11" />
-            {error && <p className="mt-2 text-xs text-rose-500">{error}</p>}
-            <Button type="submit" loading={loading} className="mt-4 w-full"><ShieldCheck size={15} /> 进入系统</Button>
-            <p className="mt-3 text-center text-[10px] leading-relaxed text-slate-400">不同账户的数据、照片和备份完全独立</p>
+            {error && <p className="mt-2.5 text-xs font-medium text-rose-500">{error}</p>}
+            <Button type="submit" loading={loading} size="lg" className="mt-5 w-full"><ShieldCheck size={16} /> 进入系统</Button>
+            <p className="mt-4 text-center text-[11px] leading-relaxed text-slate-400">不同账户的数据、照片和备份完全独立</p>
           </form>
         </div>
-        <p className="mt-4 text-center text-[11px] text-slate-400">装机管家 · PC Build Manager</p>
+        <p className="mt-5 text-center text-xs font-medium text-slate-600/80">装机管家 · PC Build Manager</p>
       </div>
     </div>
   )
