@@ -36,11 +36,11 @@ export default function Reports() {
       {data && (
         <>
           <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-5">
-            <StatCard label="完工收入" value={compactMoney(data.stats.revenueCents)} hint={`${data.stats.completed} 单已完成`} icon={<Wallet size={18} />} tone="emerald" />
-            <StatCard label="服务毛利" value={compactMoney(data.stats.profitCents)} hint={`成本 ${money(data.stats.costCents)}`} icon={<TrendingUp size={18} />} tone="brand" />
-            <StatCard label="平均客单价" value={compactMoney(data.stats.avgTicketCents)} hint="已完工工单" icon={<BarChart3 size={18} />} tone="violet" />
-            <StatCard label="总工单" value={data.stats.orders} hint={`完工率 ${data.stats.orders ? Math.round((data.stats.completed / data.stats.orders) * 100) : 0}%`} icon={<Users size={18} />} tone="amber" />
-            <StatCard label="待收款" value={compactMoney(data.stats.unpaidCents)} hint="已完成未结清" icon={<Wallet size={18} />} tone="rose" />
+            <StatCard label="完工收入" value={compactMoney(data.stats.revenueCents)} hint={`${data.stats.completed} 单已完成`} icon={<Wallet size={18} />} tone="brand" />
+            <StatCard label="服务毛利" value={compactMoney(data.stats.profitCents)} hint={`成本 ${money(data.stats.costCents)}`} icon={<TrendingUp size={18} />} tone="emerald" />
+            <StatCard label="平均客单价" value={compactMoney(data.stats.avgTicketCents)} hint="已完工工单" icon={<BarChart3 size={18} />} tone="brand" />
+            <StatCard label="总工单" value={data.stats.orders} hint={`完工率 ${data.stats.orders ? Math.round((data.stats.completed / data.stats.orders) * 100) : 0}%`} icon={<Users size={18} />} tone="brand" />
+            <StatCard label="待收款" value={compactMoney(data.stats.unpaidCents)} hint="已完成未结清" icon={<Wallet size={18} />} tone={data.stats.unpaidCents > 0 ? 'amber' : 'brand'} />
           </div>
 
           {!hasData && (
@@ -53,19 +53,25 @@ export default function Reports() {
             <CardSection
               title="月度收入"
               description={`${data.range.from} ~ ${data.range.to}`}
-              action={<p className="tabular text-lg font-semibold text-ink">{compactMoney(data.monthly.reduce((s, m) => s + m.revenueCents, 0))}</p>}
+              action={<p className="tabular text-[15px] font-semibold text-ink">{compactMoney(data.monthly.reduce((s, m) => s + m.revenueCents, 0))}</p>}
               className="xl:col-span-2"
             >
-              <div className="mt-5 flex h-48 items-end gap-2 sm:gap-3">
-                {data.monthly.map((item) => (
-                  <div key={item.month} className="group flex h-full flex-1 flex-col items-center justify-end gap-1.5">
-                    <span className="tabular text-[9px] text-ink-3 opacity-0 group-hover:opacity-100">{compactMoney(item.revenueCents)}</span>
-                    <div className="flex w-full max-w-[48px] flex-1 items-end">
-                      <div className="w-full max-w-[36px] rounded-t-sm bg-brand-600 transition-colors" style={{ height: `${Math.max(3, (item.revenueCents / maxRevenue) * 100)}%` }} title={`${item.month} · ${item.count} 单 · ${money(item.revenueCents)}`} />
+              <div className="relative mt-4 h-48">
+                <div className="pointer-events-none absolute inset-x-0 top-1/2 border-t border-dashed border-line" />
+                <div className="pointer-events-none absolute inset-x-0 bottom-[22px] border-t border-line" />
+                <div className="relative flex h-full items-end gap-2 sm:gap-3">
+                  {data.monthly.map((item) => (
+                    <div key={item.month} className="group flex h-full flex-1 flex-col items-center justify-end">
+                      <span className={`tabular mb-1 text-[10px] font-semibold ${item.revenueCents > 0 ? 'text-ink-2' : 'text-ink-3'}`}>
+                        {item.revenueCents > 0 ? compactMoney(item.revenueCents) : '—'}
+                      </span>
+                      <div className="flex w-full max-w-[48px] flex-1 items-end rounded-t-md bg-[#eff3f6]">
+                        <div className="w-full rounded-t-md bg-brand-600 transition-colors group-hover:bg-brand-500" style={{ height: `${Math.max(6, (item.revenueCents / maxRevenue) * 100)}%` }} title={`${item.month} · ${item.count} 单 · ${money(item.revenueCents)}`} />
+                      </div>
+                      <span className="mt-1.5 text-[11px] text-ink-3">{item.month.slice(5)}月</span>
                     </div>
-                    <span className="text-[10px] text-ink-3">{item.month.slice(5)}月</span>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
             </CardSection>
 
@@ -94,7 +100,7 @@ export default function Reports() {
                         <span className="text-ink-2">{item.source} <span className="text-ink-3">{item.count} 单</span></span>
                         <span className="tabular text-ink-3">{money(item.revenueCents)}</span>
                       </div>
-                      <ProgressBar value={item.revenueCents} total={maxSource} className="mt-1" tone="emerald" />
+                      <ProgressBar value={item.revenueCents} total={maxSource} className="mt-1" />
                     </div>
                   ))}
                 </div>
@@ -109,7 +115,7 @@ export default function Reports() {
                   return (
                     <div key={label} className="flex items-center gap-2 text-[11px]">
                       <span className="w-8 text-ink-3">{label}</span>
-                      <div className="h-4 flex-1 overflow-hidden rounded-md bg-[#e7edf1]">
+                      <div className="h-4 flex-1 overflow-hidden rounded-md bg-[#eff3f6]">
                         <div className="h-full rounded-md bg-brand-400" style={{ width: `${totalWeekday ? (count / Math.max(1, ...data.weekdays.map((w) => w.count))) * 100 : 0}%` }} />
                       </div>
                       <span className="tabular w-8 text-right text-ink-3">{count}</span>
@@ -122,9 +128,12 @@ export default function Reports() {
             <CardSection title="上门时段" description="集中在哪些小时">
               <div className="mt-3 flex h-32 items-end gap-1">
                 {data.hours.length === 0 ? <p className="w-full py-8 text-center text-xs text-ink-3">暂无数据</p> : data.hours.map((item) => (
-                  <div key={item.hour} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-                    <div className="w-full rounded-t bg-violet-400" style={{ height: `${Math.max(4, (item.count / maxHour) * 100)}%` }} title={`${item.hour}:00 · ${item.count} 单`} />
-                    <span className="text-[8px] text-ink-3">{item.hour}</span>
+                  <div key={item.hour} className="group flex h-full flex-1 flex-col items-center justify-end">
+                    <span className="tabular mb-0.5 text-[9px] font-semibold text-ink-2 opacity-0 transition-opacity group-hover:opacity-100">{item.count}</span>
+                    <div className="flex w-full flex-1 items-end rounded-t bg-[#eff3f6]">
+                      <div className="w-full rounded-t bg-[#7b6cf6] transition-colors group-hover:bg-[#6354e3]" style={{ height: `${Math.max(6, (item.count / maxHour) * 100)}%` }} title={`${item.hour}:00 · ${item.count} 单`} />
+                    </div>
+                    <span className="mt-1 text-[9px] text-ink-3">{item.hour}</span>
                   </div>
                 ))}
               </div>

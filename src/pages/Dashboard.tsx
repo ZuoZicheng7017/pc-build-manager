@@ -80,7 +80,7 @@ export default function Dashboard() {
         <StatCard label="今日预约" value={stats.todayOrders} hint={`未来 7 天 ${stats.upcoming7} 单`} tone="brand" icon={<CalendarClock size={16} />} />
         <StatCard label="待办工单" value={stats.pendingCount} hint={`本月新建 ${stats.monthOrders} 单`} tone="amber" icon={<ClipboardList size={16} />} />
         <StatCard label="本月收入" value={compactMoney(stats.monthRevenueCents)} hint={`已完成 ${stats.monthCompleted} 单`} tone="emerald" icon={<TrendingUp size={16} />} />
-        <StatCard label="本月毛利" value={compactMoney(stats.monthProfitCents)} hint={`毛利率约 ${margin}%`} tone="blue" icon={<Wallet size={16} />} />
+        <StatCard label="本月毛利" value={compactMoney(stats.monthProfitCents)} hint={`毛利率约 ${margin}%`} tone="brand" icon={<Wallet size={16} />} />
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_290px] 2xl:grid-cols-[minmax(0,1fr)_320px]">

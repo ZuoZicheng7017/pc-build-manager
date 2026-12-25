@@ -88,7 +88,7 @@ export default function Prices() {
         <StatCard label="在册配件" value={stats.count} hint="含停用配件" icon={<BadgeDollarSign size={18} />} tone="brand" />
         <StatCard label="平均毛利率" value={`${stats.avg}%`} hint="按当前售价计算" icon={<TrendingUp size={18} />} tone="emerald" />
         <StatCard label="低毛利配件" value={stats.low} hint="毛利率低于 10%" icon={<ArrowDownRight size={18} />} tone={stats.low > 0 ? 'amber' : 'emerald'} />
-        <StatCard label="库存成本" value={money(stats.stockValue)} hint="按成本价估算" icon={<Wallet size={18} />} tone="violet" />
+        <StatCard label="库存成本" value={money(stats.stockValue)} hint="按成本价估算" icon={<Wallet size={18} />} tone="brand" />
       </div>
 
       <div className="card mb-4 flex flex-col gap-2 p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4">

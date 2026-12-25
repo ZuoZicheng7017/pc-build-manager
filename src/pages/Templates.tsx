@@ -57,8 +57,8 @@ export default function Templates() {
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="配置模板" value={stats.count} hint={`共 ${stats.parts} 个配件项`} icon={<Layers size={18} />} tone="brand" />
         <StatCard label="平均预算" value={money(stats.avgBudget)} hint="模板参考预算均值" icon={<Wallet size={18} />} tone="emerald" />
-        <StatCard label="平均毛利率" value={`${stats.avgMargin}%`} hint="按当前售价与成本" icon={<Boxes size={18} />} tone="violet" />
-        <StatCard label="可快速开单" value={stats.count} hint="选择模板即可带入清单" icon={<ShoppingCart size={18} />} tone="amber" />
+        <StatCard label="平均毛利率" value={`${stats.avgMargin}%`} hint="按当前售价与成本" icon={<Boxes size={18} />} tone="brand" />
+        <StatCard label="可快速开单" value={stats.count} hint="选择模板即可带入清单" icon={<ShoppingCart size={18} />} tone="brand" />
       </div>
 
       <div className="card mb-4 flex flex-col gap-2 p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4">

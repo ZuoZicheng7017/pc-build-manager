@@ -269,8 +269,8 @@ export default function Parts() {
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="配件总数" value={stats.total} hint={`覆盖 ${categoryCounts.size} 个分类`} icon={<Cpu size={18} />} tone="brand" />
         <StatCard label="低库存" value={stats.low} hint="库存 ≤ 预警值" icon={<AlertTriangle size={18} />} tone={stats.low > 0 ? 'rose' : 'emerald'} />
-        <StatCard label="库存成本" value={money(stats.stockValue)} hint="按当前成本价估算" icon={<Wallet size={18} />} tone="amber" />
-        <StatCard label="平均毛利率" value={`${stats.avgMargin}%`} hint="全部有售价的配件" icon={<Boxes size={18} />} tone="violet" />
+        <StatCard label="库存成本" value={money(stats.stockValue)} hint="按当前成本价估算" icon={<Wallet size={18} />} tone="brand" />
+        <StatCard label="平均毛利率" value={`${stats.avgMargin}%`} hint="全部有售价的配件" icon={<Boxes size={18} />} tone="emerald" />
       </div>
 
       <div className="card mb-4 p-3 sm:p-4">

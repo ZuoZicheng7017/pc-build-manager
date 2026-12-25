@@ -155,8 +155,8 @@ export default function CustomerDetail() {
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="历史工单" value={data.stats.order_count} hint={`已完成 ${data.stats.completed_count} 单`} icon={<ShoppingBag size={18} />} tone="brand" />
         <StatCard label="累计消费" value={money(data.stats.total_spent_cents)} hint="仅统计已完成工单" icon={<Wallet size={18} />} tone="emerald" />
-        <StatCard label="客单价" value={data.stats.completed_count > 0 ? money(Math.round(data.stats.total_spent_cents / data.stats.completed_count)) : '—'} hint="已完成工单平均" icon={<TrendingUp size={18} />} tone="violet" />
-        <StatCard label="最近预约" value={data.stats.last_order_at ? monthDay(data.stats.last_order_at) : '—'} hint={data.stats.last_order_at ? fmtDateTime(data.stats.last_order_at) : '还没有记录'} icon={<CalendarDays size={18} />} tone="amber" />
+        <StatCard label="客单价" value={data.stats.completed_count > 0 ? money(Math.round(data.stats.total_spent_cents / data.stats.completed_count)) : '—'} hint="已完成工单平均" icon={<TrendingUp size={18} />} tone="brand" />
+        <StatCard label="最近预约" value={data.stats.last_order_at ? monthDay(data.stats.last_order_at) : '—'} hint={data.stats.last_order_at ? fmtDateTime(data.stats.last_order_at) : '还没有记录'} icon={<CalendarDays size={18} />} tone="brand" />
       </div>
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3 xl:gap-3">

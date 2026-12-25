@@ -1,14 +1,14 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import dayjs from 'dayjs'
-import { CalendarDays, ChevronLeft, ChevronRight, Clock3, ListOrdered, MapPin, Navigation, Plus } from 'lucide-react'
+import { CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Clock3, ListOrdered, MapPin, Navigation, Wallet } from 'lucide-react'
 import { groupByArea, mapSearchUrl } from '../lib/route'
 import type { Order } from '../../shared/types'
 import { ORDER_STATUS_META } from '../../shared/types'
 import { api } from '../lib/api'
 import { useApi, useDocTitle } from '../lib/hooks'
-import { money } from '../lib/format'
-import { Button, EmptyState, ErrorBlock, LoadingBlock, PageHeader } from '../components/ui'
+import { compactMoney, money } from '../lib/format'
+import { Button, EmptyState, ErrorBlock, LoadingBlock, PageHeader, StatCard } from '../components/ui'
 import { StatusBadge } from '../components/badges'
 
 const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六']
@@ -60,22 +60,12 @@ export default function Calendar() {
       <PageHeader
         title="日程"
         description="按月查看上门安排，点日期查看当天路线与订单"
-        actions={<Link to="/orders/new"><Button><Plus size={15} /> 新建工单</Button></Link>}
       />
 
-      <div className="mb-4 grid grid-cols-3 gap-3">
-        <div className="card p-4">
-          <p className="text-xs text-ink-3">本月工单</p>
-          <p className="tabular mt-1 text-xl font-semibold text-ink">{monthOrders.length}</p>
-        </div>
-        <div className="card p-4">
-          <p className="text-xs text-ink-3">已完成</p>
-          <p className="tabular mt-1 text-xl font-semibold text-emerald-600">{completed.length}</p>
-        </div>
-        <div className="card p-4">
-          <p className="text-xs text-ink-3">完工收入</p>
-          <p className="tabular mt-1 text-xl font-semibold text-ink">{money(revenue)}</p>
-        </div>
+      <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <StatCard label="本月工单" value={monthOrders.length} hint="含全部状态" icon={<CalendarDays size={17} />} tone="brand" />
+        <StatCard label="已完成" value={completed.length} hint="已完工交付" icon={<CheckCircle2 size={17} />} tone="emerald" />
+        <StatCard label="完工收入" value={compactMoney(revenue)} hint="已完工工单应收" icon={<Wallet size={17} />} tone="brand" />
       </div>
 
       <div className="card overflow-hidden">

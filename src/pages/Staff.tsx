@@ -76,7 +76,7 @@ export default function StaffPage() {
 
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
         <StatCard label="在职员工" value={active.length} hint={`共 ${data?.length ?? 0} 人`} icon={<HardHat size={18} />} tone="brand" />
-        <StatCard label="累计工单" value={totalOrders} hint="包含所有状态" icon={<TrendingUp size={18} />} tone="violet" />
+        <StatCard label="累计工单" value={totalOrders} hint="包含所有状态" icon={<TrendingUp size={18} />} tone="brand" />
         <StatCard label="人均工单" value={active.length ? Math.round(totalOrders / active.length) : 0} hint="按在职员工计算" icon={<HardHat size={18} />} tone="emerald" />
       </div>
 
