@@ -21,7 +21,7 @@ import { ORDER_STATUS_META, ORDER_STATUSES } from '../../shared/types'
 import { api } from '../lib/api'
 import { useApi, useDocTitle } from '../lib/hooks'
 import { compactMoney, currentDateLabel, fmtTime, greeting, money, monthDay, weekdayCN } from '../lib/format'
-import { Button, CardSection, EmptyState, ErrorBlock, LoadingBlock, PageHeader, StatCard } from '../components/ui'
+import { Button, CardSection, EmptyState, ErrorBlock, LoadingBlock, StatCard } from '../components/ui'
 import { StatusBadge } from '../components/badges'
 
 export default function Dashboard() {
@@ -42,22 +42,36 @@ export default function Dashboard() {
 
   return (
     <div>
-      <PageHeader
-        title={<span>{greeting()}，今天也要一次点亮 <span className="align-middle text-xl">⚡</span></span>}
-        description={
-          stats.todayOrders > 0
-            ? `今天安排了 ${stats.todayOrders} 单，下一单 ${todaySchedule[0] ? `${fmtTime(todaySchedule[0].appointment_at)} · ${todaySchedule[0].customer_name}` : '待确认'}。`
-            : '今天暂时没有上门安排，可以整理配件价格或维护常用配置。'
-        }
-        actions={
-          <Link to="/orders">
-            <Button variant="secondary" size="md">查看全部工单</Button>
-          </Link>
-        }
-      />
+      <section className="relative mb-6 overflow-hidden rounded-2xl border border-brand-100 bg-gradient-to-r from-brand-50 via-brand-50/40 to-white px-6 py-6 sm:px-8 sm:py-7">
+        <span className="absolute inset-y-0 left-0 w-1 bg-brand-500" />
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="min-w-0">
+            <p className="flex items-center gap-2 text-[11px] font-bold tracking-wide text-brand-700">
+              <span className="inline-flex h-1.5 w-1.5 rounded-full bg-brand-500" />
+              今日概览 · {currentDateLabel()}
+            </p>
+            <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">
+              {greeting()}，今天也要一次点亮 <span className="align-middle text-2xl">⚡</span>
+            </h1>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+              {stats.todayOrders > 0
+                ? `今天安排了 ${stats.todayOrders} 单，下一单 ${todaySchedule[0] ? `${fmtTime(todaySchedule[0].appointment_at)} · ${todaySchedule[0].customer_name}` : '待确认'}。`
+                : '今天暂时没有上门安排，可以整理配件价格或维护常用配置。'}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Link to="/orders/new">
+              <Button size="md"><Plus size={16} /> 新建工单</Button>
+            </Link>
+            <Link to="/orders">
+              <Button variant="secondary" size="md">查看全部工单 <ArrowRight size={15} /></Button>
+            </Link>
+          </div>
+        </div>
+      </section>
 
       {needsSetup && (
-        <section className="card mb-4 overflow-hidden border-brand-100 bg-gradient-to-br from-white via-white to-brand-50/60 p-4 sm:p-5">
+        <section className="card mb-5 overflow-hidden border-brand-100 bg-gradient-to-br from-white via-white to-brand-50/50 p-5 sm:p-6">
           <div className="flex flex-col gap-4">
             <div className="flex items-start gap-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm shadow-brand-600/25"><Sparkles size={19} /></span>
@@ -89,15 +103,15 @@ export default function Dashboard() {
         </section>
       )}
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-        <StatCard label="今日预约" value={stats.todayOrders} hint={`未来 7 天还有 ${stats.upcoming7} 单`} tone="brand" icon={<CalendarClock size={18} />} />
-        <StatCard label="待办工单" value={stats.pendingCount} hint={`本月新建 ${stats.monthOrders} 单`} tone="amber" icon={<ClipboardList size={18} />} />
-        <StatCard label="本月收入" value={compactMoney(stats.monthRevenueCents)} hint={`已完成 ${stats.monthCompleted} 单`} tone="emerald" icon={<TrendingUp size={18} />} />
-        <StatCard label="本月毛利" value={compactMoney(stats.monthProfitCents)} hint={`毛利率约 ${margin}%`} tone="violet" icon={<Wallet size={18} />} />
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5">
+        <StatCard label="今日预约" value={stats.todayOrders} hint={`未来 7 天还有 ${stats.upcoming7} 单`} tone="brand" icon={<CalendarClock size={20} />} />
+        <StatCard label="待办工单" value={stats.pendingCount} hint={`本月新建 ${stats.monthOrders} 单`} tone="amber" icon={<ClipboardList size={20} />} />
+        <StatCard label="本月收入" value={compactMoney(stats.monthRevenueCents)} hint={`已完成 ${stats.monthCompleted} 单`} tone="emerald" icon={<TrendingUp size={20} />} />
+        <StatCard label="本月毛利" value={compactMoney(stats.monthProfitCents)} hint={`毛利率约 ${margin}%`} tone="violet" icon={<Wallet size={20} />} />
       </div>
 
-      <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-3 xl:gap-5">
-        <div className="space-y-4 xl:col-span-2 xl:space-y-5">
+      <div className="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-3">
+        <div className="space-y-5 xl:col-span-2">
           <CardSection
             title="今日日程"
             description={`${currentDateLabel()} · 共 ${todaySchedule.length} 单`}
@@ -114,33 +128,32 @@ export default function Dashboard() {
             ) : (
               <div className="divide-y divide-slate-100">
                 {todaySchedule.map((order) => (
-                  <Link key={order.id} to={`/orders/${order.id}`} className="group flex items-center gap-3 px-4 py-3.5 transition hover:bg-slate-50/80 sm:px-5">
-                    <div className="flex w-12 shrink-0 flex-col items-center">
-                      <span className="tabular text-[15px] font-semibold text-slate-900">{fmtTime(order.appointment_at)}</span>
-                      <span className="mt-0.5 text-[10px] text-slate-400">{weekdayCN(order.appointment_at)}</span>
+                  <Link key={order.id} to={`/orders/${order.id}`} className="group flex items-center gap-3.5 px-5 py-4 transition hover:bg-brand-50/35 sm:px-6">
+                    <div className="flex w-14 shrink-0 flex-col items-center rounded-xl bg-slate-50 py-2">
+                      <span className="tabular text-[15px] font-bold text-slate-900">{fmtTime(order.appointment_at)}</span>
+                      <span className="mt-0.5 text-[10px] font-medium text-slate-400">{weekdayCN(order.appointment_at)}</span>
                     </div>
-                    <div className="h-8 w-px shrink-0 bg-slate-100" />
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-medium text-slate-900">{order.customer_name}</span>
+                        <span className="text-[15px] font-semibold text-slate-900">{order.customer_name}</span>
                         <StatusBadge status={order.status} />
-                        {order.priority === 'urgent' && <span className="rounded-full bg-rose-50 px-1.5 py-0.5 text-[10px] text-rose-600">加急</span>}
+                        {order.priority === 'urgent' && <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-semibold text-rose-600 ring-1 ring-inset ring-rose-200">加急</span>}
                       </div>
-                      <p className="mt-1 flex items-center gap-1 truncate text-xs text-slate-500">
-                        <MapPin size={12} className="shrink-0 text-slate-300" />
+                      <p className="mt-1 flex items-center gap-1.5 truncate text-xs text-slate-500">
+                        <MapPin size={13} className="shrink-0 text-slate-400" />
                         <span className="truncate">{order.address}</span>
                       </p>
-                      <p className="mt-1 text-[11px] text-slate-400">
+                      <p className="mt-1 text-xs text-slate-400">
                         {order.service_type === 'new' ? '新机组装' : order.service_type === 'upgrade' ? '升级改造' : order.service_type === 'repair' ? '故障维修' : order.service_type === 'maintenance' ? '清灰保养' : '其他服务'}
                         {order.item_count ? ` · ${order.item_count} 项配件` : ''}
                         {order.staff_name ? ` · ${order.staff_name}` : ''}
                       </p>
                     </div>
                     <div className="hidden shrink-0 text-right sm:block">
-                      <p className="tabular text-sm font-semibold text-slate-900">{money(order.total_cents)}</p>
+                      <p className="tabular text-[15px] font-bold text-slate-900">{money(order.total_cents)}</p>
                       <p className="mt-0.5 text-[10px] text-slate-400">应收</p>
                     </div>
-                    <ArrowUpRight size={16} className="shrink-0 text-slate-300 transition group-hover:text-brand-500" />
+                    <ArrowUpRight size={17} className="shrink-0 text-slate-300 transition group-hover:text-brand-600" />
                   </Link>
                 ))}
               </div>
@@ -165,21 +178,21 @@ export default function Dashboard() {
                 <p className="text-xs text-slate-400">完成第一单后，这里会出现收入趋势</p>
               </div>
             ) : (
-            <div className="mt-5 flex h-44 items-end gap-2 sm:gap-4">
+            <div className="relative mt-5 flex h-52 items-end gap-2 rounded-xl bg-[linear-gradient(to_top,rgba(226,232,240,.45)_1px,transparent_1px)] bg-[length:100%_25%] px-2 sm:gap-4">
               {trend.map((item) => {
                 const height = Math.max(4, (item.revenueCents / maxRevenue) * 100)
                 const isCurrent = item.month === nowMonth
                 return (
                   <div key={item.month} className="group flex h-full flex-1 flex-col items-center justify-end gap-2">
-                    <span className="tabular text-[10px] font-medium text-slate-400 opacity-0 transition group-hover:opacity-100">{money(item.revenueCents)}</span>
-                    <div className="flex w-full max-w-[46px] flex-1 items-end">
+                    <span className="tabular text-[11px] font-semibold text-brand-700 opacity-0 transition group-hover:opacity-100">{money(item.revenueCents)}</span>
+                    <div className="flex w-full max-w-[52px] flex-1 items-end">
                       <div
-                        className={`w-full rounded-t-lg transition-all duration-500 ${isCurrent ? 'bg-gradient-to-t from-brand-600 to-brand-400' : 'bg-gradient-to-t from-slate-300 to-slate-200 group-hover:from-brand-300 group-hover:to-brand-200'}`}
+                        className={`w-full rounded-t-xl transition-all duration-500 ${isCurrent ? 'bg-gradient-to-t from-brand-600 to-brand-400 shadow-sm shadow-brand-600/20' : 'bg-gradient-to-t from-brand-200 to-brand-100 group-hover:from-brand-300 group-hover:to-brand-200'}`}
                         style={{ height: `${height}%` }}
                         title={`${item.month} · ${item.count} 单 · ${money(item.revenueCents)}`}
                       />
                     </div>
-                    <span className={`text-[10px] ${isCurrent ? 'font-semibold text-brand-600' : 'text-slate-400'}`}>{item.month.slice(5)}月</span>
+                    <span className={`text-[11px] ${isCurrent ? 'font-bold text-brand-700' : 'font-medium text-slate-500'}`}>{item.month.slice(5)}月</span>
                   </div>
                 )
               })}
@@ -203,15 +216,15 @@ export default function Dashboard() {
             ) : (
               <div className="divide-y divide-slate-100">
                 {recentOrders.map((order) => (
-                  <Link key={order.id} to={`/orders/${order.id}`} className="flex items-center gap-3 px-4 py-3 transition hover:bg-slate-50/80 sm:px-5">
+                  <Link key={order.id} to={`/orders/${order.id}`} className="flex items-center gap-3 px-5 py-3.5 transition hover:bg-brand-50/35 sm:px-6">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="truncate text-[13px] font-medium text-slate-800">{order.customer_name}</span>
+                        <span className="truncate text-sm font-semibold text-slate-800">{order.customer_name}</span>
                         <StatusBadge status={order.status} />
                       </div>
-                      <p className="mt-0.5 text-[11px] text-slate-400">{order.order_no} · {order.template_name || order.staff_name || '—'}</p>
+                      <p className="mt-0.5 text-xs text-slate-400">{order.order_no} · {order.template_name || order.staff_name || '—'}</p>
                     </div>
-                    <span className="tabular shrink-0 text-[13px] font-medium text-slate-700">{money(order.total_cents)}</span>
+                    <span className="tabular shrink-0 text-sm font-semibold text-slate-800">{money(order.total_cents)}</span>
                   </Link>
                 ))}
               </div>
@@ -219,7 +232,7 @@ export default function Dashboard() {
           </CardSection>
         </div>
 
-        <div className="space-y-4 xl:space-y-5">
+        <div className="space-y-5">
           <CardSection
             title={<span className="flex items-center gap-1.5"><Bell size={15} className="text-brand-500" /> 待办提醒</span>}
             action={<span className="rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-medium text-brand-600">{reminders.length}</span>}
@@ -322,15 +335,15 @@ export default function Dashboard() {
             )}
           </CardSection>
 
-          <section className="card border-brand-100 bg-brand-50/70 p-4 sm:p-5">
-            <div className="flex items-center gap-2 text-xs font-semibold text-brand-700">
-              <PackageOpen size={15} /> 小提示
+          <section className="card border-brand-100 bg-brand-50/60 p-5 sm:p-6">
+            <div className="flex items-center gap-2 text-[13px] font-bold text-brand-700">
+              <PackageOpen size={16} /> 小提示
             </div>
-            <p className="mt-2 text-xs leading-relaxed text-slate-600">
+            <p className="mt-2.5 text-xs leading-relaxed text-slate-600">
               上门前先看工单里的地址和配件清单，现场照片直接手机拍摄上传，完工后让客户在验收单上签字。
             </p>
-            <Link to="/templates" className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-brand-700 hover:text-brand-900">
-              管理常用配置 <ArrowRight size={12} />
+            <Link to="/templates" className="mt-3.5 inline-flex items-center gap-1 text-xs font-semibold text-brand-700 hover:text-brand-900">
+              管理常用配置 <ArrowRight size={13} />
             </Link>
           </section>
         </div>
