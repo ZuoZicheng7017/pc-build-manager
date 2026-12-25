@@ -34,10 +34,10 @@ const buttonVariants: Record<ButtonVariant, string> = {
 }
 
 const buttonSizes: Record<ButtonSize, string> = {
-  sm: 'h-8 gap-1.5 rounded px-2.5 text-xs',
-  md: 'h-9 gap-1.5 rounded px-3.5 text-[13px]',
-  lg: 'h-10 gap-2 rounded px-4 text-[13px]',
-  icon: 'h-9 w-9 rounded',
+  sm: 'h-8 gap-1.5 rounded-md px-2.5 text-xs',
+  md: 'h-9 gap-1.5 rounded-md px-3.5 text-[13px]',
+  lg: 'h-10 gap-2 rounded-md px-4 text-[13px]',
+  icon: 'h-9 w-9 rounded-md',
 }
 
 export function Button({
@@ -276,29 +276,30 @@ export function Tabs<T extends string>({
   className?: string
 }) {
   return (
-    <div className={cn('no-scrollbar inline-flex max-w-full gap-0.5 overflow-x-auto rounded-md bg-[#eef0f4] p-0.5', className)}>
-      {items.map((item) => {
-        const active = item.key === value
-        return (
-          <button
-            key={item.key}
-            type="button"
-            onClick={() => onChange(item.key)}
-            className={cn(
-              'inline-flex shrink-0 items-center gap-1.5 rounded px-3 py-1.5 text-xs font-medium transition-colors',
-              active ? 'bg-white text-brand-700 border border-[#e3e6ec]' : 'text-[#6b7585] hover:text-[#1b2230]',
-            )}
-          >
-            {item.label}
-            {item.count !== undefined && (
-              <span className={cn('rounded px-1 text-[10px] tabular', active ? 'bg-brand-50 text-brand-700' : 'bg-[#e3e6ec] text-[#7b8595]')}>
-                {item.count}
-              </span>
-            )}
-          </button>
-        )
-      })}
-    </div>
+      <div className={cn('no-scrollbar inline-flex max-w-full gap-0.5 overflow-x-auto rounded-md bg-[#e9edf4] p-0.5', className)}>
+        {items.map((item) => {
+          const active = item.key === value
+          return (
+            <button
+              key={item.key}
+              type="button"
+              onClick={() => onChange(item.key)}
+              className={cn(
+                'relative inline-flex shrink-0 items-center gap-1.5 rounded px-3 py-1.5 text-xs font-medium transition-colors',
+                active ? 'bg-white text-brand-700 shadow-[0_1px_2px_rgba(18,24,36,0.06)]' : 'text-[#6b7585] hover:text-[#1b2230]',
+              )}
+            >
+              {active && <span className="absolute inset-x-2 bottom-0 h-[2px] bg-brand-600" />}
+              {item.label}
+              {item.count !== undefined && (
+                <span className={cn('rounded px-1 text-[10px] tabular', active ? 'bg-brand-50 text-brand-700' : 'bg-[#dfe4ec] text-[#7b8595]')}>
+                  {item.count}
+                </span>
+              )}
+            </button>
+          )
+        })}
+      </div>
   )
 }
 
@@ -315,10 +316,13 @@ export function PageHeader({
 }) {
   return (
     <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <div className="min-w-0">
-        {eyebrow && <p className="mb-0.5 text-[11px] font-medium text-brand-600">{eyebrow}</p>}
-        <h1 className="text-[19px] font-semibold tracking-tight text-[#1b2230]">{title}</h1>
-        {description && <p className="mt-0.5 text-xs text-[#7b8595]">{description}</p>}
+      <div className="flex min-w-0 items-start gap-2.5">
+        <span className="mt-0.5 h-[22px] w-[3px] shrink-0 bg-brand-600" />
+        <div className="min-w-0">
+          {eyebrow && <p className="mb-0.5 text-[11px] font-medium text-brand-600">{eyebrow}</p>}
+          <h1 className="text-[20px] font-semibold tracking-tight text-[#1b2230]">{title}</h1>
+          {description && <p className="mt-0.5 text-xs text-[#7b8595]">{description}</p>}
+        </div>
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -343,10 +347,13 @@ export function CardSection({
 }) {
   return (
     <section className={cn('card overflow-hidden', className)}>
-      <div className="flex items-center justify-between gap-3 border-b border-[#eceff3] px-4 py-3">
-        <div className="min-w-0">
-          <h2 className="text-[13px] font-semibold text-[#1b2230]">{title}</h2>
-          {description && <p className="mt-0.5 text-[11px] text-[#8d97a6]">{description}</p>}
+      <div className="flex items-center justify-between gap-3 border-b border-[#eceff3] bg-[#fafbfd] px-4 py-2.5">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="h-3.5 w-[3px] shrink-0 bg-brand-600" />
+          <div className="min-w-0">
+            <h2 className="text-[13px] font-semibold text-[#1b2230]">{title}</h2>
+            {description && <p className="mt-0.5 text-[11px] text-[#8d97a6]">{description}</p>}
+          </div>
         </div>
         {action && <div className="shrink-0">{action}</div>}
       </div>
@@ -378,12 +385,12 @@ export function SectionTitle({
 }
 
 const statTones = {
-  brand: { icon: 'bg-brand-50 text-brand-600' },
-  emerald: { icon: 'bg-emerald-50 text-emerald-600' },
-  amber: { icon: 'bg-amber-50 text-amber-600' },
-  rose: { icon: 'bg-rose-50 text-rose-600' },
-  blue: { icon: 'bg-blue-50 text-blue-600' },
-  violet: { icon: 'bg-violet-50 text-violet-600' },
+  brand: { icon: 'bg-brand-50 text-brand-600', bar: '#2457d6' },
+  emerald: { icon: 'bg-emerald-50 text-emerald-600', bar: '#10b981' },
+  amber: { icon: 'bg-amber-50 text-amber-600', bar: '#f59e0b' },
+  rose: { icon: 'bg-rose-50 text-rose-600', bar: '#e11d48' },
+  blue: { icon: 'bg-blue-50 text-blue-600', bar: '#2563eb' },
+  violet: { icon: 'bg-violet-50 text-violet-600', bar: '#7c3aed' },
 }
 
 export function StatCard({
@@ -403,23 +410,22 @@ export function StatCard({
 }) {
   const t = statTones[tone]
   const content = (
-    <div className="flex items-start justify-between gap-2">
-      <div className="min-w-0">
-        <p className="text-xs font-medium text-[#6b7585]">{label}</p>
-        <p className="tabular mt-1 text-[22px] font-semibold leading-tight tracking-tight text-[#1b2230]">{value}</p>
-        {hint && <p className="mt-1 text-[11px] text-[#8d97a6]">{hint}</p>}
+    <>
+      <span className="absolute inset-x-0 top-0 h-[3px]" style={{ backgroundColor: t.bar }} />
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="text-xs font-medium text-[#6b7585]">{label}</p>
+          <p className="tabular mt-1 text-[24px] font-semibold leading-tight tracking-tight text-[#1b2230]">{value}</p>
+          {hint && <p className="mt-1 text-[11px] text-[#8d97a6]">{hint}</p>}
+        </div>
+        <span className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-md', t.icon)}>{icon}</span>
       </div>
-      <span className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded', t.icon)}>{icon}</span>
-    </div>
+    </>
   )
-  const cls = 'card flex w-full flex-col p-3.5 sm:p-4'
+  const cls = 'card relative flex w-full flex-col overflow-hidden p-3.5 transition-colors hover:border-brand-300 sm:p-4'
   if (onClick) {
     return (
-      <button
-        type="button"
-        onClick={onClick}
-        className={cn(cls, 'text-left transition-colors hover:border-brand-300 hover:bg-[#fcfdff]')}
-      >
+      <button type="button" onClick={onClick} className={cn(cls, 'text-left')}>
         {content}
       </button>
     )

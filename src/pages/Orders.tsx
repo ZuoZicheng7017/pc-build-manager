@@ -230,7 +230,7 @@ export default function Orders() {
 
       {data && data.items.length > 0 && (
         <div className={refreshing ? 'pointer-events-none opacity-60 transition' : ''}>
-          <div className="space-y-2">
+          <div className="space-y-2 2xl:grid 2xl:grid-cols-2 2xl:gap-2.5 2xl:space-y-0">
             {data.items.map((order: Order) => (
               <OrderCard
                 key={order.id}

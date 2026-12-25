@@ -85,12 +85,13 @@ export default function Dashboard() {
       </div>
 
       <div className="mt-3 grid grid-cols-1 gap-3 xl:grid-cols-3">
-        <div className="space-y-3 xl:col-span-2">
+        <div className="space-y-3 xl:col-span-2 2xl:grid 2xl:grid-cols-2 2xl:items-start 2xl:gap-3 2xl:space-y-0">
           <CardSection
             title="今日日程"
             description={`${currentDateLabel()} · 共 ${todaySchedule.length} 单`}
             action={<Link to="/orders" className="inline-flex items-center gap-0.5 text-xs font-medium text-brand-600 hover:text-brand-700">全部 <ArrowRight size={12} /></Link>}
             flush
+            className="2xl:col-span-2"
           >
             {todaySchedule.length === 0 ? (
               <EmptyState
@@ -104,7 +105,7 @@ export default function Dashboard() {
               <div className="divide-y divide-[#eef0f4]">
                 {todaySchedule.map((order) => (
                   <Link key={order.id} to={`/orders/${order.id}`} className="group flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-[#f7f9fd]">
-                    <span className="tabular w-11 shrink-0 text-[13px] font-semibold text-[#1b2230]">{fmtTime(order.appointment_at)}</span>
+                    <span className="tabular shrink-0 rounded bg-brand-50 px-2 py-0.5 text-[12px] font-semibold text-brand-700">{fmtTime(order.appointment_at)}</span>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span className="text-[13px] font-medium text-[#1b2230]">{order.customer_name}</span>
@@ -145,7 +146,7 @@ export default function Dashboard() {
                 <p className="text-xs text-[#8d97a6]">完成第一单后，这里会出现收入趋势</p>
               </div>
             ) : (
-              <div className="flex h-36 items-end gap-3 border-b border-[#e3e6ec] px-1 sm:gap-5">
+              <div className="flex h-36 items-end gap-3 border-b border-[#e3e6ec] px-1 sm:gap-5 2xl:mx-auto 2xl:max-w-[640px]">
                 {trend.map((item) => {
                   const height = Math.max(3, (item.revenueCents / maxRevenue) * 100)
                   const isCurrent = item.month === nowMonth
@@ -198,7 +199,7 @@ export default function Dashboard() {
             )}
           </CardSection>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:col-span-2">
             <CardSection title="员工本月业绩" action={<HardHat size={14} className="text-[#a0a9b8]" />}>
               {staffRanking.length === 0 ? (
                 <p className="py-4 text-center text-xs text-[#8d97a6]">本月还没有完工单</p>
@@ -221,7 +222,7 @@ export default function Dashboard() {
               )}
             </CardSection>
 
-            <section className="card flex items-start gap-2.5 p-4">
+            <section className="card accent-left flex items-start gap-2.5 p-4">
               <PackageOpen size={14} className="mt-0.5 shrink-0 text-brand-600" />
               <div>
                 <p className="text-xs font-semibold text-[#2c3442]">小提示</p>
@@ -244,7 +245,7 @@ export default function Dashboard() {
                 {reminders.slice(0, 8).map((reminder) => {
                   const dots = { blue: 'bg-blue-500', amber: 'bg-amber-500', red: 'bg-rose-500', violet: 'bg-violet-500' }
                   return (
-                    <Link key={reminder.id} to={`/orders/${reminder.order_id}`} className="flex items-start gap-2 rounded px-1.5 py-1.5 transition-colors hover:bg-[#f5f6f8]">
+                    <Link key={reminder.id} to={`/orders/${reminder.order_id}`} className="flex items-start gap-2 rounded px-1.5 py-1.5 transition-colors hover:bg-brand-50/70">
                       <span className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${dots[reminder.tone]}`} />
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-xs font-medium text-[#2c3442]">{reminder.title}</p>

@@ -16,9 +16,21 @@ export function OrderCard({
   onToggle?: () => void
 }) {
   const done = order.status === 'completed'
+  const barColor: Record<string, string> = {
+    pending: '#f59e0b', scheduled: '#2563eb', en_route: '#06b6d4', working: '#7c3aed',
+    completed: '#10b981', cancelled: '#cbd5e1', after_sales: '#e11d48',
+  }
+  const dateTone = order.priority === 'urgent'
+    ? 'border-rose-200 bg-rose-50 text-rose-600'
+    : done ? 'border-emerald-200 bg-emerald-50 text-emerald-600'
+      : order.status === 'cancelled' ? 'border-slate-200 bg-slate-50 text-slate-500'
+        : 'border-brand-200 bg-brand-50 text-brand-600'
   return (
-    <div className={`group card relative p-3.5 transition-colors hover:border-brand-300 ${selected ? 'border-brand-400 bg-brand-50/40' : ''}`}>
-      <Link to={`/orders/${order.id}`} className="absolute inset-0 z-10 rounded-md" aria-label={`查看工单 ${order.order_no}`} />
+    <div
+      className={`group card relative border-l-[3px] p-3.5 transition-[border-color,box-shadow] hover:border-brand-300 hover:shadow-[0_2px_6px_rgba(36,87,214,0.07)] ${selected ? 'border-brand-400 bg-brand-50/40' : ''}`}
+      style={{ borderLeftColor: barColor[order.status] ?? '#2457d6' }}
+    >
+      <Link to={`/orders/${order.id}`} className="absolute inset-0 z-10 rounded-lg" aria-label={`查看工单 ${order.order_no}`} />
       <div className="flex items-start gap-3">
         {selectable && (
           <input
@@ -29,10 +41,10 @@ export function OrderCard({
             className="relative z-20 mt-1 h-3.5 w-3.5 shrink-0 cursor-pointer rounded-sm border-[#c3cbd8] accent-brand-600"
           />
         )}
-        <div className="hidden w-12 shrink-0 flex-col items-center rounded border border-[#e3e6ec] bg-[#fafbfc] py-1.5 text-center sm:flex">
-          <span className="text-[10px] font-medium text-brand-600">{monthLabel(order.appointment_at)}</span>
-          <span className="tabular text-[18px] font-semibold leading-tight text-[#1b2230]">{dayNumber(order.appointment_at)}</span>
-          <span className="text-[10px] text-[#8d97a6]">{weekdayCN(order.appointment_at)}</span>
+        <div className={`hidden w-13 shrink-0 flex-col items-center rounded-md border py-1.5 text-center sm:flex 2xl:w-14 ${dateTone}`}>
+          <span className="text-[10px] font-medium">{monthLabel(order.appointment_at)}</span>
+          <span className="tabular text-[19px] font-semibold leading-tight text-[#1b2230]">{dayNumber(order.appointment_at)}</span>
+          <span className="text-[10px] opacity-80">{weekdayCN(order.appointment_at)}</span>
         </div>
 
         <div className="min-w-0 flex-1">

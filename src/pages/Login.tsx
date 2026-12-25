@@ -63,9 +63,10 @@ export default function Login({ onSuccess }: { onSuccess: () => void }) {
   return (
     <div className="relative flex min-h-dvh items-center justify-center bg-[#f5f6f8] px-4 py-8">
       <div className="pointer-events-none absolute inset-0 bg-cover bg-center" style={{ backgroundImage: "url('/login-bg.jpg')" }} />
-      <div className="pointer-events-none absolute inset-0 bg-[#f5f6f8]/72" />
-      <div className="relative w-full max-w-[360px]">
-        <div className="overflow-hidden rounded-md border border-[#e3e6ec] bg-white shadow-[0_6px_24px_rgba(18,24,36,0.08)]">
+      <div className="pointer-events-none absolute inset-0 bg-[#eef1f6]/62" />
+      <div className="relative w-full max-w-[380px]">
+        <div className="overflow-hidden rounded-lg border border-[#e1e5ed] bg-white shadow-[0_6px_24px_rgba(18,24,36,0.08)]">
+          <div className="h-[3px] bg-brand-600" />
           <div className="flex items-center gap-3 border-b border-[#eceff3] px-5 py-4">
             {brand?.avatarUrl ? (
               <UserAvatar name={displayName} src={brand.avatarUrl} size="lg" className="h-11 w-11 rounded" />
