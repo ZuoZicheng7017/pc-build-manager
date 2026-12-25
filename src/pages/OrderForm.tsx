@@ -642,9 +642,9 @@ export default function OrderForm() {
               <Field label="其他服务费（元）" hint="价目表之外的手工加项">
                 <Input value={serviceExtra} onChange={(e) => setServiceExtra(e.target.value)} inputMode="decimal" className="text-right tabular" />
               </Field>
-              <div className="flex items-center justify-between rounded-xl bg-brand-700 px-4 py-3 text-white">
-                <span className="text-xs text-slate-400">服务费合计</span>
-                <span className="tabular text-lg font-semibold">{money(serviceTotal)}</span>
+              <div className="flex items-center justify-between rounded-xl border border-brand-100 bg-brand-50/70 px-4 py-3">
+                <span className="text-xs text-brand-700">服务费合计</span>
+                <span className="tabular text-lg font-semibold text-brand-800">{money(serviceTotal)}</span>
               </div>
             </div>
           </section>
@@ -871,18 +871,18 @@ export default function OrderForm() {
               <Field label="材料费（元）"><Input value={material} onChange={(e) => setMaterial(e.target.value)} inputMode="decimal" className="text-right tabular" /></Field>
               <Field label="优惠（元）"><Input value={discount} onChange={(e) => setDiscount(e.target.value)} inputMode="decimal" className="text-right tabular" /></Field>
             </div>
-            <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-gradient-to-br from-slate-900 to-brand-900 p-4 text-white sm:gap-3">
+            <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-brand-100 bg-brand-50/70 p-4 sm:gap-3">
               <div>
-                <p className="text-[10px] uppercase tracking-wider text-slate-400">应收合计</p>
-                <p className="tabular mt-1 text-xl font-semibold">{money(totals.total)}</p>
+                <p className="text-[10px] uppercase tracking-wider text-slate-500">应收合计</p>
+                <p className="tabular mt-1 text-xl font-semibold text-brand-800">{money(totals.total)}</p>
               </div>
               <div>
-                <p className="text-[10px] uppercase tracking-wider text-slate-400">{customerSupplied ? '配件成本（自备）' : '配件成本'}</p>
-                <p className="tabular mt-1 text-xl font-semibold text-slate-200">{money(partsCost)}</p>
+                <p className="text-[10px] uppercase tracking-wider text-slate-500">{customerSupplied ? '配件成本（自备）' : '配件成本'}</p>
+                <p className="tabular mt-1 text-xl font-semibold text-slate-700">{money(partsCost)}</p>
               </div>
               <div>
-                <p className="text-[10px] uppercase tracking-wider text-slate-400">预计毛利</p>
-                <p className="tabular mt-1 text-xl font-semibold text-emerald-300">{money(totals.profit)}</p>
+                <p className="text-[10px] uppercase tracking-wider text-slate-500">预计毛利</p>
+                <p className="tabular mt-1 text-xl font-semibold text-emerald-700">{money(totals.profit)}</p>
               </div>
             </div>
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">

@@ -84,8 +84,8 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
       </div>
 
       {confirmState && (
-        <div className="fixed inset-0 z-[130] flex items-end justify-center bg-slate-950/40 p-4 backdrop-blur-[2px] sm:items-center" role="dialog" aria-modal="true">
-          <div className="animate-pop w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl">
+        <div className="fixed inset-0 z-[130] flex items-end justify-center bg-slate-900/30 p-4 backdrop-blur-[2px] sm:items-center" role="dialog" aria-modal="true">
+          <div className="animate-pop w-full max-w-sm rounded-xl bg-white p-5 shadow-2xl">
             <h3 className="text-base font-semibold text-slate-900">{confirmState.title}</h3>
             {confirmState.message && <div className="mt-2 text-sm leading-relaxed text-slate-500">{confirmState.message}</div>}
             <div className="mt-6 flex justify-end gap-2">

@@ -22,29 +22,29 @@ export default function SharedOrder() {
   const signature = data.media.find((m) => m.category === 'signature')
 
   return (
-    <div className="min-h-dvh bg-slate-100 pb-8">
-      <header className="bg-gradient-to-br from-ink-950 via-ink-950 to-brand-900 px-5 pb-10 pt-8 text-white">
+    <div className="min-h-dvh bg-[#f3f6f6] pb-8">
+      <header className="border-b border-brand-100 bg-brand-50/70 px-5 pb-8 pt-8">
         <div className="mx-auto max-w-lg">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-lg font-semibold ring-1 ring-white/15">装</span>
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 text-lg font-semibold text-white">装</span>
             <div>
-              <p className="text-sm font-semibold">{shop.name || '装机管家'}</p>
+              <p className="text-sm font-semibold text-slate-900">{shop.name || '装机管家'}</p>
               <p className="text-[10px] tracking-wider text-slate-400">上门装机服务 · 进度查询</p>
             </div>
           </div>
-          <p className="mt-6 text-xs text-slate-400">您好，{order.contact_name || data.customer_name}</p>
-          <h1 className="mt-1 text-xl font-semibold">
+          <p className="mt-6 text-xs text-slate-500">您好，{order.contact_name || data.customer_name}</p>
+          <h1 className="mt-1 text-xl font-semibold text-slate-900">
             {order.status === 'completed' ? '您的装机服务已完成' : order.status === 'cancelled' ? '这张工单已取消' : '您的装机服务进度'}
           </h1>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <StatusBadge status={order.status} />
-            <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] text-slate-300">{SERVICE_TYPE_LABELS[order.service_type]}</span>
-            <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] text-slate-300">{PARTS_SOURCE_LABELS[order.parts_source]}</span>
+            <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] text-slate-600 ring-1 ring-inset ring-brand-100">{SERVICE_TYPE_LABELS[order.service_type]}</span>
+            <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] text-slate-600 ring-1 ring-inset ring-brand-100">{PARTS_SOURCE_LABELS[order.parts_source]}</span>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto -mt-6 max-w-lg space-y-3 px-4">
+      <main className="mx-auto mt-4 max-w-lg space-y-3 px-4">
         <section className="card p-4">
           <div className="flex items-start gap-3">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><CalendarDays size={17} /></span>
@@ -124,9 +124,9 @@ export default function SharedOrder() {
             <p className="mt-0.5 text-[10px] text-slate-400">共 {mediaImages.length} 张</p>
             <div className="mt-2 grid grid-cols-2 gap-2">
               {mediaImages.map((media) => (
-                <a key={media.id} href={media.url} target="_blank" rel="noreferrer" className="group relative overflow-hidden rounded-xl bg-slate-900">
+                <a key={media.id} href={media.url} target="_blank" rel="noreferrer" className="group relative overflow-hidden rounded-xl bg-slate-100">
                   <img src={media.url} alt={media.caption} loading="lazy" decoding="async" className="aspect-[4/3] w-full object-cover transition group-hover:scale-[1.02]" />
-                  <span className="absolute bottom-1.5 left-1.5 rounded bg-slate-950/60 px-1.5 py-0.5 text-[8px] text-white">{MEDIA_CATEGORY_LABELS[media.category] ?? '现场'}</span>
+                  <span className="absolute bottom-1.5 left-1.5 rounded bg-white/90 px-1.5 py-0.5 text-[8px] text-slate-700 shadow-sm">{MEDIA_CATEGORY_LABELS[media.category] ?? '现场'}</span>
                 </a>
               ))}
             </div>
@@ -145,7 +145,7 @@ export default function SharedOrder() {
             <h2 className="text-sm font-semibold text-slate-900">现场视频</h2>
             <div className="mt-2 space-y-2">
               {data.media.filter((m) => m.kind === 'video').map((media) => (
-                <video key={media.id} src={media.url} controls preload="metadata" className="w-full rounded-xl bg-slate-950" />
+                <video key={media.id} src={media.url} controls preload="metadata" className="w-full rounded-xl bg-slate-100" />
               ))}
             </div>
           </section>

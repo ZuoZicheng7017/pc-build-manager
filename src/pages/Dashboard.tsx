@@ -322,14 +322,14 @@ export default function Dashboard() {
             )}
           </CardSection>
 
-          <section className="card bg-gradient-to-br from-ink-950 to-brand-900 p-4 text-white sm:p-5">
-            <div className="flex items-center gap-2 text-xs font-medium text-brand-200">
+          <section className="card border-brand-100 bg-brand-50/70 p-4 sm:p-5">
+            <div className="flex items-center gap-2 text-xs font-semibold text-brand-700">
               <PackageOpen size={15} /> 小提示
             </div>
-            <p className="mt-2 text-xs leading-relaxed text-slate-300">
+            <p className="mt-2 text-xs leading-relaxed text-slate-600">
               上门前先看工单里的地址和配件清单，现场照片直接手机拍摄上传，完工后让客户在验收单上签字。
             </p>
-            <Link to="/templates" className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-brand-200 hover:text-white">
+            <Link to="/templates" className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-brand-700 hover:text-brand-900">
               管理常用配置 <ArrowRight size={12} />
             </Link>
           </section>

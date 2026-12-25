@@ -120,9 +120,9 @@ export default function Services() {
           <p className="tabular mt-1 text-2xl font-semibold text-slate-900">{money(average)}</p>
           <p className="mt-1 text-xs text-slate-400">可按实际调整</p>
         </div>
-        <div className="card col-span-2 bg-gradient-to-br from-ink-950 to-brand-900 p-4 text-white lg:col-span-1 sm:p-5">
-          <p className="flex items-center gap-1.5 text-xs text-brand-200"><Wrench size={14} /> 开单自动带出</p>
-          <p className="mt-2 text-xs leading-relaxed text-slate-300">选中服务后自动合计服务费，也可额外加「其他服务费」。</p>
+        <div className="card col-span-2 border-brand-100 bg-brand-50/70 p-4 lg:col-span-1 sm:p-5">
+          <p className="flex items-center gap-1.5 text-xs font-semibold text-brand-700"><Wrench size={14} /> 开单自动带出</p>
+          <p className="mt-2 text-xs leading-relaxed text-slate-600">选中服务后自动合计服务费，也可额外加「其他服务费」。</p>
         </div>
       </div>
 

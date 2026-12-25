@@ -30,7 +30,7 @@ const buttonVariants: Record<ButtonVariant, string> = {
   ghost: 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
   danger: 'bg-rose-600 text-white shadow-sm shadow-rose-600/20 hover:bg-rose-700',
   soft: 'bg-brand-50 text-brand-700 hover:bg-brand-100',
-  dark: 'bg-slate-900 text-white hover:bg-slate-800',
+  dark: 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50',
 }
 
 const buttonSizes: Record<ButtonSize, string> = {
@@ -193,7 +193,7 @@ export function Modal({
   if (!open) return null
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-end justify-center bg-slate-950/45 backdrop-blur-[2px] sm:items-center sm:p-6"
+      className="fixed inset-0 z-[100] flex items-end justify-center bg-slate-900/30 backdrop-blur-[2px] sm:items-center sm:p-6"
       onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}
       role="dialog"
       aria-modal="true"
@@ -245,7 +245,7 @@ export function Drawer({
 
   if (!open) return null
   return createPortal(
-    <div className="fixed inset-0 z-[100] bg-slate-950/40 backdrop-blur-[2px]" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
+    <div className="fixed inset-0 z-[100] bg-slate-900/30 backdrop-blur-[2px]" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
       <div className="animate-slide-in absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-white shadow-2xl">
         <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4">
           <div>

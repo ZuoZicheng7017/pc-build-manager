@@ -425,7 +425,7 @@ export default function SettingsPage() {
             </div>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
               <a href="/api/backup" className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 transition hover:border-brand-200 hover:bg-brand-50/30">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-700 text-white"><Database size={16} /></span>
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600"><Database size={16} /></span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[13px] font-medium text-slate-800">下载完整备份</span>
                   <span className="block text-[10px] text-slate-400">.zip 含数据库与媒体</span>

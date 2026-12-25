@@ -605,12 +605,12 @@ export default function OrderDetail() {
               </div>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-end justify-between gap-3 rounded-xl bg-brand-700 px-4 py-3.5 text-white">
+            <div className="mt-4 flex flex-wrap items-end justify-between gap-3 rounded-xl border border-brand-100 bg-brand-50/70 px-4 py-3.5">
               <div>
-                <p className="text-[10px] uppercase tracking-wider text-slate-400">应收合计</p>
-                <p className="tabular mt-0.5 text-2xl font-semibold">{money(order.total_cents)}</p>
+                <p className="text-[10px] uppercase tracking-wider text-slate-500">应收合计</p>
+                <p className="tabular mt-0.5 text-2xl font-semibold text-brand-800">{money(order.total_cents)}</p>
               </div>
-              <div className="text-right text-[11px] text-slate-400">
+              <div className="text-right text-[11px] text-slate-500">
                 <p>{order.parts_source === 'customer' ? '客户自备 · 仅收装机服务费' : '配件 + 服务费'}</p>
                 <p className="mt-0.5">{PAYMENT_METHOD_LABELS[order.payment_method]} · {order.payment_status === 'paid' ? '已结清' : owed > 0 ? `待收 ${money(owed)}` : '已结清'}</p>
                 <p className="mt-0.5">质保 {order.warranty_months} 个月</p>
@@ -676,23 +676,23 @@ export default function OrderDetail() {
             ) : (
               <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                 {order.media.map((media, index) => (
-                  <div key={media.id} className="group relative overflow-hidden rounded-xl bg-slate-900">
+                  <div key={media.id} className="group relative overflow-hidden rounded-xl bg-slate-100">
                     <button type="button" onClick={() => setPreviewIndex(index)} className="block aspect-[4/3] w-full">
                       {media.kind === 'image' ? (
                         <img src={media.url} alt={media.caption || media.file_name} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]" />
                       ) : (
-                        <div className="relative flex h-full w-full items-center justify-center bg-slate-800">
+                        <div className="relative flex h-full w-full items-center justify-center bg-slate-200">
                           <video src={media.url} preload="metadata" muted className="absolute inset-0 h-full w-full object-cover opacity-80" />
-                          <span className="relative z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-slate-900 shadow-lg"><Video size={18} /></span>
+                          <span className="relative z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-brand-700 shadow-lg"><Video size={18} /></span>
                         </div>
                       )}
                     </button>
-                    <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/80 to-transparent p-2 pt-6">
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-white/95 via-white/75 to-transparent p-2 pt-6">
                       <div className="flex items-center gap-1.5">
-                        <span className="rounded bg-white/15 px-1 py-0.5 text-[8px] text-white/80">{MEDIA_CATEGORY_LABELS[media.category] ?? '现场'}</span>
-                        <p className="truncate text-[10px] font-medium text-white">{media.caption || (media.kind === 'video' ? '现场视频' : '现场照片')}</p>
+                        <span className="rounded bg-white/90 px-1 py-0.5 text-[8px] text-brand-700 shadow-sm">{MEDIA_CATEGORY_LABELS[media.category] ?? '现场'}</span>
+                        <p className="truncate text-[10px] font-medium text-slate-800">{media.caption || (media.kind === 'video' ? '现场视频' : '现场照片')}</p>
                       </div>
-                      <p className="text-[9px] text-white/50">
+                      <p className="text-[9px] text-slate-500">
                         {formatBytes(media.size)}
                         {media.transcode_status === 'pending' && ' · 等待转码'}
                         {media.transcode_status === 'processing' && ' · 转码中…'}
@@ -702,7 +702,7 @@ export default function OrderDetail() {
                     <button
                       type="button"
                       onClick={() => deleteMedia(media)}
-                      className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-slate-950/55 text-white opacity-0 backdrop-blur transition hover:bg-rose-600 group-hover:opacity-100"
+                      className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-slate-600 opacity-0 shadow-sm backdrop-blur transition hover:bg-rose-50 hover:text-rose-600 group-hover:opacity-100"
                       aria-label="删除"
                     >
                       <Trash2 size={13} />
@@ -900,7 +900,7 @@ export default function OrderDetail() {
             </>
           }
         >
-          <div className="flex min-h-[280px] items-center justify-center rounded-xl bg-slate-950">
+          <div className="flex min-h-[280px] items-center justify-center rounded-xl bg-slate-100">
             {preview.kind === 'video' ? (
               <video src={preview.url} controls autoPlay className="max-h-[68vh] w-full" />
             ) : (
@@ -919,10 +919,10 @@ export default function OrderDetail() {
         footer={<><Button variant="secondary" onClick={() => setPayOpen(false)}>关闭</Button><Button onClick={savePayment} loading={savingPay}><CreditCard size={14} /> 记录收款</Button></>}
       >
         <div className="space-y-4">
-          <div className="flex items-center justify-between rounded-xl bg-brand-700 px-4 py-3 text-white">
+          <div className="flex items-center justify-between rounded-xl border border-brand-100 bg-brand-50/70 px-4 py-3">
             <div>
-              <p className="text-[10px] uppercase tracking-wider text-slate-400">已收 / 应收</p>
-              <p className="tabular mt-0.5 text-lg font-semibold">{money(order.paid_cents)} <span className="text-xs font-normal text-slate-400">/ {money(order.total_cents)}</span></p>
+              <p className="text-[10px] uppercase tracking-wider text-slate-500">已收 / 应收</p>
+              <p className="tabular mt-0.5 text-lg font-semibold text-brand-800">{money(order.paid_cents)} <span className="text-xs font-normal text-slate-500">/ {money(order.total_cents)}</span></p>
             </div>
             <PaymentBadge status={order.payment_status} />
           </div>

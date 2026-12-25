@@ -161,9 +161,9 @@ export default function Reports() {
               </CardSection>
             )}
 
-            <section className="card bg-gradient-to-br from-ink-950 to-brand-900 p-4 text-white sm:p-5">
-              <h2 className="text-sm font-semibold">经营提示</h2>
-              <p className="mt-2 text-xs leading-relaxed text-slate-300">
+            <section className="card border-brand-100 bg-brand-50/70 p-4 sm:p-5">
+              <h2 className="text-sm font-semibold text-brand-800">经营提示</h2>
+              <p className="mt-2 text-xs leading-relaxed text-slate-600">
                 当前是{months === 1 ? '本月' : `近 ${months} 个月`}数据。客户自备配件模式下，收入主要来自服务费；重点看完工量、客单价和待收款。
               </p>
               <p className="mt-2 text-[10px] text-slate-400">统计范围：{dayjs(data.range.from).format('M/D')} - {dayjs(data.range.to).format('M/D')}</p>
