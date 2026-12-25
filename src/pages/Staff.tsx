@@ -88,7 +88,7 @@ export default function StaffPage() {
       )}
 
       {data && data.length > 0 && (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 min-[2400px]:grid-cols-5">
           {data.map((staff) => (
             <div key={staff.id} className={`card p-4 sm:p-4 ${staff.status === 'inactive' ? 'opacity-60' : ''}`}>
               <div className="flex items-start gap-3">

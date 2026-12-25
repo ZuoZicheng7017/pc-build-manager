@@ -141,7 +141,7 @@ export default function Services() {
       )}
 
       {data && data.length > 0 && (
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 min-[2400px]:grid-cols-5">
           {data.map((item) => (
             <div key={item.id} className={`card p-4 sm:p-4 ${item.active === 'inactive' ? 'opacity-60' : ''}`}>
               <div className="flex items-start justify-between gap-2">

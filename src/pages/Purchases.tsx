@@ -284,7 +284,7 @@ export default function Purchases() {
               <p className="text-[11px] text-slate-400">点击供应商可筛选其采购单</p>
             </div>
           </div>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
             {summary.suppliers.map((s) => (
               <button
                 key={s.supplier}

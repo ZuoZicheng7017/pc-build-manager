@@ -99,8 +99,9 @@ function SidebarNav({ shopName, nav, avatarUrl, displayName, onNavigate }: {
   const system = nav.filter((item) => ['/settings', '/trash'].includes(item.to))
   const library = nav.filter((item) => !business.includes(item) && !system.includes(item))
   return (
-    <aside className="flex h-full w-52 shrink-0 flex-col border-r border-[#e3e6ec] bg-white text-[#2c3442]">
+    <aside className="relative flex h-full w-52 shrink-0 flex-col border-r border-[#e1e5ed] bg-white text-[#2c3442] 2xl:w-56">
       <div className="flex h-12 shrink-0 items-center border-b border-[#eceff3] px-4">
+        <span className="absolute inset-y-0 left-0 w-[3px] bg-brand-600" />
         <Link to="/" className="flex items-center gap-2.5">
           {avatarUrl ? (
             <UserAvatar name={displayName} src={avatarUrl} size="xs" className="h-7 w-7 rounded" />
@@ -122,17 +123,17 @@ function SidebarNav({ shopName, nav, avatarUrl, displayName, onNavigate }: {
       </div>
 
       <nav className="flex-1 overflow-y-auto px-2 pb-3">
-        <p className="px-2 pb-1 pt-2 text-[10px] font-semibold tracking-wider text-[#a0a9b8]">业务</p>
+        <p className="flex items-center gap-1.5 px-2 pb-1 pt-2 text-[10px] font-semibold tracking-wider text-[#a0a9b8]"><span className="h-2 w-[2px] bg-brand-400" />业务</p>
         {business.map((item) => <NavItem key={item.to} item={item} onNavigate={onNavigate} />)}
         {library.length > 0 && (
           <>
-            <p className="px-2 pb-1 pt-3.5 text-[10px] font-semibold tracking-wider text-[#a0a9b8]">资料库</p>
+            <p className="flex items-center gap-1.5 px-2 pb-1 pt-3.5 text-[10px] font-semibold tracking-wider text-[#a0a9b8]"><span className="h-2 w-[2px] bg-brand-400" />资料库</p>
             {library.map((item) => <NavItem key={item.to} item={item} onNavigate={onNavigate} />)}
           </>
         )}
         {system.length > 0 && (
           <>
-            <p className="px-2 pb-1 pt-3.5 text-[10px] font-semibold tracking-wider text-[#a0a9b8]">系统</p>
+            <p className="flex items-center gap-1.5 px-2 pb-1 pt-3.5 text-[10px] font-semibold tracking-wider text-[#a0a9b8]"><span className="h-2 w-[2px] bg-brand-400" />系统</p>
             {system.map((item) => <NavItem key={item.to} item={item} onNavigate={onNavigate} />)}
           </>
         )}
@@ -164,8 +165,8 @@ function NavItem({ item, onNavigate }: { item: NavDef; onNavigate?: () => void }
     >
       {({ isActive: active }) => (
         <>
-          {active && <span className="absolute bottom-1.5 left-0 top-1.5 w-[2px] bg-brand-600" />}
-          <Icon size={15} className={active ? 'text-brand-600' : 'text-[#8d97a6]'} strokeWidth={active ? 2 : 1.8} />
+          {active && <span className="absolute bottom-1 left-0 top-1 w-[3px] bg-brand-600" />}
+          <Icon size={15} className={active ? 'text-brand-600' : 'text-[#8d97a6]'} strokeWidth={active ? 2.1 : 1.8} />
           {item.label}
         </>
       )}
@@ -254,9 +255,10 @@ export default function Layout() {
         <SidebarNav shopName={shopName} nav={nav} avatarUrl={brandAvatar} displayName={displayName} />
       </div>
 
-      <div className="lg:pl-52">
-        <header className="sticky top-0 z-30 border-b border-[#e3e6ec] bg-white">
-          <div className="mx-auto flex h-12 max-w-[1280px] items-center justify-between gap-3 px-4 sm:px-5">
+      <div className="lg:pl-52 2xl:pl-56">
+        <header className="sticky top-0 z-30 border-b border-[#e1e5ed] bg-white">
+          <div className="h-[2px] bg-brand-600" />
+          <div className="flex h-12 items-center justify-between gap-3 px-4 sm:px-5 lg:px-6 2xl:px-8 min-[2200px]:px-10">
             <div className="flex min-w-0 items-center gap-3">
               <div className="lg:hidden">
                 <Link to="/" aria-label="装机管家首页">
@@ -289,7 +291,7 @@ export default function Layout() {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1280px] px-4 pb-20 pt-5 sm:px-5 lg:pb-10">
+        <main className="w-full px-4 pb-20 pt-5 sm:px-5 lg:px-6 2xl:px-8 min-[2200px]:px-10 lg:pb-10">
           <Outlet />
         </main>
       </div>

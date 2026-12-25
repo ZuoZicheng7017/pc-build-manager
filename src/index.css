@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* 扁平紧凑设计系统：纯色 · 细线 · 小圆角 · 无渐变 · 无厚重阴影 */
+/* 扁平紧凑设计系统：纯色 · 细线 · 小圆角 · 无渐变 · 无厚重阴影 · 全宽自适应 */
 @theme {
   --font-sans: "PingFang SC", "HarmonyOS Sans SC", "Source Han Sans SC", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
   --color-brand-50: #eef3fd;
@@ -26,7 +26,7 @@
     scroll-behavior: smooth;
   }
   body {
-    @apply bg-[#f5f6f8] text-[#1b2230] antialiased;
+    @apply bg-[#eef1f6] text-[#1b2230] antialiased;
     font-family: var(--font-sans);
     font-size: 13px;
     line-height: 1.5;
@@ -71,10 +71,17 @@
 
 @layer components {
   .card {
-    @apply rounded-md border border-[#e3e6ec] bg-white;
+    @apply rounded-lg border border-[#e1e5ed] bg-white shadow-[0_1px_2px_rgba(18,24,36,0.03)];
   }
   .soft-panel {
-    @apply rounded-md border border-[#e3e6ec] bg-[#fafbfc];
+    @apply rounded-lg border border-[#e1e5ed] bg-[#f8f9fb];
+  }
+  /* 纯色强调条：给面板一个利落的色彩锚点，不增加厚度 */
+  .accent-top {
+    @apply relative overflow-hidden before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:bg-brand-600;
+  }
+  .accent-left {
+    @apply relative overflow-hidden before:absolute before:bottom-0 before:left-0 before:top-0 before:w-[3px] before:bg-brand-600;
   }
   .input-base {
     @apply h-9 w-full rounded-md border border-[#d9dde5] bg-white px-3 text-[13px] text-[#1b2230] outline-none transition-colors

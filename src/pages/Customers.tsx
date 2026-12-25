@@ -110,7 +110,7 @@ export default function Customers() {
       )}
 
       {data && sorted.length > 0 && (
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 min-[2400px]:grid-cols-5">
           {sorted.map((customer) => (
             <div key={customer.id} className="card group relative p-4 transition-colors hover:border-brand-300">
               <Link to={`/customers/${customer.id}`} className="absolute inset-0 rounded-md" aria-label={`查看 ${customer.name}`} />
