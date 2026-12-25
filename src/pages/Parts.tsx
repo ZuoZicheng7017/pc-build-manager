@@ -282,12 +282,12 @@ export default function Parts() {
             ...PART_CATEGORIES.map((c) => ({ key: c, label: c, count: categoryCounts.get(c) ?? 0 })),
           ]}
         />
-        <div className="mt-3 flex flex-col gap-2 border-t border-slate-100 pt-3 sm:flex-row sm:items-center">
+        <div className="mt-3 flex flex-col gap-2 border-t border-line-2 pt-3 sm:flex-row sm:items-center">
           <SearchInput value={q} onChange={setQ} placeholder="搜索名称、品牌、型号、供应商…" className="w-full sm:max-w-xs" />
           <button
             type="button"
             onClick={() => setLowStock((v) => !v)}
-            className={`flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-md border px-3 text-xs font-medium transition ${lowStock ? 'border-amber-200 bg-amber-50 text-amber-700' : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-50'}`}
+            className={`flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-md border px-3 text-xs font-medium transition ${lowStock ? 'border-amber-200 bg-amber-50 text-amber-700' : 'border-line bg-white text-ink-3 hover:bg-surface'}`}
           >
             <AlertTriangle size={14} /> 仅看低库存
           </button>
@@ -307,7 +307,7 @@ export default function Parts() {
             {selectMode ? <CheckSquare size={15} /> : <Square size={15} />}
             {selectMode ? '退出选择' : '批量选择'}
           </Button>
-          <span className="text-[11px] text-slate-400 sm:ml-auto">{filtered.length} / {parts?.length ?? 0} 项</span>
+          <span className="text-[11px] text-ink-3 sm:ml-auto">{filtered.length} / {parts?.length ?? 0} 项</span>
         </div>
       </div>
 
@@ -348,7 +348,7 @@ export default function Parts() {
                     const margin = marginPercent(part.cost_cents, part.sale_cents)
                     const low = part.stock <= part.min_stock
                     return (
-                      <tr key={part.id} className={`transition hover:bg-slate-50/60 ${selectedIds.has(part.id) ? 'bg-brand-50/50' : ''}`}>
+                      <tr key={part.id} className={`transition hover:bg-surface/60 ${selectedIds.has(part.id) ? 'bg-brand-50/50' : ''}`}>
                         {selectMode && (
                           <td className="px-3 py-3">
                             <input
@@ -360,31 +360,31 @@ export default function Parts() {
                                 return next
                               })}
                               aria-label={`选择 ${part.name}`}
-                              className="h-4 w-4 cursor-pointer rounded-md border-slate-300 accent-brand-600"
+                              className="h-4 w-4 cursor-pointer rounded-md border-[#c8d5dd] accent-brand-600"
                             />
                           </td>
                         )}
                         <td className="px-4 py-3">
-                          <p className="font-medium text-slate-800">{part.name}</p>
-                          <p className="mt-0.5 text-[10px] text-slate-400">{[part.brand, part.model, part.spec].filter(Boolean).join(' · ') || '—'}</p>
+                          <p className="font-medium text-ink">{part.name}</p>
+                          <p className="mt-0.5 text-[10px] text-ink-3">{[part.brand, part.model, part.spec].filter(Boolean).join(' · ') || '—'}</p>
                         </td>
                         <td className="px-3 py-3"><Badge tone="slate">{part.category}</Badge></td>
-                        <td className="tabular px-3 py-3 text-right text-slate-500">{money(part.cost_cents)}</td>
-                        <td className="tabular px-3 py-3 text-right font-medium text-slate-800">{money(part.sale_cents)}</td>
+                        <td className="tabular px-3 py-3 text-right text-ink-3">{money(part.cost_cents)}</td>
+                        <td className="tabular px-3 py-3 text-right font-medium text-ink">{money(part.sale_cents)}</td>
                         <td className={`tabular px-3 py-3 text-right font-medium ${marginClass(margin)}`}>{margin}%</td>
                         <td className="px-3 py-3 text-center">
-                          <span className={`tabular inline-flex min-w-[40px] justify-center rounded-full px-2 py-0.5 text-[10px] font-medium ${low ? 'bg-rose-50 text-rose-600' : 'bg-slate-100 text-slate-500'}`}>{part.stock}</span>
-                          <span className="ml-1 text-[9px] text-slate-300">/ {part.min_stock}</span>
+                          <span className={`tabular inline-flex min-w-[40px] justify-center rounded-full px-2 py-0.5 text-[10px] font-medium ${low ? 'bg-rose-50 text-rose-600' : 'bg-[#e7edf1] text-ink-3'}`}>{part.stock}</span>
+                          <span className="ml-1 text-[9px] text-[#c8d5dd]">/ {part.min_stock}</span>
                         </td>
                         <td className="px-3 py-3">
-                          {part.status === 'active' ? <span className="inline-flex items-center gap-1 text-[11px] text-emerald-600"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />在售</span> : <span className="text-[11px] text-slate-400">停用</span>}
+                          {part.status === 'active' ? <span className="inline-flex items-center gap-1 text-[11px] text-emerald-600"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />在售</span> : <span className="text-[11px] text-ink-3">停用</span>}
                         </td>
                         <td className="px-4 py-3">
                           <div className="flex justify-end gap-1">
-                            <button type="button" onClick={() => openStock(part)} className="flex h-7 w-7 items-center justify-center rounded-md text-slate-300 hover:bg-slate-100 hover:text-slate-600" aria-label="库存"><PackagePlus size={14} /></button>
-                            <button type="button" onClick={() => showHistory(part)} className="flex h-7 w-7 items-center justify-center rounded-md text-slate-300 hover:bg-slate-100 hover:text-slate-600" aria-label="库存流水"><History size={14} /></button>
-                            <button type="button" onClick={() => { setEditing(part); setOpen(true) }} className="flex h-7 w-7 items-center justify-center rounded-md text-slate-300 hover:bg-slate-100 hover:text-slate-600" aria-label="编辑"><Pencil size={14} /></button>
-                            <button type="button" onClick={() => remove(part)} className="flex h-7 w-7 items-center justify-center rounded-md text-slate-300 hover:bg-rose-50 hover:text-rose-600" aria-label="删除"><Trash2 size={14} /></button>
+                            <button type="button" onClick={() => openStock(part)} className="flex h-7 w-7 items-center justify-center rounded-md text-[#c8d5dd] hover:bg-[#e7edf1] hover:text-ink-2" aria-label="库存"><PackagePlus size={14} /></button>
+                            <button type="button" onClick={() => showHistory(part)} className="flex h-7 w-7 items-center justify-center rounded-md text-[#c8d5dd] hover:bg-[#e7edf1] hover:text-ink-2" aria-label="库存流水"><History size={14} /></button>
+                            <button type="button" onClick={() => { setEditing(part); setOpen(true) }} className="flex h-7 w-7 items-center justify-center rounded-md text-[#c8d5dd] hover:bg-[#e7edf1] hover:text-ink-2" aria-label="编辑"><Pencil size={14} /></button>
+                            <button type="button" onClick={() => remove(part)} className="flex h-7 w-7 items-center justify-center rounded-md text-[#c8d5dd] hover:bg-rose-50 hover:text-rose-600" aria-label="删除"><Trash2 size={14} /></button>
                           </div>
                         </td>
                       </tr>
@@ -412,27 +412,27 @@ export default function Parts() {
                           return next
                         })}
                         aria-label={`选择 ${part.name}`}
-                        className="mt-1 h-4 w-4 shrink-0 cursor-pointer rounded-md border-slate-300 accent-brand-600"
+                        className="mt-1 h-4 w-4 shrink-0 cursor-pointer rounded-md border-[#c8d5dd] accent-brand-600"
                       />
                     )}
                     <div className="min-w-0 flex-1">
-                      <p className="text-[13px] font-semibold text-slate-900">{part.name}</p>
-                      <p className="mt-0.5 line-clamp-1 text-[11px] text-slate-400">{[part.brand, part.model, part.spec].filter(Boolean).join(' · ') || '—'}</p>
+                      <p className="text-[13px] font-semibold text-ink">{part.name}</p>
+                      <p className="mt-0.5 line-clamp-1 text-[11px] text-ink-3">{[part.brand, part.model, part.spec].filter(Boolean).join(' · ') || '—'}</p>
                     </div>
                     <Badge tone="slate">{part.category}</Badge>
                   </div>
                   <div className="mt-3 grid grid-cols-3 gap-2 text-xs">
-                    <div><p className="text-[10px] text-slate-400">成本</p><p className="tabular mt-0.5 text-slate-600">{money(part.cost_cents)}</p></div>
-                    <div><p className="text-[10px] text-slate-400">售价</p><p className="tabular mt-0.5 font-medium text-slate-800">{money(part.sale_cents)}</p></div>
-                    <div><p className="text-[10px] text-slate-400">毛利率</p><p className={`tabular mt-0.5 font-medium ${marginClass(margin)}`}>{margin}%</p></div>
+                    <div><p className="text-[10px] text-ink-3">成本</p><p className="tabular mt-0.5 text-ink-2">{money(part.cost_cents)}</p></div>
+                    <div><p className="text-[10px] text-ink-3">售价</p><p className="tabular mt-0.5 font-medium text-ink">{money(part.sale_cents)}</p></div>
+                    <div><p className="text-[10px] text-ink-3">毛利率</p><p className={`tabular mt-0.5 font-medium ${marginClass(margin)}`}>{margin}%</p></div>
                   </div>
-                  <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5">
-                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${low ? 'bg-rose-50 text-rose-600' : 'bg-slate-100 text-slate-500'}`}>库存 {part.stock} / 预警 {part.min_stock}</span>
+                  <div className="mt-3 flex items-center justify-between border-t border-line-2 pt-2.5">
+                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${low ? 'bg-rose-50 text-rose-600' : 'bg-[#e7edf1] text-ink-3'}`}>库存 {part.stock} / 预警 {part.min_stock}</span>
                     <div className="flex gap-1">
-                      <button type="button" onClick={() => openStock(part)} className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100" aria-label="库存"><PackagePlus size={14} /></button>
-                      <button type="button" onClick={() => showHistory(part)} className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100" aria-label="库存流水"><History size={14} /></button>
-                      <button type="button" onClick={() => { setEditing(part); setOpen(true) }} className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100"><Pencil size={14} /></button>
-                      <button type="button" onClick={() => remove(part)} className="rounded-md p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"><Trash2 size={14} /></button>
+                      <button type="button" onClick={() => openStock(part)} className="rounded-md p-1.5 text-ink-3 hover:bg-[#e7edf1]" aria-label="库存"><PackagePlus size={14} /></button>
+                      <button type="button" onClick={() => showHistory(part)} className="rounded-md p-1.5 text-ink-3 hover:bg-[#e7edf1]" aria-label="库存流水"><History size={14} /></button>
+                      <button type="button" onClick={() => { setEditing(part); setOpen(true) }} className="rounded-md p-1.5 text-ink-3 hover:bg-[#e7edf1]"><Pencil size={14} /></button>
+                      <button type="button" onClick={() => remove(part)} className="rounded-md p-1.5 text-ink-3 hover:bg-rose-50 hover:text-rose-600"><Trash2 size={14} /></button>
                     </div>
                   </div>
                 </div>
@@ -511,7 +511,7 @@ export default function Parts() {
           </Field>
           <Field label="备注" className="sm:col-span-2"><Input value={stockNote} onChange={(e) => setStockNote(e.target.value)} placeholder="如：供应商到货 / 装机领用 / 盘点" /></Field>
         </div>
-        <p className="mt-3 text-[10px] text-slate-400">工单保存时会按配件数量自动占用库存，取消/删除/编辑工单会自动回补或重算。</p>
+        <p className="mt-3 text-[10px] text-ink-3">工单保存时会按配件数量自动占用库存，取消/删除/编辑工单会自动回补或重算。</p>
       </Modal>
 
       <Modal
@@ -521,15 +521,15 @@ export default function Parts() {
         description="最近 200 条，含工单占用与手工入库"
         size="lg"
       >
-        {historyLoading ? <LoadingBlock label="正在读取流水…" /> : movements.length === 0 ? <p className="py-8 text-center text-xs text-slate-400">还没有库存流水</p> : (
-          <div className="divide-y divide-slate-100">
+        {historyLoading ? <LoadingBlock label="正在读取流水…" /> : movements.length === 0 ? <p className="py-8 text-center text-xs text-ink-3">还没有库存流水</p> : (
+          <div className="divide-y divide-line-2">
             {movements.map((movement) => {
               const labels: Record<string, string> = { in: '采购入库', out: '手工出库', adjust: '盘点调整', order_out: '工单占用', order_in: '工单释放' }
               return (
                 <div key={movement.id} className="flex items-center gap-3 py-2.5 text-xs">
                   <div className="min-w-0 flex-1">
-                    <p className="font-medium text-slate-700">{labels[movement.kind] ?? movement.kind}{movement.order_no ? ` · ${movement.order_no}` : ''}</p>
-                    <p className="mt-0.5 truncate text-[10px] text-slate-400">{movement.note || '—'} · {fmtDateTime(movement.created_at)}</p>
+                    <p className="font-medium text-ink-2">{labels[movement.kind] ?? movement.kind}{movement.order_no ? ` · ${movement.order_no}` : ''}</p>
+                    <p className="mt-0.5 truncate text-[10px] text-ink-3">{movement.note || '—'} · {fmtDateTime(movement.created_at)}</p>
                   </div>
                   <span className={`tabular shrink-0 font-semibold ${movement.qty > 0 ? 'text-emerald-600' : 'text-rose-500'}`}>{movement.qty > 0 ? '+' : ''}{movement.qty}</span>
                 </div>

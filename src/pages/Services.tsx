@@ -111,18 +111,18 @@ export default function Services() {
 
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
         <div className="card p-4 sm:p-4">
-          <p className="text-[13px] text-slate-500">在售服务</p>
-          <p className="tabular mt-1 text-[19px] font-semibold text-slate-900">{activeCount}</p>
-          <p className="mt-1 text-xs text-slate-400">共 {data?.length ?? 0} 项</p>
+          <p className="text-[13px] text-ink-3">在售服务</p>
+          <p className="tabular mt-1 text-[19px] font-semibold text-ink">{activeCount}</p>
+          <p className="mt-1 text-xs text-ink-3">共 {data?.length ?? 0} 项</p>
         </div>
         <div className="card p-4 sm:p-4">
-          <p className="text-[13px] text-slate-500">平均服务费</p>
-          <p className="tabular mt-1 text-[19px] font-semibold text-slate-900">{money(average)}</p>
-          <p className="mt-1 text-xs text-slate-400">可按实际调整</p>
+          <p className="text-[13px] text-ink-3">平均服务费</p>
+          <p className="tabular mt-1 text-[19px] font-semibold text-ink">{money(average)}</p>
+          <p className="mt-1 text-xs text-ink-3">可按实际调整</p>
         </div>
         <div className="card col-span-2 border-brand-100 bg-brand-50/70 p-4 lg:col-span-1 sm:p-4">
           <p className="flex items-center gap-1.5 text-xs font-semibold text-brand-700"><Wrench size={14} /> 开单自动带出</p>
-          <p className="mt-2 text-xs leading-relaxed text-slate-600">选中服务后自动合计服务费，也可额外加「其他服务费」。</p>
+          <p className="mt-2 text-xs leading-relaxed text-ink-2">选中服务后自动合计服务费，也可额外加「其他服务费」。</p>
         </div>
       </div>
 
@@ -150,16 +150,16 @@ export default function Services() {
                     <Badge tone="brand">{item.category}</Badge>
                     {item.active === 'inactive' && <Badge tone="slate">停用</Badge>}
                   </div>
-                  <h3 className="mt-2 text-[15px] font-semibold text-slate-900">{item.name}</h3>
-                  {item.description && <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-slate-400">{item.description}</p>}
+                  <h3 className="mt-2 text-[15px] font-semibold text-ink">{item.name}</h3>
+                  {item.description && <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-ink-3">{item.description}</p>}
                 </div>
-                <p className="tabular shrink-0 text-lg font-semibold text-slate-900">{money(item.price_cents)}</p>
+                <p className="tabular shrink-0 text-lg font-semibold text-ink">{money(item.price_cents)}</p>
               </div>
-              <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3">
-                <span className="inline-flex items-center gap-1 text-[11px] text-slate-400"><Clock3 size={12} />约 {item.duration_minutes || 0} 分钟</span>
+              <div className="mt-3 flex items-center justify-between border-t border-line-2 pt-3">
+                <span className="inline-flex items-center gap-1 text-[11px] text-ink-3"><Clock3 size={12} />约 {item.duration_minutes || 0} 分钟</span>
                 <div className="flex gap-1">
-                  <button type="button" onClick={() => { setEditing(item); setOpen(true) }} className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600" aria-label="编辑"><Pencil size={14} /></button>
-                  <button type="button" onClick={() => remove(item)} className="rounded-md p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label="删除"><Trash2 size={14} /></button>
+                  <button type="button" onClick={() => { setEditing(item); setOpen(true) }} className="rounded-md p-1.5 text-ink-3 hover:bg-[#e7edf1] hover:text-ink-2" aria-label="编辑"><Pencil size={14} /></button>
+                  <button type="button" onClick={() => remove(item)} className="rounded-md p-1.5 text-ink-3 hover:bg-rose-50 hover:text-rose-600" aria-label="删除"><Trash2 size={14} /></button>
                 </div>
               </div>
             </div>

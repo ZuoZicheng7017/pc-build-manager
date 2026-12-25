@@ -101,12 +101,12 @@ export default function Templates() {
                       <Badge tone="brand">{TEMPLATE_PURPOSE_LABELS[tpl.purpose]}</Badge>
                       <Badge tone="slate">{TEMPLATE_LEVEL_LABELS[tpl.level]}</Badge>
                     </div>
-                    <h3 className="mt-2 text-[15px] font-semibold text-slate-900">{tpl.name}</h3>
-                    {tpl.notes && <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-slate-400">{tpl.notes}</p>}
+                    <h3 className="mt-2 text-[15px] font-semibold text-ink">{tpl.name}</h3>
+                    {tpl.notes && <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-ink-3">{tpl.notes}</p>}
                   </div>
                   <div className="shrink-0 text-right">
-                    <p className="tabular text-lg font-semibold text-slate-900">{money(tpl.total_cents)}</p>
-                    <p className={`mt-0.5 text-[10px] ${overBudget ? 'text-rose-500' : 'text-slate-400'}`}>
+                    <p className="tabular text-lg font-semibold text-ink">{money(tpl.total_cents)}</p>
+                    <p className={`mt-0.5 text-[10px] ${overBudget ? 'text-rose-500' : 'text-ink-3'}`}>
                       {tpl.budget_cents ? `预算 ${money(tpl.budget_cents)}` : '未设预算'}
                     </p>
                   </div>
@@ -114,18 +114,18 @@ export default function Templates() {
 
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {parts.slice(0, 4).map((item) => (
-                    <span key={`${item.id}-${item.part_id}`} className="max-w-full truncate rounded-md bg-slate-50 px-2 py-1 text-[10px] text-slate-500">
-                      <span className="mr-1 text-slate-300">{item.part_category}</span>{item.part_name} ×{item.qty}
+                    <span key={`${item.id}-${item.part_id}`} className="max-w-full truncate rounded-md bg-surface px-2 py-1 text-[10px] text-ink-3">
+                      <span className="mr-1 text-[#c8d5dd]">{item.part_category}</span>{item.part_name} ×{item.qty}
                     </span>
                   ))}
-                  {parts.length > 4 && <span className="rounded-md bg-slate-50 px-2 py-1 text-[10px] text-slate-400">+{parts.length - 4} 项</span>}
-                  {parts.length === 0 && <span className="text-[11px] text-slate-400">暂未添加配件</span>}
+                  {parts.length > 4 && <span className="rounded-md bg-surface px-2 py-1 text-[10px] text-ink-3">+{parts.length - 4} 项</span>}
+                  {parts.length === 0 && <span className="text-[11px] text-ink-3">暂未添加配件</span>}
                 </div>
 
-                <div className="mt-3 grid grid-cols-3 gap-2 border-t border-slate-100 pt-3 text-xs">
-                  <div><p className="text-[10px] text-slate-400">配件</p><p className="mt-0.5 font-medium text-slate-700">{parts.length} 项</p></div>
-                  <div><p className="text-[10px] text-slate-400">人工费</p><p className="tabular mt-0.5 font-medium text-slate-700">{money(tpl.labor_fee_cents)}</p></div>
-                  <div><p className="text-[10px] text-slate-400">毛利率</p><p className={`tabular mt-0.5 font-medium ${margin >= 15 ? 'text-emerald-600' : 'text-amber-600'}`}>{margin}%</p></div>
+                <div className="mt-3 grid grid-cols-3 gap-2 border-t border-line-2 pt-3 text-xs">
+                  <div><p className="text-[10px] text-ink-3">配件</p><p className="mt-0.5 font-medium text-ink-2">{parts.length} 项</p></div>
+                  <div><p className="text-[10px] text-ink-3">人工费</p><p className="tabular mt-0.5 font-medium text-ink-2">{money(tpl.labor_fee_cents)}</p></div>
+                  <div><p className="text-[10px] text-ink-3">毛利率</p><p className={`tabular mt-0.5 font-medium ${margin >= 15 ? 'text-emerald-600' : 'text-amber-600'}`}>{margin}%</p></div>
                 </div>
 
                 <div className="mt-3 flex items-center gap-2 pt-1">
@@ -133,7 +133,7 @@ export default function Templates() {
                     <ShoppingCart size={14} /> 用此配置开单 <ArrowRight size={13} />
                   </Button>
                   <Link to={`/templates/${tpl.id}/edit`}><Button size="sm" variant="secondary"><Pencil size={13} /></Button></Link>
-                  <Button size="sm" variant="ghost" onClick={() => remove(tpl)} className="text-slate-300 hover:bg-rose-50 hover:text-rose-600"><Trash2 size={14} /></Button>
+                  <Button size="sm" variant="ghost" onClick={() => remove(tpl)} className="text-[#c8d5dd] hover:bg-rose-50 hover:text-rose-600"><Trash2 size={14} /></Button>
                 </div>
               </div>
             )

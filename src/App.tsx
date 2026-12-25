@@ -28,7 +28,7 @@ const NotFound = lazy(() => import('./pages/NotFound'))
 
 function PageLoading() {
   return (
-    <div className="flex min-h-[50vh] items-center justify-center gap-2 text-sm text-slate-400">
+    <div className="flex min-h-[50vh] items-center justify-center gap-2 text-sm text-ink-3">
       <Loader2 size={16} className="animate-spin" /> 正在加载…
     </div>
   )

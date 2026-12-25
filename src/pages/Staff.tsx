@@ -95,29 +95,29 @@ export default function StaffPage() {
                 <Avatar name={staff.name} color={staff.color} size="lg" />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="truncate text-[15px] font-semibold text-slate-900">{staff.name}</span>
+                    <span className="truncate text-[15px] font-semibold text-ink">{staff.name}</span>
                     <StaffRoleBadge role={staff.role} />
-                    {staff.status === 'inactive' && <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] text-slate-500">已停用</span>}
+                    {staff.status === 'inactive' && <span className="rounded-full bg-[#e7edf1] px-2 py-0.5 text-[10px] text-ink-3">已停用</span>}
                   </div>
-                  <p className="mt-1 flex items-center gap-1 text-xs text-slate-500"><Phone size={11} className="text-slate-300" />{staff.phone || '未填电话'}</p>
-                  <p className="mt-0.5 text-[11px] text-slate-400">{staff.hired_at ? `入职 ${staff.hired_at}` : '未填入职时间'}</p>
+                  <p className="mt-1 flex items-center gap-1 text-xs text-ink-3"><Phone size={11} className="text-[#c8d5dd]" />{staff.phone || '未填电话'}</p>
+                  <p className="mt-0.5 text-[11px] text-ink-3">{staff.hired_at ? `入职 ${staff.hired_at}` : '未填入职时间'}</p>
                 </div>
                 <div className="flex gap-1">
-                  <button type="button" onClick={() => { setEditing(staff); setOpen(true) }} className="flex h-8 w-8 items-center justify-center rounded-md text-slate-300 transition hover:bg-slate-100 hover:text-slate-600" aria-label="编辑"><Pencil size={14} /></button>
-                  <button type="button" onClick={() => remove(staff)} className="flex h-8 w-8 items-center justify-center rounded-md text-slate-300 transition hover:bg-rose-50 hover:text-rose-600" aria-label="删除"><Trash2 size={14} /></button>
+                  <button type="button" onClick={() => { setEditing(staff); setOpen(true) }} className="flex h-8 w-8 items-center justify-center rounded-md text-[#c8d5dd] transition hover:bg-[#e7edf1] hover:text-ink-2" aria-label="编辑"><Pencil size={14} /></button>
+                  <button type="button" onClick={() => remove(staff)} className="flex h-8 w-8 items-center justify-center rounded-md text-[#c8d5dd] transition hover:bg-rose-50 hover:text-rose-600" aria-label="删除"><Trash2 size={14} /></button>
                 </div>
               </div>
 
-              {staff.notes && <p className="mt-3 line-clamp-2 rounded-md bg-slate-50 px-3 py-2 text-[11px] leading-relaxed text-slate-500">{staff.notes}</p>}
+              {staff.notes && <p className="mt-3 line-clamp-2 rounded-md bg-surface px-3 py-2 text-[11px] leading-relaxed text-ink-3">{staff.notes}</p>}
 
-              <div className="mt-3 grid grid-cols-2 gap-2 border-t border-slate-100 pt-3">
+              <div className="mt-3 grid grid-cols-2 gap-2 border-t border-line-2 pt-3">
                 <div>
-                  <p className="text-[10px] text-slate-400">关联工单</p>
-                  <p className="tabular mt-0.5 text-sm font-semibold text-slate-800">{staff.order_count ?? 0}</p>
+                  <p className="text-[10px] text-ink-3">关联工单</p>
+                  <p className="tabular mt-0.5 text-sm font-semibold text-ink">{staff.order_count ?? 0}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] text-slate-400">已完成</p>
-                  <p className="tabular mt-0.5 text-sm font-semibold text-slate-800">{staff.completed_count ?? 0}</p>
+                  <p className="text-[10px] text-ink-3">已完成</p>
+                  <p className="tabular mt-0.5 text-sm font-semibold text-ink">{staff.completed_count ?? 0}</p>
                 </div>
               </div>
               {(staff.commission_rate ?? 0) > 0 && <p className="mt-2 text-[10px] text-brand-600">提成比例 {staff.commission_rate}% · 报表自动计算</p>}
@@ -151,7 +151,7 @@ export default function StaffPage() {
           <Field label="标识颜色">
             <div className="flex h-10 items-center gap-2">
               {COLORS.map((color) => (
-                <button key={color} type="button" onClick={() => setForm({ ...form, color })} className={`h-6 w-6 rounded-full ring-2 ring-offset-2 transition ${form.color === color ? 'ring-slate-400' : 'ring-transparent'}`} style={{ backgroundColor: color }} aria-label={`选择颜色 ${color}`} />
+                <button key={color} type="button" onClick={() => setForm({ ...form, color })} className={`h-6 w-6 rounded-full ring-2 ring-offset-2 transition ${form.color === color ? 'ring-[#c8d5dd]' : 'ring-transparent'}`} style={{ backgroundColor: color }} aria-label={`选择颜色 ${color}`} />
               ))}
             </div>
           </Field>

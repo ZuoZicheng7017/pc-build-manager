@@ -53,30 +53,30 @@ export default function Reports() {
             <CardSection
               title="月度收入"
               description={`${data.range.from} ~ ${data.range.to}`}
-              action={<p className="tabular text-lg font-semibold text-slate-900">{compactMoney(data.monthly.reduce((s, m) => s + m.revenueCents, 0))}</p>}
+              action={<p className="tabular text-lg font-semibold text-ink">{compactMoney(data.monthly.reduce((s, m) => s + m.revenueCents, 0))}</p>}
               className="xl:col-span-2"
             >
               <div className="mt-5 flex h-48 items-end gap-2 sm:gap-3">
                 {data.monthly.map((item) => (
                   <div key={item.month} className="group flex h-full flex-1 flex-col items-center justify-end gap-1.5">
-                    <span className="tabular text-[9px] text-slate-400 opacity-0 group-hover:opacity-100">{compactMoney(item.revenueCents)}</span>
+                    <span className="tabular text-[9px] text-ink-3 opacity-0 group-hover:opacity-100">{compactMoney(item.revenueCents)}</span>
                     <div className="flex w-full max-w-[48px] flex-1 items-end">
                       <div className="w-full max-w-[36px] rounded-t-sm bg-brand-600 transition-colors" style={{ height: `${Math.max(3, (item.revenueCents / maxRevenue) * 100)}%` }} title={`${item.month} · ${item.count} 单 · ${money(item.revenueCents)}`} />
                     </div>
-                    <span className="text-[10px] text-slate-400">{item.month.slice(5)}月</span>
+                    <span className="text-[10px] text-ink-3">{item.month.slice(5)}月</span>
                   </div>
                 ))}
               </div>
             </CardSection>
 
             <CardSection title="服务项目贡献" description="按服务名称汇总，不含配件">
-              {data.services.length === 0 ? <p className="py-8 text-center text-xs text-slate-400">暂无服务数据</p> : (
+              {data.services.length === 0 ? <p className="py-8 text-center text-xs text-ink-3">暂无服务数据</p> : (
                 <div className="mt-3 space-y-2.5">
                   {data.services.map((item) => (
                     <div key={item.name}>
                       <div className="flex items-center justify-between text-[11px]">
-                        <span className="truncate text-slate-600">{item.name} <span className="text-slate-400">×{item.qty}</span></span>
-                        <span className="tabular shrink-0 text-slate-500">{money(item.revenueCents)}</span>
+                        <span className="truncate text-ink-2">{item.name} <span className="text-ink-3">×{item.qty}</span></span>
+                        <span className="tabular shrink-0 text-ink-3">{money(item.revenueCents)}</span>
                       </div>
                       <ProgressBar value={item.revenueCents} total={maxService} className="mt-1" />
                     </div>
@@ -86,13 +86,13 @@ export default function Reports() {
             </CardSection>
 
             <CardSection title="客户来源" description="按已完工收入排序">
-              {data.sources.length === 0 ? <p className="py-8 text-center text-xs text-slate-400">暂无数据</p> : (
+              {data.sources.length === 0 ? <p className="py-8 text-center text-xs text-ink-3">暂无数据</p> : (
                 <div className="mt-3 space-y-2.5">
                   {data.sources.map((item) => (
                     <div key={item.source}>
                       <div className="flex items-center justify-between text-[11px]">
-                        <span className="text-slate-600">{item.source} <span className="text-slate-400">{item.count} 单</span></span>
-                        <span className="tabular text-slate-500">{money(item.revenueCents)}</span>
+                        <span className="text-ink-2">{item.source} <span className="text-ink-3">{item.count} 单</span></span>
+                        <span className="tabular text-ink-3">{money(item.revenueCents)}</span>
                       </div>
                       <ProgressBar value={item.revenueCents} total={maxSource} className="mt-1" tone="emerald" />
                     </div>
@@ -108,11 +108,11 @@ export default function Reports() {
                   const count = item?.count ?? 0
                   return (
                     <div key={label} className="flex items-center gap-2 text-[11px]">
-                      <span className="w-8 text-slate-400">{label}</span>
-                      <div className="h-4 flex-1 overflow-hidden rounded-md bg-slate-100">
+                      <span className="w-8 text-ink-3">{label}</span>
+                      <div className="h-4 flex-1 overflow-hidden rounded-md bg-[#e7edf1]">
                         <div className="h-full rounded-md bg-brand-400" style={{ width: `${totalWeekday ? (count / Math.max(1, ...data.weekdays.map((w) => w.count))) * 100 : 0}%` }} />
                       </div>
-                      <span className="tabular w-8 text-right text-slate-500">{count}</span>
+                      <span className="tabular w-8 text-right text-ink-3">{count}</span>
                     </div>
                   )
                 })}
@@ -121,24 +121,24 @@ export default function Reports() {
 
             <CardSection title="上门时段" description="集中在哪些小时">
               <div className="mt-3 flex h-32 items-end gap-1">
-                {data.hours.length === 0 ? <p className="w-full py-8 text-center text-xs text-slate-400">暂无数据</p> : data.hours.map((item) => (
+                {data.hours.length === 0 ? <p className="w-full py-8 text-center text-xs text-ink-3">暂无数据</p> : data.hours.map((item) => (
                   <div key={item.hour} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
                     <div className="w-full rounded-t bg-violet-400" style={{ height: `${Math.max(4, (item.count / maxHour) * 100)}%` }} title={`${item.hour}:00 · ${item.count} 单`} />
-                    <span className="text-[8px] text-slate-400">{item.hour}</span>
+                    <span className="text-[8px] text-ink-3">{item.hour}</span>
                   </div>
                 ))}
               </div>
             </CardSection>
 
-            <CardSection title="客户消费排行" action={<span className="text-[10px] text-slate-400">已完工收入</span>} className="xl:col-span-2">
-              {data.topCustomers.length === 0 ? <p className="py-8 text-center text-xs text-slate-400">暂无数据</p> : (
-                <div className="mt-2 divide-y divide-slate-100">
+            <CardSection title="客户消费排行" action={<span className="text-[10px] text-ink-3">已完工收入</span>} className="xl:col-span-2">
+              {data.topCustomers.length === 0 ? <p className="py-8 text-center text-xs text-ink-3">暂无数据</p> : (
+                <div className="mt-2 divide-y divide-line-2">
                   {data.topCustomers.map((customer, index) => (
                     <Link key={customer.id} to={`/customers/${customer.id}`} className="flex items-center gap-3 py-2.5 text-xs hover:text-brand-600">
-                      <span className="w-4 text-center text-slate-300">{index + 1}</span>
-                      <span className="flex-1 truncate font-medium text-slate-700">{customer.name}</span>
-                      <span className="text-slate-400">{customer.count} 单</span>
-                      <span className="tabular font-medium text-slate-700">{money(customer.revenueCents)}</span>
+                      <span className="w-4 text-center text-[#c8d5dd]">{index + 1}</span>
+                      <span className="flex-1 truncate font-medium text-ink-2">{customer.name}</span>
+                      <span className="text-ink-3">{customer.count} 单</span>
+                      <span className="tabular font-medium text-ink-2">{money(customer.revenueCents)}</span>
                     </Link>
                   ))}
                 </div>
@@ -146,14 +146,14 @@ export default function Reports() {
             </CardSection>
 
             {data.staff.length > 0 && (
-              <CardSection title="员工贡献与提成" action={<span className="text-[10px] text-slate-400">按已完工工单应收 × 提成比例</span>} className="xl:col-span-2">
-                <div className="mt-2 divide-y divide-slate-100">
+              <CardSection title="员工贡献与提成" action={<span className="text-[10px] text-ink-3">按已完工工单应收 × 提成比例</span>} className="xl:col-span-2">
+                <div className="mt-2 divide-y divide-line-2">
                   {data.staff.map((staff) => (
                     <div key={staff.id} className="flex items-center gap-2.5 py-2.5 text-xs">
                       <span className="flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-semibold text-white" style={{ backgroundColor: staff.color }}>{staff.name.slice(0, 1)}</span>
-                      <span className="flex-1 truncate font-medium text-slate-700">{staff.name}</span>
-                      <span className="text-slate-400">{staff.count} 单</span>
-                      <span className="tabular w-20 text-right text-slate-600">{money(staff.revenueCents)}</span>
+                      <span className="flex-1 truncate font-medium text-ink-2">{staff.name}</span>
+                      <span className="text-ink-3">{staff.count} 单</span>
+                      <span className="tabular w-20 text-right text-ink-2">{money(staff.revenueCents)}</span>
                       <span className="tabular w-20 text-right font-medium text-brand-600">{money(staff.commissionCents)}</span>
                     </div>
                   ))}
@@ -163,10 +163,10 @@ export default function Reports() {
 
             <section className="card border-brand-100 bg-brand-50/70 p-4 sm:p-4">
               <h2 className="text-sm font-semibold text-brand-800">经营提示</h2>
-              <p className="mt-2 text-xs leading-relaxed text-slate-600">
+              <p className="mt-2 text-xs leading-relaxed text-ink-2">
                 当前是{months === 1 ? '本月' : `近 ${months} 个月`}数据。客户自备配件模式下，收入主要来自服务费；重点看完工量、客单价和待收款。
               </p>
-              <p className="mt-2 text-[10px] text-slate-400">统计范围：{dayjs(data.range.from).format('M/D')} - {dayjs(data.range.to).format('M/D')}</p>
+              <p className="mt-2 text-[10px] text-ink-3">统计范围：{dayjs(data.range.from).format('M/D')} - {dayjs(data.range.to).format('M/D')}</p>
             </section>
           </div>
         </>

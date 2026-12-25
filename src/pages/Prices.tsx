@@ -99,7 +99,7 @@ export default function Prices() {
             {PART_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
           </Select>
         </div>
-        <span className="text-[11px] text-slate-400">{filtered.length} 项 · 点击「调价」更新价格</span>
+        <span className="text-[11px] text-ink-3">{filtered.length} 项 · 点击「调价」更新价格</span>
       </div>
 
       {error && <ErrorBlock message={error} onRetry={reload} />}
@@ -132,16 +132,16 @@ export default function Prices() {
                       <tr key={part.id} >
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-2">
-                            <p className="font-medium text-slate-800">{part.name}</p>
+                            <p className="font-medium text-ink">{part.name}</p>
                             <Badge tone="slate">{part.category}</Badge>
                           </div>
-                          <p className="mt-0.5 text-[10px] text-slate-400">{part.supplier || '未填供应商'} · 库存 {part.stock}</p>
+                          <p className="mt-0.5 text-[10px] text-ink-3">{part.supplier || '未填供应商'} · 库存 {part.stock}</p>
                         </td>
-                        <td className="tabular px-3 py-3 text-right text-slate-500">{money(part.cost_cents)}</td>
-                        <td className="tabular px-3 py-3 text-right font-medium text-slate-800">{money(part.sale_cents)}</td>
+                        <td className="tabular px-3 py-3 text-right text-ink-3">{money(part.cost_cents)}</td>
+                        <td className="tabular px-3 py-3 text-right font-medium text-ink">{money(part.sale_cents)}</td>
                         <td className="tabular px-3 py-3 text-right text-emerald-600">{money(part.sale_cents - part.cost_cents)}</td>
                         <td className={`tabular px-3 py-3 text-right font-medium ${marginClass(margin)}`}>{margin}%</td>
-                        <td className="px-3 py-3 text-[11px] text-slate-400">{part.last_price_at ? fmtDateTime(part.last_price_at).slice(5, 16) : '—'}</td>
+                        <td className="px-3 py-3 text-[11px] text-ink-3">{part.last_price_at ? fmtDateTime(part.last_price_at).slice(5, 16) : '—'}</td>
                         <td className="px-4 py-3">
                           <div className="flex justify-end gap-1.5">
                             <Button size="sm" variant="soft" onClick={() => openAdjust(part)}>调价</Button>
@@ -163,17 +163,17 @@ export default function Prices() {
                 <div key={part.id} className="card p-4">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="text-[13px] font-semibold text-slate-900">{part.name}</p>
-                      <p className="mt-0.5 text-[10px] text-slate-400">{part.category} · {part.supplier || '未填供应商'}</p>
+                      <p className="text-[13px] font-semibold text-ink">{part.name}</p>
+                      <p className="mt-0.5 text-[10px] text-ink-3">{part.category} · {part.supplier || '未填供应商'}</p>
                     </div>
-                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${marginClass(margin)} bg-slate-50`}>{margin}%</span>
+                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${marginClass(margin)} bg-surface`}>{margin}%</span>
                   </div>
                   <div className="mt-3 grid grid-cols-3 gap-2 text-xs">
-                    <div><p className="text-[10px] text-slate-400">成本</p><p className="tabular mt-0.5 text-slate-600">{money(part.cost_cents)}</p></div>
-                    <div><p className="text-[10px] text-slate-400">售价</p><p className="tabular mt-0.5 font-medium text-slate-800">{money(part.sale_cents)}</p></div>
-                    <div><p className="text-[10px] text-slate-400">毛利</p><p className="tabular mt-0.5 text-emerald-600">{money(part.sale_cents - part.cost_cents)}</p></div>
+                    <div><p className="text-[10px] text-ink-3">成本</p><p className="tabular mt-0.5 text-ink-2">{money(part.cost_cents)}</p></div>
+                    <div><p className="text-[10px] text-ink-3">售价</p><p className="tabular mt-0.5 font-medium text-ink">{money(part.sale_cents)}</p></div>
+                    <div><p className="text-[10px] text-ink-3">毛利</p><p className="tabular mt-0.5 text-emerald-600">{money(part.sale_cents - part.cost_cents)}</p></div>
                   </div>
-                  <div className="mt-3 flex gap-2 border-t border-slate-100 pt-2.5">
+                  <div className="mt-3 flex gap-2 border-t border-line-2 pt-2.5">
                     <Button size="sm" variant="soft" className="flex-1" onClick={() => openAdjust(part)}>调价</Button>
                     <Button size="sm" variant="secondary" className="flex-1" onClick={() => setHistoryPart(part)}><History size={13} /> 历史</Button>
                   </div>
@@ -199,13 +199,13 @@ export default function Prices() {
           </div>
           <Field label="供应商"><Input value={form.supplier} onChange={(e) => setForm({ ...form, supplier: e.target.value })} /></Field>
           <Field label="调价原因 / 备注"><Input value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} placeholder="如：内存涨价、促销让利" /></Field>
-          <div className="flex items-center justify-between rounded-md bg-slate-50 px-3.5 py-3 text-xs">
+          <div className="flex items-center justify-between rounded-md bg-surface px-3.5 py-3 text-xs">
             <div>
-              <p className="text-slate-400">调价后毛利</p>
-              <p className="tabular mt-0.5 text-base font-semibold text-slate-900">{money(parseMoney(form.sale) - parseMoney(form.cost))}</p>
+              <p className="text-ink-3">调价后毛利</p>
+              <p className="tabular mt-0.5 text-base font-semibold text-ink">{money(parseMoney(form.sale) - parseMoney(form.cost))}</p>
             </div>
             <div className="text-right">
-              <p className="text-slate-400">毛利率</p>
+              <p className="text-ink-3">毛利率</p>
               <p className={`tabular mt-0.5 text-base font-semibold ${marginClass(previewMargin)}`}>{previewMargin}%</p>
             </div>
           </div>
@@ -237,18 +237,18 @@ function PriceHistoryDrawer({ part, onClose }: { part: PricePart; onClose: () =>
             const diff = prev ? price.sale_cents - prev.sale_cents : 0
             return (
               <div key={price.id} className="relative flex gap-3 pb-5">
-                {index < data.length - 1 && <span className="absolute left-[5px] top-3 h-full w-px bg-slate-100" />}
-                <span className={`relative mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full border-2 border-white ${index === 0 ? 'bg-brand-500' : 'bg-slate-300'} ring-1 ring-slate-100`} />
+                {index < data.length - 1 && <span className="absolute left-[5px] top-3 h-full w-px bg-[#e7edf1]" />}
+                <span className={`relative mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full border-2 border-white ${index === 0 ? 'bg-brand-500' : 'bg-[#c8d5dd]'} ring-1 ring-line-2`} />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="tabular text-sm font-semibold text-slate-900">{money(price.sale_cents)}</span>
-                    <span className="text-[10px] text-slate-400">成本 {money(price.cost_cents)}</span>
+                    <span className="tabular text-sm font-semibold text-ink">{money(price.sale_cents)}</span>
+                    <span className="text-[10px] text-ink-3">成本 {money(price.cost_cents)}</span>
                     {diff !== 0 && (
                       <span className={`tabular text-[10px] ${diff > 0 ? 'text-rose-500' : 'text-emerald-600'}`}>{diff > 0 ? '+' : ''}{money(diff)}</span>
                     )}
                   </div>
-                  <p className="mt-0.5 text-[11px] text-slate-500">{price.note || '价格调整'}{price.supplier ? ` · ${price.supplier}` : ''}</p>
-                  <p className="mt-0.5 text-[10px] text-slate-300">{fmtDateTime(price.recorded_at)}</p>
+                  <p className="mt-0.5 text-[11px] text-ink-3">{price.note || '价格调整'}{price.supplier ? ` · ${price.supplier}` : ''}</p>
+                  <p className="mt-0.5 text-[10px] text-[#c8d5dd]">{fmtDateTime(price.recorded_at)}</p>
                 </div>
               </div>
             )

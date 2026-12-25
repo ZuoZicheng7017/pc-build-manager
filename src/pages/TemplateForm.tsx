@@ -133,7 +133,7 @@ export default function TemplateForm() {
   return (
     <div>
       <PageHeader
-        eyebrow={<Link to="/templates" className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-slate-600"><ArrowLeft size={13} /> 返回常用配置</Link>}
+        eyebrow={<Link to="/templates" className="inline-flex items-center gap-1 text-xs text-ink-3 hover:text-ink-2"><ArrowLeft size={13} /> 返回常用配置</Link>}
         title={isEdit ? `编辑配置` : '新建常用配置'}
         description={isEdit ? existing?.name : '把整机方案存成模板，开单时一键带入配件与价格'}
         actions={<><Button variant="secondary" onClick={() => navigate('/templates')}>取消</Button><Button onClick={save} loading={saving}><Save size={15} /> 保存配置</Button></>}
@@ -142,7 +142,7 @@ export default function TemplateForm() {
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3 xl:gap-3">
         <div className="space-y-4 xl:col-span-2">
           <section className="card p-4 sm:p-4">
-            <h3 className="mb-4 text-sm font-semibold text-slate-900">基本信息</h3>
+            <h3 className="mb-4 text-sm font-semibold text-ink">基本信息</h3>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field label="配置名称" required className="sm:col-span-2"><Input value={name} onChange={(e) => setName(e.target.value)} placeholder="如：7000 元主流游戏主机" autoFocus /></Field>
               <Field label="用途">
@@ -164,16 +164,16 @@ export default function TemplateForm() {
           <section className="card p-4 sm:p-4">
             <div className="mb-3 flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-semibold text-slate-900">配件清单</h3>
-                <p className="mt-0.5 text-xs text-slate-400">单价留空表示跟随配件当前售价</p>
+                <h3 className="text-sm font-semibold text-ink">配件清单</h3>
+                <p className="mt-0.5 text-xs text-ink-3">单价留空表示跟随配件当前售价</p>
               </div>
               <Button size="sm" variant="secondary" onClick={addRow}><Plus size={14} /> 添加配件</Button>
             </div>
 
             {rows.length === 0 ? (
-              <div className="rounded-md border border-dashed border-slate-200 bg-slate-50/50 px-4 py-8 text-center">
-                <PackagePlus size={22} className="mx-auto text-slate-300" />
-                <p className="mt-2 text-xs text-slate-400">还没有配件，添加 CPU、主板、内存等</p>
+              <div className="rounded-md border border-dashed border-line bg-surface/50 px-4 py-8 text-center">
+                <PackagePlus size={22} className="mx-auto text-[#c8d5dd]" />
+                <p className="mt-2 text-xs text-ink-3">还没有配件，添加 CPU、主板、内存等</p>
                 <Button size="sm" variant="secondary" className="mt-3" onClick={addRow}><Plus size={14} /> 添加配件</Button>
               </div>
             ) : (
@@ -182,10 +182,10 @@ export default function TemplateForm() {
                   const part = parts?.find((p) => p.id === row.partId)
                   const price = effectivePrice(row)
                   return (
-                    <div key={row.key} className="rounded-md border border-slate-200 p-3">
+                    <div key={row.key} className="rounded-md border border-line p-3">
                       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-12 sm:items-end">
                         <div className="col-span-2 sm:col-span-5">
-                          <label className="mb-1 block text-[10px] font-medium text-slate-400 sm:hidden">配件</label>
+                          <label className="mb-1 block text-[10px] font-medium text-ink-3 sm:hidden">配件</label>
                           <Select value={row.partId || ''} onChange={(e) => update(row.key, { partId: Number(e.target.value) })} className="h-9 py-0 text-xs">
                             <option value="">选择配件…</option>
                             {groups.map(([category, list]) => (
@@ -196,23 +196,23 @@ export default function TemplateForm() {
                           </Select>
                         </div>
                         <div className="sm:col-span-2">
-                          <label className="mb-1 block text-[10px] font-medium text-slate-400 sm:hidden">数量</label>
+                          <label className="mb-1 block text-[10px] font-medium text-ink-3 sm:hidden">数量</label>
                           <Input type="number" min={1} max={99} value={row.qty} onChange={(e) => update(row.key, { qty: Math.max(1, Number(e.target.value) || 1) })} className="h-9 py-0 text-center text-xs" />
                         </div>
                         <div className="sm:col-span-2">
-                          <label className="mb-1 block text-[10px] font-medium text-slate-400 sm:hidden">单价（留空跟随售价）</label>
+                          <label className="mb-1 block text-[10px] font-medium text-ink-3 sm:hidden">单价（留空跟随售价）</label>
                           <Input value={row.price} onChange={(e) => update(row.key, { price: e.target.value })} placeholder="跟随售价" inputMode="decimal" className="h-9 py-0 text-right text-xs tabular" />
                         </div>
                         <div className="sm:col-span-2 sm:text-right">
-                          <label className="mb-1 block text-[10px] font-medium text-slate-400 sm:hidden">小计</label>
-                          <p className="tabular flex h-9 items-center justify-end text-[13px] font-semibold text-slate-800">{money(row.qty * price)}</p>
+                          <label className="mb-1 block text-[10px] font-medium text-ink-3 sm:hidden">小计</label>
+                          <p className="tabular flex h-9 items-center justify-end text-[13px] font-semibold text-ink">{money(row.qty * price)}</p>
                         </div>
                         <div className="flex justify-end sm:col-span-1">
-                          <button type="button" onClick={() => remove(row.key)} className="flex h-9 w-9 items-center justify-center rounded-md text-slate-300 hover:bg-rose-50 hover:text-rose-500" aria-label="删除"><Trash2 size={15} /></button>
+                          <button type="button" onClick={() => remove(row.key)} className="flex h-9 w-9 items-center justify-center rounded-md text-[#c8d5dd] hover:bg-rose-50 hover:text-rose-500" aria-label="删除"><Trash2 size={15} /></button>
                         </div>
                       </div>
                       {part && (
-                        <p className="mt-1 text-[10px] text-slate-400">
+                        <p className="mt-1 text-[10px] text-ink-3">
                           {part.category} · 成本 {money(part.cost_cents)} · 当前售价 {money(part.sale_cents)} · 库存 {part.stock}
                         </p>
                       )}
@@ -227,14 +227,14 @@ export default function TemplateForm() {
 
         <aside className="space-y-4">
           <section className="card p-4 sm:p-4">
-            <h3 className="text-sm font-semibold text-slate-900">配置报价</h3>
+            <h3 className="text-sm font-semibold text-ink">配置报价</h3>
             <div className="mt-3 space-y-2 text-xs">
-              <div className="flex justify-between"><span className="text-slate-400">配件小计</span><span className="tabular text-slate-700">{money(partsTotal)}</span></div>
-              <div className="flex justify-between"><span className="text-slate-400">人工费</span><span className="tabular text-slate-700">{money(parseMoney(labor))}</span></div>
-              <div className="flex justify-between border-t border-slate-100 pt-2"><span className="text-slate-400">配置总价</span><span className="tabular text-base font-semibold text-slate-900">{money(total)}</span></div>
-              <div className="flex justify-between"><span className="text-slate-400">配件成本</span><span className="tabular text-slate-500">{money(totalCost)}</span></div>
-              <div className="flex justify-between"><span className="text-slate-400">预计毛利</span><span className="tabular font-medium text-emerald-600">{money(total - totalCost)}</span></div>
-              <div className="flex justify-between"><span className="text-slate-400">毛利率</span><span className={`tabular font-medium ${margin >= 15 ? 'text-emerald-600' : 'text-amber-600'}`}>{margin}%</span></div>
+              <div className="flex justify-between"><span className="text-ink-3">配件小计</span><span className="tabular text-ink-2">{money(partsTotal)}</span></div>
+              <div className="flex justify-between"><span className="text-ink-3">人工费</span><span className="tabular text-ink-2">{money(parseMoney(labor))}</span></div>
+              <div className="flex justify-between border-t border-line-2 pt-2"><span className="text-ink-3">配置总价</span><span className="tabular text-base font-semibold text-ink">{money(total)}</span></div>
+              <div className="flex justify-between"><span className="text-ink-3">配件成本</span><span className="tabular text-ink-3">{money(totalCost)}</span></div>
+              <div className="flex justify-between"><span className="text-ink-3">预计毛利</span><span className="tabular font-medium text-emerald-600">{money(total - totalCost)}</span></div>
+              <div className="flex justify-between"><span className="text-ink-3">毛利率</span><span className={`tabular font-medium ${margin >= 15 ? 'text-emerald-600' : 'text-amber-600'}`}>{margin}%</span></div>
             </div>
             {parseMoney(budget) > 0 && (
               <p className={`mt-3 rounded-md px-3 py-2 text-[11px] ${total > parseMoney(budget) ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-600'}`}>
@@ -243,8 +243,8 @@ export default function TemplateForm() {
             )}
           </section>
 
-          <section className="card bg-slate-50/60 p-4 text-xs leading-relaxed text-slate-500">
-            <h3 className="mb-2 text-sm font-semibold text-slate-800">模板说明</h3>
+          <section className="card bg-surface/60 p-4 text-xs leading-relaxed text-ink-3">
+            <h3 className="mb-2 text-sm font-semibold text-ink">模板说明</h3>
             <p>模板保存的是「选哪些件、各几件、什么价格」。开单时会复制一份快照到工单，之后调价不会影响历史工单。</p>
           </section>
         </aside>

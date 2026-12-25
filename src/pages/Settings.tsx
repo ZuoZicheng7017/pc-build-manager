@@ -253,8 +253,8 @@ export default function SettingsPage() {
             <div className="mb-4 flex items-center gap-2">
               <span className="flex h-8 w-8 items-center justify-center rounded-md bg-brand-50 text-brand-600"><Store size={16} /></span>
               <div>
-                <h2 className="text-sm font-semibold text-slate-900">店铺信息</h2>
-                <p className="text-[11px] text-slate-400">会显示在打印的验收单抬头</p>
+                <h2 className="text-sm font-semibold text-ink">店铺信息</h2>
+                <p className="text-[11px] text-ink-3">会显示在打印的验收单抬头</p>
               </div>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -262,17 +262,17 @@ export default function SettingsPage() {
               <Field label="联系电话"><Input value={form.shop_phone} onChange={(e) => setForm({ ...form, shop_phone: e.target.value })} /></Field>
               <Field label="所在城市 / 地址"><Input value={form.shop_address} onChange={(e) => setForm({ ...form, shop_address: e.target.value })} /></Field>
             </div>
-            <div className="mt-4 flex flex-wrap items-center gap-3 rounded-md border border-dashed border-slate-200 bg-slate-50/60 p-3">
-              <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-md border border-slate-200 bg-white">
+            <div className="mt-4 flex flex-wrap items-center gap-3 rounded-md border border-dashed border-line bg-surface/60 p-3">
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-md border border-line bg-white">
                 {form.shop_logo ? (
                   <img src={`/uploads/${form.shop_logo}`} alt="店铺 Logo" loading="lazy" decoding="async" className="h-full w-full object-contain" />
                 ) : (
-                  <ImageIcon size={20} className="text-slate-300" />
+                  <ImageIcon size={20} className="text-[#c8d5dd]" />
                 )}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-medium text-slate-700">店铺 Logo</p>
-                <p className="mt-0.5 text-[10px] text-slate-400">JPG / PNG / WebP，最大 2MB，会打印在报价单和验收单抬头</p>
+                <p className="text-xs font-medium text-ink-2">店铺 Logo</p>
+                <p className="mt-0.5 text-[10px] text-ink-3">JPG / PNG / WebP，最大 2MB，会打印在报价单和验收单抬头</p>
               </div>
               <input
                 ref={logoInput}
@@ -295,7 +295,7 @@ export default function SettingsPage() {
                       reload()
                     } catch (err) { toast(errorMessage(err), 'error') }
                   }}
-                  className="text-[11px] text-slate-400 hover:text-rose-500"
+                  className="text-[11px] text-ink-3 hover:text-rose-500"
                 >
                   移除
                 </button>
@@ -307,8 +307,8 @@ export default function SettingsPage() {
             <div className="mb-4 flex items-center gap-2">
               <span className="flex h-8 w-8 items-center justify-center rounded-md bg-sky-50 text-sky-600"><ImageIcon size={16} /></span>
               <div>
-                <h2 className="text-sm font-semibold text-slate-900">报价单样式</h2>
-                <p className="text-[11px] text-slate-400">PDF 报价单的版式与附注</p>
+                <h2 className="text-sm font-semibold text-ink">报价单样式</h2>
+                <p className="text-[11px] text-ink-3">PDF 报价单的版式与附注</p>
               </div>
             </div>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -321,13 +321,13 @@ export default function SettingsPage() {
                   key={value}
                   type="button"
                   onClick={() => setForm({ ...form, quote_template: value })}
-                  className={`rounded-md border p-3 text-left transition ${form.quote_template === value ? 'border-brand-300 bg-brand-50/50 ring-2 ring-brand-100' : 'border-slate-200 bg-white hover:border-slate-300'}`}
+                  className={`rounded-md border p-3 text-left transition ${form.quote_template === value ? 'border-brand-300 bg-brand-50/50 ring-2 ring-brand-100' : 'border-line bg-white hover:border-[#c8d5dd]'}`}
                 >
-                  <span className="flex items-center justify-between text-[13px] font-semibold text-slate-800">
+                  <span className="flex items-center justify-between text-[13px] font-semibold text-ink">
                     {label}
-                    <span className={`h-3.5 w-3.5 rounded-full border ${form.quote_template === value ? 'border-brand-500 bg-brand-500' : 'border-slate-300'}`} />
+                    <span className={`h-3.5 w-3.5 rounded-full border ${form.quote_template === value ? 'border-brand-500 bg-brand-500' : 'border-[#c8d5dd]'}`} />
                   </span>
-                  <span className="mt-1 block text-[11px] leading-relaxed text-slate-400">{desc}</span>
+                  <span className="mt-1 block text-[11px] leading-relaxed text-ink-3">{desc}</span>
                 </button>
               ))}
             </div>
@@ -337,7 +337,7 @@ export default function SettingsPage() {
                 onChange={(e) => setForm({ ...form, quote_note: e.target.value })}
                 rows={3}
                 maxLength={2000}
-                className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-brand-300 focus:ring-2 focus:ring-brand-100"
+                className="w-full rounded-md border border-line bg-white px-3 py-2 text-xs text-ink-2 outline-none transition focus:border-brand-300 focus:ring-2 focus:ring-brand-100"
                 placeholder="例如：整机质保 12 个月，非人为损坏免费上门检测；余款请在验收当日结清。"
               />
             </Field>
@@ -347,8 +347,8 @@ export default function SettingsPage() {
             <div className="mb-4 flex items-center gap-2">
               <span className="flex h-8 w-8 items-center justify-center rounded-md bg-emerald-50 text-emerald-600"><WalletIcon /></span>
               <div>
-                <h2 className="text-sm font-semibold text-slate-900">默认费用</h2>
-                <p className="text-[11px] text-slate-400">有服务项目时以价目表为准；这里作为没有匹配项目时的兜底</p>
+                <h2 className="text-sm font-semibold text-ink">默认费用</h2>
+                <p className="text-[11px] text-ink-3">有服务项目时以价目表为准；这里作为没有匹配项目时的兜底</p>
               </div>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -362,32 +362,32 @@ export default function SettingsPage() {
             <div className="mb-4 flex items-center gap-2">
               <span className="flex h-8 w-8 items-center justify-center rounded-md bg-violet-50 text-violet-600"><LayoutDashboard size={16} /></span>
               <div>
-                <h2 className="text-sm font-semibold text-slate-900">使用模式</h2>
-                <p className="text-[11px] text-slate-400">只做上门服务时，隐藏配件、价格、配置和员工模块</p>
+                <h2 className="text-sm font-semibold text-ink">使用模式</h2>
+                <p className="text-[11px] text-ink-3">只做上门服务时，隐藏配件、价格、配置和员工模块</p>
               </div>
             </div>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <button type="button" onClick={() => setForm({ ...form, ui_mode: 'full' })} className={`rounded-md border p-3 text-left transition ${form.ui_mode === 'full' ? 'border-brand-300 bg-brand-50/50 ring-2 ring-brand-100' : 'border-slate-200 bg-white hover:border-slate-300'}`}>
-                <span className="flex items-center justify-between text-[13px] font-semibold text-slate-800">完整模式<span className={`h-3.5 w-3.5 rounded-full border ${form.ui_mode === 'full' ? 'border-brand-500 bg-brand-500' : 'border-slate-300'}`} /></span>
-                <span className="mt-1 block text-[11px] leading-relaxed text-slate-400">保留配件库、价格表、常用配置、员工等全部功能。</span>
+              <button type="button" onClick={() => setForm({ ...form, ui_mode: 'full' })} className={`rounded-md border p-3 text-left transition ${form.ui_mode === 'full' ? 'border-brand-300 bg-brand-50/50 ring-2 ring-brand-100' : 'border-line bg-white hover:border-[#c8d5dd]'}`}>
+                <span className="flex items-center justify-between text-[13px] font-semibold text-ink">完整模式<span className={`h-3.5 w-3.5 rounded-full border ${form.ui_mode === 'full' ? 'border-brand-500 bg-brand-500' : 'border-[#c8d5dd]'}`} /></span>
+                <span className="mt-1 block text-[11px] leading-relaxed text-ink-3">保留配件库、价格表、常用配置、员工等全部功能。</span>
               </button>
-              <button type="button" onClick={() => setForm({ ...form, ui_mode: 'service' })} className={`rounded-md border p-3 text-left transition ${form.ui_mode === 'service' ? 'border-brand-300 bg-brand-50/50 ring-2 ring-brand-100' : 'border-slate-200 bg-white hover:border-slate-300'}`}>
-                <span className="flex items-center justify-between text-[13px] font-semibold text-slate-800">纯上门服务<span className={`h-3.5 w-3.5 rounded-full border ${form.ui_mode === 'service' ? 'border-brand-500 bg-brand-500' : 'border-slate-300'}`} /></span>
-                <span className="mt-1 block text-[11px] leading-relaxed text-slate-400">只保留工作台、工单、客户、服务项目和设置，界面更清爽。</span>
+              <button type="button" onClick={() => setForm({ ...form, ui_mode: 'service' })} className={`rounded-md border p-3 text-left transition ${form.ui_mode === 'service' ? 'border-brand-300 bg-brand-50/50 ring-2 ring-brand-100' : 'border-line bg-white hover:border-[#c8d5dd]'}`}>
+                <span className="flex items-center justify-between text-[13px] font-semibold text-ink">纯上门服务<span className={`h-3.5 w-3.5 rounded-full border ${form.ui_mode === 'service' ? 'border-brand-500 bg-brand-500' : 'border-[#c8d5dd]'}`} /></span>
+                <span className="mt-1 block text-[11px] leading-relaxed text-ink-3">只保留工作台、工单、客户、服务项目和设置，界面更清爽。</span>
               </button>
             </div>
-            <p className="mt-2 text-[10px] text-slate-400">保存后立即生效；隐藏的页面仍可通过直接链接访问，不会删除数据。</p>
+            <p className="mt-2 text-[10px] text-ink-3">保存后立即生效；隐藏的页面仍可通过直接链接访问，不会删除数据。</p>
           </section>
 
           <section className="card p-4 sm:p-4">
             <div className="mb-4 flex items-center gap-2">
               <span className="flex h-8 w-8 items-center justify-center rounded-md bg-rose-50 text-rose-600"><Bell size={16} /></span>
               <div>
-                <h2 className="text-sm font-semibold text-slate-900">桌面提醒</h2>
-                <p className="text-[11px] text-slate-400">打开页面时，对临近上门、逾期未完成、待收款和回访到期主动弹出系统通知</p>
+                <h2 className="text-sm font-semibold text-ink">桌面提醒</h2>
+                <p className="text-[11px] text-ink-3">打开页面时，对临近上门、逾期未完成、待收款和回访到期主动弹出系统通知</p>
               </div>
             </div>
-            <label className="flex items-start gap-2.5 rounded-md bg-slate-50 px-3.5 py-3 text-xs text-slate-600">
+            <label className="flex items-start gap-2.5 rounded-md bg-surface px-3.5 py-3 text-xs text-ink-2">
               <input
                 type="checkbox"
                 checked={form.desktop_notify_enabled}
@@ -410,7 +410,7 @@ export default function SettingsPage() {
               />
               <span>
                 启用桌面通知
-                <span className="mt-0.5 block text-[10px] text-slate-400">需要浏览器授权；同一提醒只弹一次，可在系统通知中心查看历史</span>
+                <span className="mt-0.5 block text-[10px] text-ink-3">需要浏览器授权；同一提醒只弹一次，可在系统通知中心查看历史</span>
               </span>
             </label>
           </section>
@@ -419,33 +419,33 @@ export default function SettingsPage() {
             <div className="mb-4 flex items-center gap-2">
               <span className="flex h-8 w-8 items-center justify-center rounded-md bg-amber-50 text-amber-600"><HardDrive size={16} /></span>
               <div>
-                <h2 className="text-sm font-semibold text-slate-900">完整备份</h2>
-                <p className="text-[11px] text-slate-400">数据库 + 现场照片/视频打包成 zip，支持每日自动备份</p>
+                <h2 className="text-sm font-semibold text-ink">完整备份</h2>
+                <p className="text-[11px] text-ink-3">数据库 + 现场照片/视频打包成 zip，支持每日自动备份</p>
               </div>
             </div>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-              <a href="/api/backup" className="flex items-center gap-3 rounded-md border border-slate-200 bg-white px-4 py-3 transition hover:border-brand-200 hover:bg-brand-50/30">
+              <a href="/api/backup" className="flex items-center gap-3 rounded-md border border-line bg-white px-4 py-3 transition hover:border-brand-200 hover:bg-brand-50/30">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-brand-50 text-brand-600"><Database size={16} /></span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[13px] font-medium text-slate-800">下载完整备份</span>
-                  <span className="block text-[10px] text-slate-400">.zip 含数据库与媒体</span>
+                  <span className="block text-[13px] font-medium text-ink">下载完整备份</span>
+                  <span className="block text-[10px] text-ink-3">.zip 含数据库与媒体</span>
                 </span>
-                <Download size={15} className="text-slate-400" />
+                <Download size={15} className="text-ink-3" />
               </a>
-              <button type="button" onClick={runBackup} disabled={backingUp} className="flex items-center gap-3 rounded-md border border-slate-200 bg-white px-4 py-3 text-left transition hover:border-brand-200 hover:bg-brand-50/30 disabled:opacity-60">
+              <button type="button" onClick={runBackup} disabled={backingUp} className="flex items-center gap-3 rounded-md border border-line bg-white px-4 py-3 text-left transition hover:border-brand-200 hover:bg-brand-50/30 disabled:opacity-60">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-amber-50 text-amber-600"><RefreshCw size={16} className={backingUp ? 'animate-spin' : ''} /></span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[13px] font-medium text-slate-800">{backingUp ? '正在备份…' : '立即备份到本机'}</span>
-                  <span className="block text-[10px] text-slate-400">保存到 backups/auto</span>
+                  <span className="block text-[13px] font-medium text-ink">{backingUp ? '正在备份…' : '立即备份到本机'}</span>
+                  <span className="block text-[10px] text-ink-3">保存到 backups/auto</span>
                 </span>
               </button>
-              <a href="/api/export" className="flex items-center gap-3 rounded-md border border-slate-200 bg-white px-4 py-3 transition hover:border-brand-200 hover:bg-brand-50/30">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-slate-100 text-slate-600"><FileJson size={16} /></span>
+              <a href="/api/export" className="flex items-center gap-3 rounded-md border border-line bg-white px-4 py-3 transition hover:border-brand-200 hover:bg-brand-50/30">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#e7edf1] text-ink-2"><FileJson size={16} /></span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[13px] font-medium text-slate-800">导出 JSON</span>
-                  <span className="block text-[10px] text-slate-400">适合分析/迁移</span>
+                  <span className="block text-[13px] font-medium text-ink">导出 JSON</span>
+                  <span className="block text-[10px] text-ink-3">适合分析/迁移</span>
                 </span>
-                <Download size={15} className="text-slate-400" />
+                <Download size={15} className="text-ink-3" />
               </a>
               <input
                 ref={importInput}
@@ -454,30 +454,30 @@ export default function SettingsPage() {
                 className="hidden"
                 onChange={(e) => { const file = e.target.files?.[0]; if (file) void importJson(file) }}
               />
-              <button type="button" onClick={() => importInput.current?.click()} disabled={importing} className="flex items-center gap-3 rounded-md border border-slate-200 bg-white px-4 py-3 text-left transition hover:border-rose-200 hover:bg-rose-50/30 disabled:opacity-60">
+              <button type="button" onClick={() => importInput.current?.click()} disabled={importing} className="flex items-center gap-3 rounded-md border border-line bg-white px-4 py-3 text-left transition hover:border-rose-200 hover:bg-rose-50/30 disabled:opacity-60">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-rose-50 text-rose-500"><FileUp size={16} /></span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[13px] font-medium text-slate-800">{importing ? '正在导入…' : '导入 JSON'}</span>
-                  <span className="block text-[10px] text-slate-400">从导出文件恢复（会覆盖当前数据）</span>
+                  <span className="block text-[13px] font-medium text-ink">{importing ? '正在导入…' : '导入 JSON'}</span>
+                  <span className="block text-[10px] text-ink-3">从导出文件恢复（会覆盖当前数据）</span>
                 </span>
               </button>
             </div>
 
-            <div className="mt-4 grid grid-cols-1 gap-3 rounded-md bg-slate-50 px-3.5 py-3 sm:grid-cols-2">
-              <label className="flex items-start gap-2 text-[11px] text-slate-600">
+            <div className="mt-4 grid grid-cols-1 gap-3 rounded-md bg-surface px-3.5 py-3 sm:grid-cols-2">
+              <label className="flex items-start gap-2 text-[11px] text-ink-2">
                 <input type="checkbox" checked={form.auto_backup_enabled} onChange={(e) => setForm({ ...form, auto_backup_enabled: e.target.checked })} className="mt-0.5 h-3.5 w-3.5 rounded-md accent-brand-600" />
-                <span>每天自动备份一次<div className="mt-0.5 text-[10px] text-slate-400">启动后检查，满 24 小时执行；保留最近 {form.auto_backup_retention} 份</div></span>
+                <span>每天自动备份一次<div className="mt-0.5 text-[10px] text-ink-3">启动后检查，满 24 小时执行；保留最近 {form.auto_backup_retention} 份</div></span>
               </label>
-              <div className="flex items-center gap-2 text-[11px] text-slate-500">
+              <div className="flex items-center gap-2 text-[11px] text-ink-3">
                 <span className="shrink-0">保留份数</span>
                 <Input type="number" min={1} max={60} value={form.auto_backup_retention} onChange={(e) => setForm({ ...form, auto_backup_retention: e.target.value })} className="h-8 w-20 py-0 text-xs" />
-                <span className="ml-auto text-right text-[10px] text-slate-400">上次备份：{settings?.last_auto_backup_at ? settings.last_auto_backup_at.replace('T', ' ').slice(0, 16) : '尚未备份'}</span>
+                <span className="ml-auto text-right text-[10px] text-ink-3">上次备份：{settings?.last_auto_backup_at ? settings.last_auto_backup_at.replace('T', ' ').slice(0, 16) : '尚未备份'}</span>
               </div>
             </div>
 
-            <div className="mt-3 rounded-md bg-slate-50 px-3.5 py-3 text-[11px] leading-relaxed text-slate-500">
-              <p><span className="font-medium text-slate-600">恢复方式：</span>停止服务，执行 <code className="rounded-md bg-white px-1 py-0.5 text-slate-600">pnpm restore 备份.zip --yes</code>，再启动即可；系统会先自动备份当前数据。</p>
-              {info && <p className="mt-1 break-all text-slate-400">数据目录：{info.data_dir} · 备份目录：{info.backup_dir}</p>}
+            <div className="mt-3 rounded-md bg-surface px-3.5 py-3 text-[11px] leading-relaxed text-ink-3">
+              <p><span className="font-medium text-ink-2">恢复方式：</span>停止服务，执行 <code className="rounded-md bg-white px-1 py-0.5 text-ink-2">pnpm restore 备份.zip --yes</code>，再启动即可；系统会先自动备份当前数据。</p>
+              {info && <p className="mt-1 break-all text-ink-3">数据目录：{info.data_dir} · 备份目录：{info.backup_dir}</p>}
             </div>
           </section>
 
@@ -486,27 +486,27 @@ export default function SettingsPage() {
               <div className="mb-4 flex items-center gap-2">
                 <span className="flex h-8 w-8 items-center justify-center rounded-md bg-blue-50 text-blue-600"><Users size={16} /></span>
                 <div>
-                  <h2 className="text-sm font-semibold text-slate-900">账户管理</h2>
-                  <p className="text-[11px] text-slate-400">每个账户独立客户、工单、照片和备份，互不可见</p>
+                  <h2 className="text-sm font-semibold text-ink">账户管理</h2>
+                  <p className="text-[11px] text-ink-3">每个账户独立客户、工单、照片和备份，互不可见</p>
                 </div>
               </div>
 
               <div className="space-y-1.5">
                 {accounts?.map((account) => (
-                  <div key={account.id} className="flex flex-wrap items-center gap-2.5 rounded-md border border-slate-100 px-3 py-2.5">
-                    <UserAvatar name={account.nickname || account.username} src={api.accounts.avatarUrl(account)} size="xs" className="bg-slate-100 text-slate-600 ring-0" />
-                    <span className="min-w-0 flex-1 text-xs font-medium text-slate-700">
+                  <div key={account.id} className="flex flex-wrap items-center gap-2.5 rounded-md border border-line-2 px-3 py-2.5">
+                    <UserAvatar name={account.nickname || account.username} src={api.accounts.avatarUrl(account)} size="xs" className="bg-[#e7edf1] text-ink-2 ring-0" />
+                    <span className="min-w-0 flex-1 text-xs font-medium text-ink-2">
                       {account.nickname || account.username}
-                      {account.nickname && <span className="ml-1.5 text-[10px] font-normal text-slate-400">@{account.username}</span>}
+                      {account.nickname && <span className="ml-1.5 text-[10px] font-normal text-ink-3">@{account.username}</span>}
                       {account.role === 'engineer' && (
-                        <span className="ml-1.5 text-[10px] font-normal text-slate-400">
+                        <span className="ml-1.5 text-[10px] font-normal text-ink-3">
                           员工{account.staff_name ? ` · ${account.staff_name}` : ''}
                         </span>
                       )}
                     </span>
                     {account.is_admin === 1 && <span className="rounded-md bg-brand-50 px-1.5 py-0.5 text-[9px] text-brand-600">主账户</span>}
                     {account.role === 'engineer' && <span className="rounded-md bg-amber-50 px-1.5 py-0.5 text-[9px] text-amber-600">仅限指派工单</span>}
-                    <span className={`rounded-full px-2 py-0.5 text-[9px] ${account.status === 'active' ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-400'}`}>{account.status === 'active' ? '启用' : '停用'}</span>
+                    <span className={`rounded-full px-2 py-0.5 text-[9px] ${account.status === 'active' ? 'bg-emerald-50 text-emerald-600' : 'bg-[#e7edf1] text-ink-3'}`}>{account.status === 'active' ? '启用' : '停用'}</span>
                     <button type="button" onClick={async () => {
                       const password = window.prompt(`重置「${account.nickname || account.username}」的密码（至少 6 位）`)
                       if (!password) return
@@ -516,19 +516,19 @@ export default function SettingsPage() {
                       } catch (err) {
                         toast(errorMessage(err), 'error')
                       }
-                    }} className="text-[10px] text-slate-400 hover:text-brand-600">改密</button>
-                    <button type="button" onClick={() => openEditAccount(account)} className="text-[10px] text-slate-400 hover:text-brand-600">编辑资料</button>
+                    }} className="text-[10px] text-ink-3 hover:text-brand-600">改密</button>
+                    <button type="button" onClick={() => openEditAccount(account)} className="text-[10px] text-ink-3 hover:text-brand-600">编辑资料</button>
                     {account.id !== auth.account?.id && (
                       <>
-                        <button type="button" onClick={() => toggleAccount(account)} className="text-[10px] text-slate-400 hover:text-rose-500">{account.status === 'active' ? '停用' : '启用'}</button>
-                        {account.is_admin === 0 && <button type="button" onClick={() => removeAccount(account)} className="text-[10px] text-slate-300 hover:text-rose-600">删除</button>}
+                        <button type="button" onClick={() => toggleAccount(account)} className="text-[10px] text-ink-3 hover:text-rose-500">{account.status === 'active' ? '停用' : '启用'}</button>
+                        {account.is_admin === 0 && <button type="button" onClick={() => removeAccount(account)} className="text-[10px] text-[#c8d5dd] hover:text-rose-600">删除</button>}
                       </>
                     )}
                   </div>
                 ))}
               </div>
 
-              <div className="mt-4 space-y-2 border-t border-slate-100 pt-4">
+              <div className="mt-4 space-y-2 border-t border-line-2 pt-4">
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                   <Field label="新账户用户名"><Input value={newUsername} onChange={(e) => setNewUsername(e.target.value)} placeholder="例如：xiaoli" /></Field>
                   <Field label="显示昵称（选填）"><Input value={newNickname} onChange={(e) => setNewNickname(e.target.value)} maxLength={24} placeholder="例如：小李" /></Field>
@@ -552,7 +552,7 @@ export default function SettingsPage() {
                   <Button onClick={addAccount} loading={accountSaving} className="w-full sm:w-auto"><UserPlus size={14} /> 创建账户</Button>
                 </div>
               </div>
-              <p className="mt-2 text-[10px] leading-relaxed text-slate-400">
+              <p className="mt-2 text-[10px] leading-relaxed text-ink-3">
                 独立主账户从空库开始，数据互不可见；员工账户共享本店铺数据，只能查看和操作指派给自己的工单，不能进入设置、员工、采购和回收站。
               </p>
             </section>
@@ -562,20 +562,20 @@ export default function SettingsPage() {
             <div className="mb-3 flex items-center gap-2">
               <span className="flex h-8 w-8 items-center justify-center rounded-md bg-violet-50 text-violet-600"><ShieldCheck size={16} /></span>
               <div>
-                <h2 className="text-sm font-semibold text-slate-900">隐私与安全</h2>
-                <p className="text-[11px] text-slate-400">客户地址与现场照片只存在本机</p>
+                <h2 className="text-sm font-semibold text-ink">隐私与安全</h2>
+                <p className="text-[11px] text-ink-3">客户地址与现场照片只存在本机</p>
               </div>
             </div>
-            <p className="text-xs leading-relaxed text-slate-500">
-              系统默认仅监听 <code className="rounded-md bg-slate-100 px-1 py-0.5">127.0.0.1</code>，局域网内其他设备无法访问。
-              如果需要在手机上使用，可将启动参数 <code className="rounded-md bg-slate-100 px-1 py-0.5">HOST</code> 设为
-              <code className="rounded-md bg-slate-100 px-1 py-0.5">0.0.0.0</code>，并使用账户登录。
+            <p className="text-xs leading-relaxed text-ink-3">
+              系统默认仅监听 <code className="rounded-md bg-[#e7edf1] px-1 py-0.5">127.0.0.1</code>，局域网内其他设备无法访问。
+              如果需要在手机上使用，可将启动参数 <code className="rounded-md bg-[#e7edf1] px-1 py-0.5">HOST</code> 设为
+              <code className="rounded-md bg-[#e7edf1] px-1 py-0.5">0.0.0.0</code>，并使用账户登录。
             </p>
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-md bg-slate-50 px-3.5 py-3">
-              <p className="text-[11px] text-slate-500">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-md bg-surface px-3.5 py-3">
+              <p className="text-[11px] text-ink-3">
                 当前登录：{auth?.account ? `${auth.account.nickname || auth.account.username}（@${auth.account.username}）` : '未登录'}。可在右上角头像菜单中修改昵称与密码。
               </p>
-              <button type="button" onClick={async () => { await api.auth.logout(); window.location.reload() }} className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] text-slate-600 hover:bg-slate-100">退出登录</button>
+              <button type="button" onClick={async () => { await api.auth.logout(); window.location.reload() }} className="rounded-md border border-line bg-white px-2.5 py-1 text-[11px] text-ink-2 hover:bg-[#e7edf1]">退出登录</button>
             </div>
           </section>
         </div>
@@ -583,8 +583,8 @@ export default function SettingsPage() {
         <aside className="space-y-4">
           <section className="card p-4 sm:p-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-slate-900">数据概览</h2>
-              <button type="button" onClick={() => { reloadInfo(); reload() }} className="rounded-md p-1.5 text-slate-300 hover:bg-slate-100 hover:text-slate-600" aria-label="刷新"><RefreshCw size={14} className={infoLoading ? 'animate-spin' : ''} /></button>
+              <h2 className="text-sm font-semibold text-ink">数据概览</h2>
+              <button type="button" onClick={() => { reloadInfo(); reload() }} className="rounded-md p-1.5 text-[#c8d5dd] hover:bg-[#e7edf1] hover:text-ink-2" aria-label="刷新"><RefreshCw size={14} className={infoLoading ? 'animate-spin' : ''} /></button>
             </div>
             {infoLoading && !info ? <LoadingBlock label="读取中…" className="py-6" /> : info ? (
               <>
@@ -593,31 +593,31 @@ export default function SettingsPage() {
                     ['客户', info.counts.customers], ['工单', info.counts.orders], ['配件', info.counts.parts], ['模板', info.counts.templates],
                     ['服务', info.counts.services], ['员工', info.counts.staff], ['媒体', info.counts.media],
                   ].map(([label, value]) => (
-                    <div key={label} className="rounded-md bg-slate-50 px-3 py-2">
-                      <p className="text-[10px] text-slate-400">{label}</p>
-                      <p className="tabular mt-0.5 text-lg font-semibold text-slate-800">{value}</p>
+                    <div key={label} className="rounded-md bg-surface px-3 py-2">
+                      <p className="text-[10px] text-ink-3">{label}</p>
+                      <p className="tabular mt-0.5 text-lg font-semibold text-ink">{value}</p>
                     </div>
                   ))}
                 </div>
-                <div className="mt-3 space-y-1.5 text-[11px] text-slate-400">
-                  <p className="flex justify-between"><span>数据库大小</span><span className="tabular text-slate-600">{formatBytes(info.db_size)}</span></p>
-                  <p className="flex justify-between"><span>媒体文件</span><span className="tabular text-slate-600">{formatBytes(info.uploads_size)}</span></p>
-                  <p className="flex justify-between"><span>Node.js</span><span className="tabular text-slate-600">{info.node}</span></p>
-                  <p className="flex justify-between"><span>版本</span><span className="tabular text-slate-600">v{info.version}</span></p>
+                <div className="mt-3 space-y-1.5 text-[11px] text-ink-3">
+                  <p className="flex justify-between"><span>数据库大小</span><span className="tabular text-ink-2">{formatBytes(info.db_size)}</span></p>
+                  <p className="flex justify-between"><span>媒体文件</span><span className="tabular text-ink-2">{formatBytes(info.uploads_size)}</span></p>
+                  <p className="flex justify-between"><span>Node.js</span><span className="tabular text-ink-2">{info.node}</span></p>
+                  <p className="flex justify-between"><span>版本</span><span className="tabular text-ink-2">v{info.version}</span></p>
                 </div>
               </>
-            ) : <p className="mt-3 text-xs text-slate-400">暂无数据</p>}
+            ) : <p className="mt-3 text-xs text-ink-3">暂无数据</p>}
           </section>
 
           <section className="card p-4 sm:p-4">
-            <div className="mb-3 flex items-center gap-2"><Info size={15} className="text-slate-400" /><h2 className="text-sm font-semibold text-slate-900">关于装机管家</h2></div>
-            <p className="text-xs leading-relaxed text-slate-500">面向个人上门装机的轻量业务系统。客户、配件、价格、配置、工单、现场记录和收款，一个系统全部管好。</p>
+            <div className="mb-3 flex items-center gap-2"><Info size={15} className="text-ink-3" /><h2 className="text-sm font-semibold text-ink">关于装机管家</h2></div>
+            <p className="text-xs leading-relaxed text-ink-3">面向个人上门装机的轻量业务系统。客户、配件、价格、配置、工单、现场记录和收款，一个系统全部管好。</p>
             <div className="mt-3 flex flex-wrap gap-1.5">
               {['React 19', 'TypeScript', 'Vite', 'Tailwind CSS 4', 'Node.js 22', 'SQLite'].map((tech) => (
-                <span key={tech} className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] text-slate-500">{tech}</span>
+                <span key={tech} className="rounded-full bg-[#e7edf1] px-2 py-0.5 text-[10px] text-ink-3">{tech}</span>
               ))}
             </div>
-            <p className="mt-3 text-[10px] leading-relaxed text-slate-400">所有代码与数据均在本地，无需登录第三方服务。每个账户使用独立数据库、照片目录与备份。</p>
+            <p className="mt-3 text-[10px] leading-relaxed text-ink-3">所有代码与数据均在本地，无需登录第三方服务。每个账户使用独立数据库、照片目录与备份。</p>
           </section>
         </aside>
       </div>
@@ -641,7 +641,7 @@ export default function SettingsPage() {
               value={editUsername}
               onChange={(e) => setEditUsername(e.target.value)}
               readOnly={editingAccount?.id === auth?.account?.id}
-              className={editingAccount?.id === auth?.account?.id ? 'bg-slate-50 text-slate-500' : ''}
+              className={editingAccount?.id === auth?.account?.id ? 'bg-surface text-ink-3' : ''}
             />
           </Field>
           <Field label="显示昵称" hint="最多 24 个字符，留空时界面显示用户名">

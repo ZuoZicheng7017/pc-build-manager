@@ -8,9 +8,9 @@ export default function NotFound() {
       <div className="flex h-12 w-12 items-center justify-center rounded-md border border-[#e6ecf0] bg-white text-brand-600">
         <Compass size={28} />
       </div>
-      <p className="mt-5 text-5xl font-semibold tracking-tight text-slate-900">404</p>
-      <p className="mt-2 text-sm font-medium text-slate-700">这个页面不存在</p>
-      <p className="mt-1 text-xs text-slate-400">可能是链接输错了，或者这条记录已经被删除。</p>
+      <p className="mt-5 text-5xl font-semibold tracking-tight text-ink">404</p>
+      <p className="mt-2 text-sm font-medium text-ink-2">这个页面不存在</p>
+      <p className="mt-1 text-xs text-ink-3">可能是链接输错了，或者这条记录已经被删除。</p>
       <Link to="/" className="mt-6"><Button><ArrowLeft size={15} /> 回到工作台</Button></Link>
     </div>
   )

@@ -122,7 +122,7 @@ export default function CustomerDetail() {
   return (
     <div>
       <div className="mb-4">
-        <Link to="/customers" className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-slate-600"><ArrowLeft size={13} /> 返回客户列表</Link>
+        <Link to="/customers" className="inline-flex items-center gap-1 text-xs text-ink-3 hover:text-ink-2"><ArrowLeft size={13} /> 返回客户列表</Link>
       </div>
 
       <div className="card mb-4 flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-4">
@@ -130,13 +130,13 @@ export default function CustomerDetail() {
           <Avatar name={data.name} color={data.level === 'vip' ? '#b45309' : data.level === 'key' ? '#137366' : '#64748b'} size="lg" />
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="truncate text-xl font-semibold text-slate-900">{data.name}</h1>
+              <h1 className="truncate text-xl font-semibold text-ink">{data.name}</h1>
               <CustomerLevelBadge level={data.level} />
             </div>
-            <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
-              <span className="inline-flex items-center gap-1"><Phone size={12} className="text-slate-300" />{data.phone || '未填电话'}</span>
-              <span className="inline-flex items-center gap-1"><MessageSquare size={12} className="text-slate-300" />{data.wechat || '未填微信'}</span>
-              <span className="inline-flex items-center gap-1"><MapPin size={12} className="text-slate-300" />{data.district || '未填区域'}</span>
+            <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-3">
+              <span className="inline-flex items-center gap-1"><Phone size={12} className="text-[#c8d5dd]" />{data.phone || '未填电话'}</span>
+              <span className="inline-flex items-center gap-1"><MessageSquare size={12} className="text-[#c8d5dd]" />{data.wechat || '未填微信'}</span>
+              <span className="inline-flex items-center gap-1"><MapPin size={12} className="text-[#c8d5dd]" />{data.district || '未填区域'}</span>
             </p>
           </div>
         </div>
@@ -148,7 +148,7 @@ export default function CustomerDetail() {
             </Link>
           )}
           <Link to={`/orders/new?customer=${data.id}`}><Button><Plus size={15} /> 给 TA 开单</Button></Link>
-          <Button variant="ghost" size="icon" onClick={remove} className="text-slate-300 hover:bg-rose-50 hover:text-rose-600" aria-label="删除客户"><Trash2 size={16} /></Button>
+          <Button variant="ghost" size="icon" onClick={remove} className="text-[#c8d5dd] hover:bg-rose-50 hover:text-rose-600" aria-label="删除客户"><Trash2 size={16} /></Button>
         </div>
       </div>
 
@@ -162,48 +162,48 @@ export default function CustomerDetail() {
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3 xl:gap-3">
         <div className="space-y-4 xl:col-span-2">
           <section className="card p-4 sm:p-4">
-            <h2 className="text-sm font-semibold text-slate-900">联系与地址</h2>
+            <h2 className="text-sm font-semibold text-ink">联系与地址</h2>
             <div className="mt-3 space-y-3 text-xs">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-md bg-slate-50 text-slate-400"><Phone size={14} /></span>
+                <span className="flex h-8 w-8 items-center justify-center rounded-md bg-surface text-ink-3"><Phone size={14} /></span>
                 <div className="flex-1">
-                  <p className="text-[10px] text-slate-400">手机号</p>
-                  {data.phone ? <a href={`tel:${data.phone}`} className="mt-0.5 block font-medium text-slate-700 hover:text-brand-600">{data.phone}</a> : <p className="mt-0.5 font-medium text-slate-700">未填写</p>}
+                  <p className="text-[10px] text-ink-3">手机号</p>
+                  {data.phone ? <a href={`tel:${data.phone}`} className="mt-0.5 block font-medium text-ink-2 hover:text-brand-600">{data.phone}</a> : <p className="mt-0.5 font-medium text-ink-2">未填写</p>}
                 </div>
-                {data.phone && <button type="button" onClick={() => copy(data.phone, '电话')} className="rounded-md p-2 text-slate-300 hover:bg-slate-50 hover:text-slate-600"><Copy size={14} /></button>}
+                {data.phone && <button type="button" onClick={() => copy(data.phone, '电话')} className="rounded-md p-2 text-[#c8d5dd] hover:bg-surface hover:text-ink-2"><Copy size={14} /></button>}
               </div>
               <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-md bg-slate-50 text-slate-400"><MessageSquare size={14} /></span>
+                <span className="flex h-8 w-8 items-center justify-center rounded-md bg-surface text-ink-3"><MessageSquare size={14} /></span>
                 <div className="flex-1">
-                  <p className="text-[10px] text-slate-400">微信</p>
-                  <p className="mt-0.5 font-medium text-slate-700">{data.wechat || '未填写'}</p>
+                  <p className="text-[10px] text-ink-3">微信</p>
+                  <p className="mt-0.5 font-medium text-ink-2">{data.wechat || '未填写'}</p>
                 </div>
-                {data.wechat && <button type="button" onClick={() => copy(data.wechat, '微信号')} className="rounded-md p-2 text-slate-300 hover:bg-slate-50 hover:text-slate-600"><Copy size={14} /></button>}
+                {data.wechat && <button type="button" onClick={() => copy(data.wechat, '微信号')} className="rounded-md p-2 text-[#c8d5dd] hover:bg-surface hover:text-ink-2"><Copy size={14} /></button>}
               </div>
               <div className="flex items-start gap-2.5">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-slate-50 text-slate-400"><MapPin size={14} /></span>
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-surface text-ink-3"><MapPin size={14} /></span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-[10px] text-slate-400">常用地址</p>
+                    <p className="text-[10px] text-ink-3">常用地址</p>
                     <button type="button" onClick={() => openAddress()} className="text-[11px] font-medium text-brand-600 hover:text-brand-700">+ 添加地址</button>
                   </div>
                   {data.addresses.length === 0 ? (
-                    <p className="mt-1 text-xs text-slate-400">还没有保存地址</p>
+                    <p className="mt-1 text-xs text-ink-3">还没有保存地址</p>
                   ) : (
                     <div className="mt-2 space-y-2">
                       {data.addresses.map((address) => (
-                        <div key={address.id} className={`rounded-md border p-2.5 ${address.is_default ? 'border-brand-100 bg-brand-50/30' : 'border-slate-100'}`}>
+                        <div key={address.id} className={`rounded-md border p-2.5 ${address.is_default ? 'border-brand-100 bg-brand-50/30' : 'border-line-2'}`}>
                           <div className="flex items-center gap-2">
-                            <span className="rounded-md bg-white px-1.5 py-0.5 text-[10px] font-medium text-slate-500 ring-1 ring-slate-200">{address.label}</span>
+                            <span className="rounded-md bg-white px-1.5 py-0.5 text-[10px] font-medium text-ink-3 ring-1 ring-line">{address.label}</span>
                             {address.is_default === 1 && <span className="text-[10px] text-brand-600">默认</span>}
                           </div>
-                          <p className="mt-1 text-xs font-medium leading-relaxed text-slate-700">{address.address}</p>
+                          <p className="mt-1 text-xs font-medium leading-relaxed text-ink-2">{address.address}</p>
                           <div className="mt-1.5 flex flex-wrap gap-3 text-[10px]">
                             <button type="button" onClick={() => copy(address.address, '地址')} className="text-brand-600">复制</button>
                             <a href={`https://uri.amap.com/search?keyword=${encodeURIComponent(address.address)}`} target="_blank" rel="noreferrer" className="text-brand-600">高德地图</a>
-                            {address.is_default !== 1 && <button type="button" onClick={() => makeDefaultAddress(address)} className="text-slate-400 hover:text-brand-600">设为默认</button>}
-                            <button type="button" onClick={() => openAddress(address)} className="text-slate-400 hover:text-brand-600">编辑</button>
-                            <button type="button" onClick={() => removeAddress(address)} className="text-slate-300 hover:text-rose-500">删除</button>
+                            {address.is_default !== 1 && <button type="button" onClick={() => makeDefaultAddress(address)} className="text-ink-3 hover:text-brand-600">设为默认</button>}
+                            <button type="button" onClick={() => openAddress(address)} className="text-ink-3 hover:text-brand-600">编辑</button>
+                            <button type="button" onClick={() => removeAddress(address)} className="text-[#c8d5dd] hover:text-rose-500">删除</button>
                           </div>
                         </div>
                       ))}
@@ -213,7 +213,7 @@ export default function CustomerDetail() {
               </div>
             </div>
 
-            {(data.tags || data.notes) && <div className="mt-4 border-t border-slate-100 pt-3">
+            {(data.tags || data.notes) && <div className="mt-4 border-t border-line-2 pt-3">
               {data.tags && <div className="flex flex-wrap gap-1.5">{data.tags.split(',').filter(Boolean).map((tag) => <span key={tag} className="rounded-full bg-brand-50 px-2 py-0.5 text-[10px] text-brand-600">#{tag.trim()}</span>)}</div>}
               {data.notes && <p className="mt-2 rounded-md bg-amber-50 px-3 py-2 text-[11px] leading-relaxed text-amber-700">{data.notes}</p>}
             </div>}
@@ -222,8 +222,8 @@ export default function CustomerDetail() {
           <section>
             <div className="mb-2.5 flex items-end justify-between">
               <div>
-                <h2 className="text-sm font-semibold text-slate-900">历史工单</h2>
-                <p className="mt-0.5 text-xs text-slate-400">共 {data.orders.length} 条</p>
+                <h2 className="text-sm font-semibold text-ink">历史工单</h2>
+                <p className="mt-0.5 text-xs text-ink-3">共 {data.orders.length} 条</p>
               </div>
               <Link to={`/orders/new?customer=${data.id}`} className="text-xs font-medium text-brand-600 hover:text-brand-700">+ 新建工单</Link>
             </div>
@@ -239,35 +239,35 @@ export default function CustomerDetail() {
 
         <aside className="space-y-4">
           <section className="card p-4 sm:p-4">
-            <h2 className="text-sm font-semibold text-slate-900">客户概览</h2>
+            <h2 className="text-sm font-semibold text-ink">客户概览</h2>
             <div className="mt-3 space-y-2.5 text-xs">
-              <div className="flex justify-between"><span className="text-slate-400">客户等级</span><span className="font-medium text-slate-700">{CUSTOMER_LEVEL_LABELS[data.level]}</span></div>
-              <div className="flex justify-between"><span className="text-slate-400">来源渠道</span><span className="font-medium text-slate-700">{data.source || '—'}</span></div>
-              <div className="flex justify-between"><span className="text-slate-400">所在区域</span><span className="font-medium text-slate-700">{data.district || '—'}</span></div>
-              <div className="flex justify-between"><span className="text-slate-400">建档时间</span><span className="text-slate-600">{fmtDateTime(data.created_at)}</span></div>
-              <div className="flex justify-between"><span className="text-slate-400">首单时间</span><span className="text-slate-600">{data.stats.first_order_at ? fmtDateTime(data.stats.first_order_at) : '—'}</span></div>
-              <div className="flex justify-between"><span className="text-slate-400">最近预约</span><span className="text-slate-600">{data.stats.last_order_at ? fmtDateTime(data.stats.last_order_at) : '—'}</span></div>
+              <div className="flex justify-between"><span className="text-ink-3">客户等级</span><span className="font-medium text-ink-2">{CUSTOMER_LEVEL_LABELS[data.level]}</span></div>
+              <div className="flex justify-between"><span className="text-ink-3">来源渠道</span><span className="font-medium text-ink-2">{data.source || '—'}</span></div>
+              <div className="flex justify-between"><span className="text-ink-3">所在区域</span><span className="font-medium text-ink-2">{data.district || '—'}</span></div>
+              <div className="flex justify-between"><span className="text-ink-3">建档时间</span><span className="text-ink-2">{fmtDateTime(data.created_at)}</span></div>
+              <div className="flex justify-between"><span className="text-ink-3">首单时间</span><span className="text-ink-2">{data.stats.first_order_at ? fmtDateTime(data.stats.first_order_at) : '—'}</span></div>
+              <div className="flex justify-between"><span className="text-ink-3">最近预约</span><span className="text-ink-2">{data.stats.last_order_at ? fmtDateTime(data.stats.last_order_at) : '—'}</span></div>
             </div>
           </section>
 
-          <section className="card p-4 text-xs leading-relaxed text-slate-500 sm:p-4">
-            <div className="flex items-center gap-2 text-slate-700"><Wallet size={14} className="text-brand-500" /> 客户价值</div>
+          <section className="card p-4 text-xs leading-relaxed text-ink-3 sm:p-4">
+            <div className="flex items-center gap-2 text-ink-2"><Wallet size={14} className="text-brand-500" /> 客户价值</div>
             <p className="mt-2">累计消费 {money(data.stats.total_spent_cents)}，共完成 {data.stats.completed_count} 单。{data.stats.completed_count >= 2 ? '老客户，可优先安排并主动回访。' : '新客户，完工后记得邀请评价与转介绍。'}</p>
-            <p className="mt-2 text-[11px] text-slate-400">平均客单价 {data.stats.completed_count > 0 ? `¥${moneyPlain(Math.round(data.stats.total_spent_cents / data.stats.completed_count))}` : '—'}</p>
+            <p className="mt-2 text-[11px] text-ink-3">平均客单价 {data.stats.completed_count > 0 ? `¥${moneyPlain(Math.round(data.stats.total_spent_cents / data.stats.completed_count))}` : '—'}</p>
           </section>
 
           <section className="card p-4 sm:p-4">
-            <h2 className="text-sm font-semibold text-slate-900">最近订单状态</h2>
+            <h2 className="text-sm font-semibold text-ink">最近订单状态</h2>
             {data.orders.slice(0, 3).map((order) => (
               <Link key={order.id} to={`/orders/${order.id}`} className="mt-3 flex items-center justify-between gap-2 text-xs">
                 <div className="flex min-w-0 items-center gap-2">
                   <StatusBadge status={order.status} />
                   <ServiceBadge type={order.service_type} />
                 </div>
-                <span className="tabular shrink-0 text-slate-500">{money(order.total_cents)}</span>
+                <span className="tabular shrink-0 text-ink-3">{money(order.total_cents)}</span>
               </Link>
             ))}
-            {data.orders.length === 0 && <p className="mt-3 text-xs text-slate-400">暂无订单</p>}
+            {data.orders.length === 0 && <p className="mt-3 text-xs text-ink-3">暂无订单</p>}
           </section>
         </aside>
       </div>

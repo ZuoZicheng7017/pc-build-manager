@@ -130,20 +130,20 @@ export default function Trash() {
 
       {tab === 'orders' && (orders.data?.length ?? 0) > 0 && (
         <div className="space-y-2.5">
-          <p className="text-[11px] text-slate-400">共 {orders.data!.length} 张工单，不会自动清理</p>
+          <p className="text-[11px] text-ink-3">共 {orders.data!.length} 张工单，不会自动清理</p>
           {orders.data!.map((order) => (
             <div key={order.id} className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-semibold text-slate-800">{order.order_no}</span>
+                  <span className="text-sm font-semibold text-ink">{order.order_no}</span>
                   <StatusBadge status={order.status} />
-                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] text-slate-500">已删除</span>
+                  <span className="rounded-full bg-[#e7edf1] px-2 py-0.5 text-[10px] text-ink-3">已删除</span>
                 </div>
-                <p className="mt-1 truncate text-xs text-slate-500">{order.customer_name} · {order.address}</p>
-                <p className="mt-1 text-[10px] text-slate-400">预约 {fmtDateTime(order.appointment_at)} · 删除于 {order.deleted_at ? fmtDateTime(order.deleted_at) : '—'}</p>
+                <p className="mt-1 truncate text-xs text-ink-3">{order.customer_name} · {order.address}</p>
+                <p className="mt-1 text-[10px] text-ink-3">预约 {fmtDateTime(order.appointment_at)} · 删除于 {order.deleted_at ? fmtDateTime(order.deleted_at) : '—'}</p>
               </div>
               <div className="flex items-center gap-2 sm:shrink-0">
-                <span className="tabular mr-2 text-sm font-medium text-slate-700">{money(order.total_cents)}</span>
+                <span className="tabular mr-2 text-sm font-medium text-ink-2">{money(order.total_cents)}</span>
                 <Button size="sm" variant="secondary" onClick={() => restoreOrder(order)}><RotateCcw size={13} /> 恢复</Button>
                 <Button size="sm" variant="ghost" onClick={() => purgeOrder(order)} className="text-rose-500 hover:bg-rose-50"><Trash2 size={13} /> 彻底删除</Button>
               </div>
@@ -156,10 +156,10 @@ export default function Trash() {
         <div className="space-y-2.5">
           {customers.data!.map((customer) => (
             <div key={customer.id} className="card flex items-center gap-3 p-4">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-500">{customer.name.slice(0, 1)}</span>
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#e7edf1] text-xs font-semibold text-ink-3">{customer.name.slice(0, 1)}</span>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-slate-800">{customer.name} <span className="text-xs text-slate-400">{customer.phone}</span></p>
-                <p className="mt-1 truncate text-[11px] text-slate-400">{customer.address || '无地址'} · 删除于 {customer.deleted_at ? fmtDateTime(customer.deleted_at) : '—'}</p>
+                <p className="truncate text-sm font-medium text-ink">{customer.name} <span className="text-xs text-ink-3">{customer.phone}</span></p>
+                <p className="mt-1 truncate text-[11px] text-ink-3">{customer.address || '无地址'} · 删除于 {customer.deleted_at ? fmtDateTime(customer.deleted_at) : '—'}</p>
               </div>
               <Button size="sm" variant="secondary" onClick={() => restoreCustomer(customer)}><RotateCcw size={13} /> 恢复</Button>
               <Button size="sm" variant="ghost" onClick={() => purgeCustomer(customer)} className="text-rose-500 hover:bg-rose-50"><Trash2 size={13} /> 彻底删除</Button>
@@ -173,8 +173,8 @@ export default function Trash() {
           {parts.data!.map((part) => (
             <div key={part.id} className="card flex items-center gap-3 p-4">
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-slate-800">{part.name} <span className="text-xs text-slate-400">{part.brand} {part.model}</span></p>
-                <p className="mt-1 text-[11px] text-slate-400">{part.category} · 库存 {part.stock} · 删除于 {part.deleted_at ? fmtDateTime(part.deleted_at) : '—'}</p>
+                <p className="truncate text-sm font-medium text-ink">{part.name} <span className="text-xs text-ink-3">{part.brand} {part.model}</span></p>
+                <p className="mt-1 text-[11px] text-ink-3">{part.category} · 库存 {part.stock} · 删除于 {part.deleted_at ? fmtDateTime(part.deleted_at) : '—'}</p>
               </div>
               <Button size="sm" variant="secondary" onClick={() => restorePart(part)}><RotateCcw size={13} /> 恢复</Button>
               <Button size="sm" variant="ghost" onClick={() => purgePart(part)} className="text-rose-500 hover:bg-rose-50"><Trash2 size={13} /> 彻底删除</Button>

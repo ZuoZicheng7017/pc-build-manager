@@ -35,8 +35,8 @@ export function FollowUpCard({ order, onUpdated }: { order: OrderDetail; onUpdat
     <section className="card p-4 sm:p-4">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h2 className="flex items-center gap-1.5 text-sm font-semibold text-slate-900"><MessageSquareHeart size={15} className="text-rose-500" /> 售后回访</h2>
-          <p className="mt-0.5 text-xs text-slate-400">{order.follow_up_at ? `上次回访 ${order.follow_up_at}` : '完工 7 天后建议回访一次'}</p>
+          <h2 className="flex items-center gap-1.5 text-sm font-semibold text-ink"><MessageSquareHeart size={15} className="text-rose-500" /> 售后回访</h2>
+          <p className="mt-0.5 text-xs text-ink-3">{order.follow_up_at ? `上次回访 ${order.follow_up_at}` : '完工 7 天后建议回访一次'}</p>
         </div>
         {order.follow_up_at && <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] text-emerald-600">已回访</span>}
       </div>
@@ -44,10 +44,10 @@ export function FollowUpCard({ order, onUpdated }: { order: OrderDetail; onUpdat
       <div className="mt-3 flex items-center gap-1">
         {[1, 2, 3, 4, 5].map((star) => (
           <button key={star} type="button" onClick={() => setRating(star === rating ? 0 : star)} aria-label={`${star} 星`} className="p-0.5">
-            <Star size={18} className={star <= rating ? 'fill-amber-400 text-amber-400' : 'text-slate-200'} />
+            <Star size={18} className={star <= rating ? 'fill-amber-400 text-amber-400' : 'text-[#dbe3e8]'} />
           </button>
         ))}
-        <span className="ml-1 text-[10px] text-slate-400">{rating > 0 ? `${rating} 星` : '未评分'}</span>
+        <span className="ml-1 text-[10px] text-ink-3">{rating > 0 ? `${rating} 星` : '未评分'}</span>
       </div>
 
       <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">

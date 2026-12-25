@@ -70,11 +70,11 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
             {item.type === 'success' && <CheckCircle2 className="mt-0.5 h-4.5 w-4.5 shrink-0 text-emerald-500" size={18} />}
             {item.type === 'error' && <AlertCircle className="mt-0.5 h-4.5 w-4.5 shrink-0 text-rose-500" size={18} />}
             {item.type === 'info' && <Info className="mt-0.5 h-4.5 w-4.5 shrink-0 text-blue-500" size={18} />}
-            <p className="flex-1 text-sm leading-relaxed text-slate-700">{item.message}</p>
+            <p className="flex-1 text-sm leading-relaxed text-ink-2">{item.message}</p>
             <button
               type="button"
               onClick={() => setToasts((prev) => prev.filter((t) => t.id !== item.id))}
-              className="rounded-md p-0.5 text-slate-300 transition hover:bg-slate-100 hover:text-slate-500"
+              className="rounded-md p-0.5 text-[#c8d5dd] transition hover:bg-[#e7edf1] hover:text-ink-3"
               aria-label="关闭提示"
             >
               <X size={15} />

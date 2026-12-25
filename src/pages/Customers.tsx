@@ -91,7 +91,7 @@ export default function Customers() {
           <Select value={sort} onChange={(e) => setSort(e.target.value as SortKey)} className="h-10 w-auto py-0 text-xs">
             {Object.entries(SORT_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
           </Select>
-          <span className="hidden shrink-0 text-[11px] text-slate-400 sm:block">{sorted.length} 位</span>
+          <span className="hidden shrink-0 text-[11px] text-ink-3 sm:block">{sorted.length} 位</span>
         </div>
       </div>
 
@@ -118,46 +118,46 @@ export default function Customers() {
                 <Avatar name={customer.name} size="lg" color={customer.level === 'vip' ? '#b45309' : customer.level === 'key' ? '#1199c4' : '#64748b'} />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="truncate text-[15px] font-semibold text-slate-900">{customer.name}</span>
+                    <span className="truncate text-[15px] font-semibold text-ink">{customer.name}</span>
                     <CustomerLevelBadge level={customer.level} />
                   </div>
-                  <p className="mt-1 text-xs text-slate-500">{customer.phone || '未填电话'}</p>
-                  <p className="mt-0.5 text-[11px] text-slate-400">{customer.wechat ? `微信 ${customer.wechat}` : customer.source || '—'}</p>
+                  <p className="mt-1 text-xs text-ink-3">{customer.phone || '未填电话'}</p>
+                  <p className="mt-0.5 text-[11px] text-ink-3">{customer.wechat ? `微信 ${customer.wechat}` : customer.source || '—'}</p>
                 </div>
                 <button
                   type="button"
                   onClick={(e) => { e.preventDefault(); e.stopPropagation(); setEditing(customer); setFormOpen(true) }}
-                  className="relative z-10 flex h-8 w-8 items-center justify-center rounded-md text-slate-300 opacity-0 transition hover:bg-slate-100 hover:text-slate-600 focus-visible:opacity-100 group-hover:opacity-100"
+                  className="relative z-10 flex h-8 w-8 items-center justify-center rounded-md text-[#c8d5dd] opacity-0 transition hover:bg-[#e7edf1] hover:text-ink-2 focus-visible:opacity-100 group-hover:opacity-100"
                   aria-label="编辑客户"
                 >
                   <Pencil size={14} />
                 </button>
-                <ChevronRight size={16} className="mt-1 shrink-0 text-slate-200 transition group-hover:text-brand-400" />
+                <ChevronRight size={16} className="mt-1 shrink-0 text-[#dbe3e8] transition group-hover:text-brand-400" />
               </div>
 
-              <p className="relative mt-3 flex items-start gap-1.5 text-xs leading-relaxed text-slate-500">
-                <MapPin size={13} className="mt-0.5 shrink-0 text-slate-300" />
+              <p className="relative mt-3 flex items-start gap-1.5 text-xs leading-relaxed text-ink-3">
+                <MapPin size={13} className="mt-0.5 shrink-0 text-[#c8d5dd]" />
                 <span className="line-clamp-1">{customer.address || '未填写地址'}</span>
               </p>
 
               <div className="relative mt-3 flex flex-wrap gap-1.5">
-                {customer.district && <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] text-slate-500">{customer.district}</span>}
-                {customer.source && <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] text-slate-500">{customer.source}</span>}
+                {customer.district && <span className="rounded-full bg-[#e7edf1] px-2 py-0.5 text-[10px] text-ink-3">{customer.district}</span>}
+                {customer.source && <span className="rounded-full bg-[#e7edf1] px-2 py-0.5 text-[10px] text-ink-3">{customer.source}</span>}
                 {customer.tags?.split(',').filter(Boolean).slice(0, 2).map((tag) => <span key={tag} className="rounded-full bg-brand-50 px-2 py-0.5 text-[10px] text-brand-600">#{tag.trim()}</span>)}
               </div>
 
-              <div className="relative mt-3 grid grid-cols-3 gap-2 border-t border-slate-100 pt-3">
+              <div className="relative mt-3 grid grid-cols-3 gap-2 border-t border-line-2 pt-3">
                 <div>
-                  <p className="text-[10px] text-slate-400">工单</p>
-                  <p className="tabular mt-0.5 text-sm font-semibold text-slate-800">{customer.order_count ?? 0}</p>
+                  <p className="text-[10px] text-ink-3">工单</p>
+                  <p className="tabular mt-0.5 text-sm font-semibold text-ink">{customer.order_count ?? 0}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] text-slate-400">累计消费</p>
-                  <p className="tabular mt-0.5 text-sm font-semibold text-slate-800">{money(customer.total_spent_cents)}</p>
+                  <p className="text-[10px] text-ink-3">累计消费</p>
+                  <p className="tabular mt-0.5 text-sm font-semibold text-ink">{money(customer.total_spent_cents)}</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-[10px] text-slate-400">最近</p>
-                  <p className="mt-0.5 text-[11px] text-slate-500">{customer.last_order_at ? relativeTime(customer.last_order_at) : '—'}</p>
+                  <p className="text-[10px] text-ink-3">最近</p>
+                  <p className="mt-0.5 text-[11px] text-ink-3">{customer.last_order_at ? relativeTime(customer.last_order_at) : '—'}</p>
                 </div>
               </div>
             </div>

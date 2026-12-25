@@ -80,7 +80,7 @@ export function SignaturePad({ onSave, saving }: { onSave: (blob: Blob) => void;
 
   return (
     <div>
-      <div className="rounded-md border-2 border-dashed border-slate-200 bg-white p-1">
+      <div className="rounded-md border-2 border-dashed border-line bg-white p-1">
         <canvas
           ref={canvasRef}
           className="h-40 w-full touch-none rounded-md bg-white"
@@ -90,7 +90,7 @@ export function SignaturePad({ onSave, saving }: { onSave: (blob: Blob) => void;
           onPointerCancel={end}
         />
       </div>
-      <p className="mt-2 flex items-center gap-1 text-[10px] text-slate-400"><PenLine size={11} /> 请客户在框内手写签名，确认已验收装机服务。</p>
+      <p className="mt-2 flex items-center gap-1 text-[10px] text-ink-3"><PenLine size={11} /> 请客户在框内手写签名，确认已验收装机服务。</p>
       <div className="mt-3 flex justify-between">
         <Button size="sm" variant="ghost" onClick={clear}><Eraser size={13} /> 清空</Button>
         <Button size="sm" onClick={save} loading={saving} disabled={!hasInk}>保存签名</Button>
