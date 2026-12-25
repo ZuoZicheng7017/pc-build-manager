@@ -102,6 +102,13 @@ function listOrders(ctx: Ctx): void {
   const customerId = queryInt(url, 'customerId', 0)
   const from = queryStr(url, 'from')
   const to = queryStr(url, 'to')
+  const sort = queryStr(url, 'sort')
+  const orderBy = {
+    appointment_asc: 'o.appointment_at ASC, o.id ASC',
+    total_desc: 'o.total_cents DESC, o.id DESC',
+    created_desc: 'o.created_at DESC, o.id DESC',
+    appointment_desc: 'o.appointment_at DESC, o.id DESC',
+  }[sort] ?? 'o.appointment_at DESC, o.id DESC'
 
   const where: string[] = ['1 = 1']
   const params: (string | number)[] = []
@@ -156,7 +163,7 @@ function listOrders(ctx: Ctx): void {
     LEFT JOIN staff s ON s.id = o.staff_id
     LEFT JOIN templates t ON t.id = o.template_id
     WHERE ${whereSql}
-    ORDER BY o.appointment_at DESC, o.id DESC
+    ORDER BY ${orderBy}
     LIMIT ? OFFSET ?
   `).all(...params, pageSize, (page - 1) * pageSize)
 

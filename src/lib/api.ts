@@ -71,6 +71,7 @@ export interface OrderQuery {
   customerId?: number
   from?: string
   to?: string
+  sort?: string
   page?: number
   pageSize?: number
 }

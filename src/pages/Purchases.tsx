@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Banknote, CheckCircle2, PackageCheck, Plus, ReceiptText, Trash2, Truck, XCircle } from 'lucide-react'
+import { Banknote, CheckCircle2, Download, PackageCheck, Plus, ReceiptText, Trash2, Truck, XCircle } from 'lucide-react'
 import type { Part, PaymentMethod, PurchaseOrder, PurchaseOrderItem, PurchaseSummary } from '../../shared/types'
 import { PAYMENT_METHOD_LABELS, PAYMENT_METHODS } from '../../shared/types'
 import { api, errorMessage } from '../lib/api'
 import { useApi, useDebounced, useDocTitle } from '../lib/hooks'
 import { money, moneyInput, parseMoney } from '../lib/format'
+import { downloadCsv } from '../lib/export'
 import { useFeedback } from '../lib/feedback'
 import { Badge, Button, EmptyState, ErrorBlock, Field, Input, ListSkeleton, Modal, PageHeader, SearchInput, Select, Tabs, Textarea } from '../components/ui'
 import { PaymentBadge } from '../components/badges'
@@ -219,6 +220,22 @@ export default function Purchases() {
     if (editorOpen && draftItems.length === 0) setDraftItems([emptyItem()])
   }, [editorOpen, draftItems.length])
 
+  const exportCsv = () => {
+    downloadCsv('采购单', [
+      { label: '采购单号', value: (r) => r.po_no },
+      { label: '供应商', value: (r) => r.supplier },
+      { label: '状态', value: (r) => STATUS_LABEL[r.status] ?? r.status },
+      { label: '预计到货', value: (r) => r.expected_at?.replace('T', ' ').slice(0, 16) },
+      { label: '采购金额(元)', value: (r) => moneyInput(r.total_cents) },
+      { label: '已付款(元)', value: (r) => moneyInput(r.paid_cents) },
+      { label: '未付(元)', value: (r) => moneyInput(Math.max(0, r.total_cents - r.paid_cents)) },
+      { label: '付款状态', value: (r) => r.payment_status },
+      { label: '配件明细', value: (r) => r.part_summary },
+      { label: '备注', value: (r) => r.note },
+    ], list ?? [])
+    toast(`已导出 ${list?.length ?? 0} 张采购单`)
+  }
+
   const supplierOptions = useMemo(
     () => (summary?.suppliers ?? []).map((s) => s.supplier).filter(Boolean),
     [summary],
@@ -229,7 +246,14 @@ export default function Purchases() {
       <PageHeader
         title="采购管理"
         description="向供应商下单、到货入库、付款对账；到货可自动带出配件成本"
-        actions={<Button onClick={openCreate}><Plus size={15} /> 新建采购单</Button>}
+        actions={
+          <>
+            <Button variant="secondary" onClick={exportCsv} disabled={!list?.length}>
+              <Download size={15} /> 导出 CSV
+            </Button>
+            <Button onClick={openCreate}><Plus size={15} /> 新建采购单</Button>
+          </>
+        }
       />
 
       <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">

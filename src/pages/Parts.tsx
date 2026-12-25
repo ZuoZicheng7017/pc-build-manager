@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
-import { AlertTriangle, Boxes, Cpu, History, PackagePlus, Pencil, Plus, Search, Trash2, Wallet } from 'lucide-react'
+import { AlertTriangle, Boxes, CheckSquare, Cpu, Download, History, PackagePlus, Pencil, Plus, Search, Square, Trash2, Wallet, X } from 'lucide-react'
 import type { Part, StockMovement } from '../../shared/types'
 import { PART_CATEGORIES } from '../../shared/types'
 import { api, errorMessage, type PartPayload } from '../lib/api'
 import { useApi, useDocTitle } from '../lib/hooks'
 import { fmtDateTime, marginPercent, money, moneyInput, parseMoney } from '../lib/format'
+import { downloadCsv } from '../lib/export'
 import { useFeedback } from '../lib/feedback'
 import {
   Badge, Button, EmptyState, ErrorBlock, Field, Input, ListSkeleton, LoadingBlock, Modal, PageHeader, SearchInput, Select, StatCard, Tabs, Textarea,
@@ -46,6 +47,10 @@ export default function Parts() {
   const [q, setQ] = useState('')
   const [category, setCategory] = useState('全部')
   const [lowStock, setLowStock] = useState(false)
+  const [sort, setSort] = useState('default')
+  const [selectMode, setSelectMode] = useState(false)
+  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set())
+  const [batchBusy, setBatchBusy] = useState(false)
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState<Part | null>(null)
   const [form, setForm] = useState<PartForm>({ ...emptyForm })
@@ -85,8 +90,14 @@ export default function Parts() {
         if (!haystack.includes(keyword)) return false
       }
       return true
+    }).sort((a, b) => {
+      if (sort === 'name') return a.name.localeCompare(b.name, 'zh-CN')
+      if (sort === 'sale_desc') return b.sale_cents - a.sale_cents
+      if (sort === 'margin_desc') return marginPercent(b.cost_cents, b.sale_cents) - marginPercent(a.cost_cents, a.sale_cents)
+      if (sort === 'stock_asc') return a.stock - b.stock
+      return 0
     })
-  }, [parts, q, category, lowStock])
+  }, [parts, q, category, lowStock, sort])
 
   const stats = useMemo(() => {
     const list = parts ?? []
@@ -180,6 +191,49 @@ export default function Parts() {
     }
   }
 
+  const exportCsv = () => {
+    downloadCsv('配件库', [
+      { label: '名称', value: (p) => p.name },
+      { label: '分类', value: (p) => p.category },
+      { label: '品牌', value: (p) => p.brand },
+      { label: '型号', value: (p) => p.model },
+      { label: '规格', value: (p) => p.spec },
+      { label: '成本价(元)', value: (p) => moneyInput(p.cost_cents) },
+      { label: '售价(元)', value: (p) => moneyInput(p.sale_cents) },
+      { label: '毛利率(%)', value: (p) => marginPercent(p.cost_cents, p.sale_cents) },
+      { label: '库存', value: (p) => p.stock },
+      { label: '预警值', value: (p) => p.min_stock },
+      { label: '供应商', value: (p) => p.supplier },
+      { label: '状态', value: (p) => p.status === 'active' ? '在售' : '停用' },
+    ], filtered)
+    toast(`已导出 ${filtered.length} 项配件`)
+  }
+
+  const batchRemove = async () => {
+    const ids = [...selectedIds]
+    if (!ids.length) return
+    const ok = await confirm({
+      title: `批量移入回收站 ${ids.length} 项配件？`,
+      message: '配件会从配件库移除，保留价格与库存流水，可在回收站恢复。',
+      confirmText: '批量移入回收站',
+      danger: true,
+    })
+    if (!ok) return
+    setBatchBusy(true)
+    let done = 0
+    const failed: string[] = []
+    for (const id of ids) {
+      try { await api.parts.remove(id); done++ }
+      catch (err) { failed.push(errorMessage(err)) }
+    }
+    setBatchBusy(false)
+    if (failed.length) toast(`成功 ${done} 项，失败 ${failed.length} 项：${failed[0]}`, 'error')
+    else toast(`已移入回收站 ${done} 项配件`)
+    setSelectedIds(new Set())
+    setSelectMode(false)
+    reload()
+  }
+
   const remove = async (part: Part) => {
     const ok = await confirm({
       title: `删除配件「${part.name}」？`,
@@ -202,7 +256,14 @@ export default function Parts() {
       <PageHeader
         title="配件库"
         description="管理配件档案、库存与售价；调价会自动留痕"
-        actions={<Button onClick={() => { setEditing(null); setOpen(true) }}><Plus size={16} /> 新增配件</Button>}
+        actions={
+          <>
+            <Button variant="secondary" onClick={exportCsv} disabled={!filtered.length}>
+              <Download size={15} /> 导出 CSV
+            </Button>
+            <Button onClick={() => { setEditing(null); setOpen(true) }}><Plus size={16} /> 新增配件</Button>
+          </>
+        }
       />
 
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -230,6 +291,22 @@ export default function Parts() {
           >
             <AlertTriangle size={14} /> 仅看低库存
           </button>
+          <Select value={sort} onChange={(e) => setSort(e.target.value)} className="h-10 w-auto py-0 text-xs">
+            <option value="default">默认排序</option>
+            <option value="name">按名称</option>
+            <option value="sale_desc">按售价从高到低</option>
+            <option value="margin_desc">按毛利率从高到低</option>
+            <option value="stock_asc">按库存从低到高</option>
+          </Select>
+          <Button
+            variant={selectMode ? 'soft' : 'ghost'}
+            size="sm"
+            onClick={() => { setSelectMode((v) => !v); setSelectedIds(new Set()) }}
+            className="h-10"
+          >
+            {selectMode ? <CheckSquare size={15} /> : <Square size={15} />}
+            {selectMode ? '退出选择' : '批量选择'}
+          </Button>
           <span className="text-[11px] text-slate-400 sm:ml-auto">{filtered.length} / {parts?.length ?? 0} 项</span>
         </div>
       </div>
@@ -255,6 +332,7 @@ export default function Parts() {
               <table className="w-full min-w-[820px] text-left text-xs">
                 <thead className="border-b border-slate-100 bg-slate-50/70 text-[10px] uppercase tracking-wider text-slate-400">
                   <tr>
+                    {selectMode && <th className="w-10 px-3 py-3" />}
                     <th className="px-4 py-3 font-medium">配件</th>
                     <th className="px-3 py-3 font-medium">分类</th>
                     <th className="px-3 py-3 text-right font-medium">成本价</th>
@@ -270,7 +348,22 @@ export default function Parts() {
                     const margin = marginPercent(part.cost_cents, part.sale_cents)
                     const low = part.stock <= part.min_stock
                     return (
-                      <tr key={part.id} className="transition hover:bg-slate-50/60">
+                      <tr key={part.id} className={`transition hover:bg-slate-50/60 ${selectedIds.has(part.id) ? 'bg-brand-50/50' : ''}`}>
+                        {selectMode && (
+                          <td className="px-3 py-3">
+                            <input
+                              type="checkbox"
+                              checked={selectedIds.has(part.id)}
+                              onChange={() => setSelectedIds((prev) => {
+                                const next = new Set(prev)
+                                if (next.has(part.id)) next.delete(part.id); else next.add(part.id)
+                                return next
+                              })}
+                              aria-label={`选择 ${part.name}`}
+                              className="h-4 w-4 cursor-pointer rounded border-slate-300 accent-brand-600"
+                            />
+                          </td>
+                        )}
                         <td className="px-4 py-3">
                           <p className="font-medium text-slate-800">{part.name}</p>
                           <p className="mt-0.5 text-[10px] text-slate-400">{[part.brand, part.model, part.spec].filter(Boolean).join(' · ') || '—'}</p>
@@ -307,9 +400,22 @@ export default function Parts() {
               const margin = marginPercent(part.cost_cents, part.sale_cents)
               const low = part.stock <= part.min_stock
               return (
-                <div key={part.id} className="card p-4">
+                <div key={part.id} className={`card p-4 ${selectedIds.has(part.id) ? 'border-brand-300 ring-2 ring-brand-100' : ''}`}>
                   <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
+                    {selectMode && (
+                      <input
+                        type="checkbox"
+                        checked={selectedIds.has(part.id)}
+                        onChange={() => setSelectedIds((prev) => {
+                          const next = new Set(prev)
+                          if (next.has(part.id)) next.delete(part.id); else next.add(part.id)
+                          return next
+                        })}
+                        aria-label={`选择 ${part.name}`}
+                        className="mt-1 h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300 accent-brand-600"
+                      />
+                    )}
+                    <div className="min-w-0 flex-1">
                       <p className="text-[13px] font-semibold text-slate-900">{part.name}</p>
                       <p className="mt-0.5 line-clamp-1 text-[11px] text-slate-400">{[part.brand, part.model, part.spec].filter(Boolean).join(' · ') || '—'}</p>
                     </div>
@@ -334,6 +440,19 @@ export default function Parts() {
             })}
           </div>
         </>
+      )}
+
+      {selectMode && (
+        <div className="fixed inset-x-0 bottom-20 z-30 mx-auto max-w-3xl px-4 lg:bottom-6">
+          <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-xl backdrop-blur-md">
+            <span className="text-xs font-medium text-slate-700">已选 {selectedIds.size} 项</span>
+            <button type="button" onClick={() => setSelectedIds(new Set(filtered.map((p) => p.id)))} className="text-xs font-medium text-brand-600 hover:text-brand-700">全选当前结果</button>
+            <div className="ml-auto flex items-center gap-2">
+              <Button size="sm" variant="danger" disabled={!selectedIds.size} loading={batchBusy} onClick={batchRemove}>批量移入回收站</Button>
+              <button type="button" onClick={() => { setSelectMode(false); setSelectedIds(new Set()) }} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100" aria-label="退出选择"><X size={16} /></button>
+            </div>
+          </div>
+        </div>
       )}
 
       <Modal
