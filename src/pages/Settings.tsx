@@ -5,14 +5,14 @@ import { api, errorMessage, type SystemInfo } from '../lib/api'
 import { useApi, useDocTitle } from '../lib/hooks'
 import { formatBytes, moneyInput, parseMoney } from '../lib/format'
 import { useFeedback } from '../lib/feedback'
-import { Button, ErrorBlock, Field, Input, LoadingBlock, PageHeader, Select } from '../components/ui'
+import { Button, ErrorBlock, Field, Input, LoadingBlock, Modal, PageHeader, Select } from '../components/ui'
 
 export default function SettingsPage() {
   useDocTitle('设置')
   const { toast, confirm } = useFeedback()
   const { data: settings, loading, error, reload } = useApi<Settings>(() => api.settings.get(), [])
   const { data: info, loading: infoLoading, reload: reloadInfo } = useApi<SystemInfo>(() => api.settings.systemInfo(), [])
-  const { data: auth } = useApi(() => api.auth.status(), [])
+  const { data: auth, reload: reloadAuth } = useApi(() => api.auth.status(), [])
   const { data: accounts, reload: reloadAccounts } = useApi<Account[]>(
     () => (auth?.account?.is_admin ? api.accounts.list() : Promise.resolve([])),
     [auth?.account?.is_admin],
@@ -22,10 +22,15 @@ export default function SettingsPage() {
     [auth?.account?.is_admin],
   )
   const [newUsername, setNewUsername] = useState('')
+  const [newNickname, setNewNickname] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [newRole, setNewRole] = useState<AccountRole>('owner')
   const [newStaffId, setNewStaffId] = useState(0)
   const [accountSaving, setAccountSaving] = useState(false)
+  const [editingAccount, setEditingAccount] = useState<Account | null>(null)
+  const [editUsername, setEditUsername] = useState('')
+  const [editNickname, setEditNickname] = useState('')
+  const [editSaving, setEditSaving] = useState(false)
   const [form, setForm] = useState({
     shop_name: '', shop_phone: '', shop_address: '', travel: '', labor: '', warranty: '',
     auto_backup_enabled: true, auto_backup_retention: '7', ui_mode: 'full' as 'full' | 'service',
@@ -50,9 +55,10 @@ export default function SettingsPage() {
     }
     setAccountSaving(true)
     try {
-      await api.accounts.create(newUsername.trim(), newPassword, newRole, newRole === 'engineer' ? newStaffId : 0)
+      await api.accounts.create(newUsername.trim(), newPassword, newRole, newRole === 'engineer' ? newStaffId : 0, newNickname.trim())
       toast(newRole === 'engineer' ? '员工账户已创建，仅能查看被指派的工单' : '账户已创建，可用新账户登录')
       setNewUsername('')
+      setNewNickname('')
       setNewPassword('')
       setNewRole('owner')
       setNewStaffId(0)
@@ -64,15 +70,31 @@ export default function SettingsPage() {
     }
   }
 
-  const renameAccount = async (account: Account) => {
-    const username = window.prompt(`修改「${account.username}」的用户名`, account.username)
-    if (!username || username.trim() === account.username) return
+  const openEditAccount = (account: Account) => {
+    setEditingAccount(account)
+    setEditUsername(account.username)
+    setEditNickname(account.nickname)
+  }
+
+  const saveEditAccount = async () => {
+    if (!editingAccount) return
+    const isSelf = editingAccount.id === auth?.account?.id
+    const username = isSelf ? editingAccount.username : editUsername.trim()
+    if (username.length < 2) { toast('用户名至少 2 个字符', 'error'); return }
+    setEditSaving(true)
     try {
-      await api.accounts.rename(account.id, username.trim())
-      toast('用户名已修改')
+      await api.accounts.rename(editingAccount.id, username, editNickname.trim())
+      toast('账户资料已更新')
+      setEditingAccount(null)
       reloadAccounts()
+      if (isSelf) {
+        reloadAuth()
+        window.dispatchEvent(new CustomEvent('account-updated'))
+      }
     } catch (err) {
       toast(errorMessage(err), 'error')
+    } finally {
+      setEditSaving(false)
     }
   }
 
@@ -102,6 +124,12 @@ export default function SettingsPage() {
       toast(errorMessage(err), 'error')
     }
   }
+
+  useEffect(() => {
+    const onAccountUpdated = () => reloadAuth()
+    window.addEventListener('account-updated', onAccountUpdated)
+    return () => window.removeEventListener('account-updated', onAccountUpdated)
+  }, [reloadAuth])
 
   useEffect(() => {
     if (!settings) return
@@ -465,9 +493,10 @@ export default function SettingsPage() {
               <div className="space-y-1.5">
                 {accounts?.map((account) => (
                   <div key={account.id} className="flex flex-wrap items-center gap-2.5 rounded-xl border border-slate-100 px-3 py-2.5">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 text-[11px] font-semibold text-slate-600">{account.username.slice(0, 1)}</span>
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 text-[11px] font-semibold text-slate-600">{(account.nickname || account.username).slice(0, 1)}</span>
                     <span className="min-w-0 flex-1 text-xs font-medium text-slate-700">
-                      {account.username}
+                      {account.nickname || account.username}
+                      {account.nickname && <span className="ml-1.5 text-[10px] font-normal text-slate-400">@{account.username}</span>}
                       {account.role === 'engineer' && (
                         <span className="ml-1.5 text-[10px] font-normal text-slate-400">
                           员工{account.staff_name ? ` · ${account.staff_name}` : ''}
@@ -478,7 +507,7 @@ export default function SettingsPage() {
                     {account.role === 'engineer' && <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[9px] text-amber-600">仅限指派工单</span>}
                     <span className={`rounded-full px-2 py-0.5 text-[9px] ${account.status === 'active' ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-400'}`}>{account.status === 'active' ? '启用' : '停用'}</span>
                     <button type="button" onClick={async () => {
-                      const password = window.prompt(`重置「${account.username}」的密码（至少 6 位）`)
+                      const password = window.prompt(`重置「${account.nickname || account.username}」的密码（至少 6 位）`)
                       if (!password) return
                       try {
                         await api.accounts.resetPassword(account.id, password)
@@ -487,9 +516,9 @@ export default function SettingsPage() {
                         toast(errorMessage(err), 'error')
                       }
                     }} className="text-[10px] text-slate-400 hover:text-brand-600">改密</button>
+                    <button type="button" onClick={() => openEditAccount(account)} className="text-[10px] text-slate-400 hover:text-brand-600">编辑资料</button>
                     {account.id !== auth.account?.id && (
                       <>
-                        <button type="button" onClick={() => renameAccount(account)} className="text-[10px] text-slate-400 hover:text-brand-600">改名</button>
                         <button type="button" onClick={() => toggleAccount(account)} className="text-[10px] text-slate-400 hover:text-rose-500">{account.status === 'active' ? '停用' : '启用'}</button>
                         {account.is_admin === 0 && <button type="button" onClick={() => removeAccount(account)} className="text-[10px] text-slate-300 hover:text-rose-600">删除</button>}
                       </>
@@ -498,27 +527,28 @@ export default function SettingsPage() {
                 ))}
               </div>
 
-              <div className="mt-4 grid grid-cols-1 gap-2 border-t border-slate-100 pt-4 sm:grid-cols-[1fr_1fr_auto]">
-                <Field label="新账户用户名"><Input value={newUsername} onChange={(e) => setNewUsername(e.target.value)} placeholder="例如：小李" /></Field>
-                <Field label="初始密码"><Input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="至少 6 位" /></Field>
-                <div className="grid grid-cols-2 gap-2 sm:flex sm:items-end">
-                  <Field label="账户类型">
+              <div className="mt-4 space-y-2 border-t border-slate-100 pt-4">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                  <Field label="新账户用户名"><Input value={newUsername} onChange={(e) => setNewUsername(e.target.value)} placeholder="例如：xiaoli" /></Field>
+                  <Field label="显示昵称（选填）"><Input value={newNickname} onChange={(e) => setNewNickname(e.target.value)} maxLength={24} placeholder="例如：小李" /></Field>
+                  <Field label="初始密码"><Input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="至少 6 位" /></Field>
+                </div>
+                <div className="flex flex-wrap items-end gap-2">
+                  <Field label="账户类型" className="min-w-[140px] flex-1">
                     <Select value={newRole} onChange={(e) => setNewRole(e.target.value as AccountRole)} className="h-10 py-0 text-xs">
                       <option value="owner">独立主账户</option>
                       <option value="engineer">员工账户</option>
                     </Select>
                   </Field>
                   {newRole === 'engineer' && (
-                    <Field label="绑定员工">
+                    <Field label="绑定员工" className="min-w-[140px] flex-1">
                       <Select value={newStaffId} onChange={(e) => setNewStaffId(Number(e.target.value))} className="h-10 py-0 text-xs">
                         <option value={0}>请选择</option>
                         {staffList?.filter((s) => s.status === 'active').map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
                       </Select>
                     </Field>
                   )}
-                  <div className={newRole === 'engineer' ? 'col-span-2 flex items-end sm:col-span-1' : 'flex items-end'}>
-                    <Button onClick={addAccount} loading={accountSaving} className="w-full sm:w-auto"><UserPlus size={14} /> 创建账户</Button>
-                  </div>
+                  <Button onClick={addAccount} loading={accountSaving} className="w-full sm:w-auto"><UserPlus size={14} /> 创建账户</Button>
                 </div>
               </div>
               <p className="mt-2 text-[10px] leading-relaxed text-slate-400">
@@ -542,7 +572,7 @@ export default function SettingsPage() {
             </p>
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 px-3.5 py-3">
               <p className="text-[11px] text-slate-500">
-                当前登录：{auth?.account?.username || '未登录'}。每个账户的数据完全独立。
+                当前登录：{auth?.account ? `${auth.account.nickname || auth.account.username}（@${auth.account.username}）` : '未登录'}。可在右上角头像菜单中修改昵称与密码。
               </p>
               <button type="button" onClick={async () => { await api.auth.logout(); window.location.reload() }} className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] text-slate-600 hover:bg-slate-100">退出登录</button>
             </div>
@@ -590,6 +620,34 @@ export default function SettingsPage() {
           </section>
         </aside>
       </div>
+
+      <Modal
+        open={Boolean(editingAccount)}
+        onClose={() => setEditingAccount(null)}
+        title="编辑账户资料"
+        description="登录用户名与显示昵称相互独立；昵称留空时显示用户名"
+        size="sm"
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setEditingAccount(null)}>取消</Button>
+            <Button onClick={saveEditAccount} loading={editSaving}>保存修改</Button>
+          </>
+        }
+      >
+        <div className="space-y-3">
+          <Field label="登录用户名" hint={editingAccount?.id === auth?.account?.id ? '主账户不能修改自己的登录用户名' : undefined}>
+            <Input
+              value={editUsername}
+              onChange={(e) => setEditUsername(e.target.value)}
+              readOnly={editingAccount?.id === auth?.account?.id}
+              className={editingAccount?.id === auth?.account?.id ? 'bg-slate-50 text-slate-500' : ''}
+            />
+          </Field>
+          <Field label="显示昵称" hint="最多 24 个字符，留空时界面显示用户名">
+            <Input value={editNickname} onChange={(e) => setEditNickname(e.target.value)} maxLength={24} placeholder="例如：小李" />
+          </Field>
+        </div>
+      </Modal>
     </div>
   )
 }
