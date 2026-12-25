@@ -84,8 +84,8 @@ export default function Dashboard() {
         <StatCard label="本月毛利" value={compactMoney(stats.monthProfitCents)} hint={`毛利率约 ${margin}%`} tone="blue" icon={<Wallet size={16} />} />
       </div>
 
-      <div className="mt-3 grid grid-cols-1 gap-3 xl:grid-cols-3">
-        <div className="space-y-3 xl:col-span-2 2xl:grid 2xl:grid-cols-2 2xl:items-start 2xl:gap-3 2xl:space-y-0">
+      <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_290px] 2xl:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="space-y-4 2xl:grid 2xl:grid-cols-2 2xl:items-start 2xl:gap-4 2xl:space-y-0">
           <CardSection
             title="今日日程"
             description={`${currentDateLabel()} · 共 ${todaySchedule.length} 单`}
@@ -104,11 +104,11 @@ export default function Dashboard() {
             ) : (
               <div className="divide-y divide-[#eff3f6]">
                 {todaySchedule.map((order) => (
-                  <Link key={order.id} to={`/orders/${order.id}`} className="group flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-[#f5f8fa]">
-                    <span className="tabular shrink-0 rounded-md bg-brand-50 px-2 py-0.5 text-[12px] font-semibold text-brand-700">{fmtTime(order.appointment_at)}</span>
+                  <Link key={order.id} to={`/orders/${order.id}`} className="group relative flex items-center gap-3 px-4 py-3 transition-colors hover:bg-brand-50/40 before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:origin-top before:scale-y-0 before:bg-brand-600 before:transition-transform before:duration-300 hover:before:scale-y-100">
+                    <span className="tabular shrink-0 rounded-md bg-brand-50 px-2 py-0.5 text-[12.5px] font-semibold text-brand-700">{fmtTime(order.appointment_at)}</span>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-[13px] font-medium text-[#1f2a30]">{order.customer_name}</span>
+                        <span className="text-[15px] font-semibold text-[#1f2a30]">{order.customer_name}</span>
                         <StatusBadge status={order.status} />
                         {order.priority === 'urgent' && <span className="rounded-md border border-rose-200 bg-rose-50 px-1.5 py-px text-[10px] font-medium text-rose-700">加急</span>}
                       </div>
@@ -119,7 +119,7 @@ export default function Dashboard() {
                       </p>
                     </div>
                     <div className="hidden shrink-0 text-right sm:block">
-                      <span className="tabular text-[13px] font-semibold text-[#1f2a30]">{money(order.total_cents)}</span>
+                      <span className="tabular text-[15px] font-bold text-[#1f2a30]">{money(order.total_cents)}</span>
                       <span className="block text-[10px] text-[#93a2ac]">{order.staff_name || weekdayCN(order.appointment_at)}</span>
                     </div>
                     <ArrowUpRight size={14} className="shrink-0 text-[#c8d5dd] transition-colors group-hover:text-brand-600" />
@@ -233,7 +233,7 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <div className="space-y-3">
+        <div className="space-y-4">
           <CardSection
             title="待办提醒"
             action={<span className="rounded-md border border-[#e6ecf0] bg-[#f5f8fa] px-1.5 py-px text-[10px] font-medium text-[#93a2ac]">{reminders.length}</span>}

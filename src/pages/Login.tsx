@@ -63,23 +63,23 @@ export default function Login({ onSuccess }: { onSuccess: () => void }) {
   return (
     <div className="relative flex min-h-dvh items-center justify-center bg-[#eef2f5] px-4 py-8">
       <div className="pointer-events-none absolute inset-0 bg-cover bg-center" style={{ backgroundImage: "url('/login-bg.jpg')" }} />
-      <div className="pointer-events-none absolute inset-0 bg-[#eef1f6]/62" />
-      <div className="relative w-full max-w-[380px]">
-        <div className="overflow-hidden rounded-lg border border-[#e6ecf0] bg-white shadow-[0_6px_24px_rgba(18,24,36,0.08)]">
+      <div className="pointer-events-none absolute inset-0 bg-[#eef2f5]/60" />
+      <div className="relative w-full max-w-[390px]">
+        <div className="overflow-hidden rounded-xl border border-line bg-white shadow-[var(--shadow-2)]">
           <div className="h-[3px] bg-brand-600" />
           <div className="flex items-center gap-3 border-b border-[#eff3f6] px-5 py-4">
             {brand?.avatarUrl ? (
-              <UserAvatar name={displayName} src={brand.avatarUrl} size="lg" className="h-11 w-11 rounded-md" />
+              <UserAvatar name={displayName} src={brand.avatarUrl} size="lg" className="h-11 w-11 rounded-lg" />
             ) : (
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-brand-600 text-white">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-white">
                 <Cpu size={20} strokeWidth={2} />
               </span>
             )}
             <div className="min-w-0">
-              <h1 className="truncate text-[16px] font-semibold text-[#1f2a30]">
+              <h1 className="truncate text-[18px] font-bold text-[#1f2a30]">
                 {brand?.nickname || brand?.username ? displayName : '装机管家'}
               </h1>
-              <p className="mt-0.5 truncate text-[11px] text-[#93a2ac]">
+              <p className="mt-0.5 truncate text-[12px] text-[#93a2ac]">
                 {brand?.username ? `@${brand.username} · 登录以继续` : 'PC Build Manager · 本地数据独立'}
               </p>
             </div>
