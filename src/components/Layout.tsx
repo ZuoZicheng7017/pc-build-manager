@@ -84,16 +84,16 @@ function Brand({ compact = false, avatarUrl = '', name = '' }: { compact?: boole
   return (
     <Link to="/" className="flex items-center gap-2.5">
       {avatarUrl ? (
-        <UserAvatar name={name} src={avatarUrl} size="sm" className="h-9 w-9 shadow-lg shadow-brand-900/30" />
+        <UserAvatar name={name} src={avatarUrl} size="sm" className="h-9 w-9 shadow-sm ring-2 ring-white" />
       ) : (
-        <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-400 via-brand-500 to-brand-700 text-white shadow-lg shadow-brand-900/30">
+        <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm shadow-brand-600/20">
           <Cpu size={18} strokeWidth={2.2} />
         </span>
       )}
       {!compact && (
         <span className="min-w-0">
-          <span className="block text-[15px] font-semibold tracking-wide text-white">装机管家</span>
-          <span className="block text-[9px] font-medium uppercase tracking-[0.18em] text-slate-500">PC Build Manager</span>
+          <span className="block text-[15px] font-semibold tracking-wide text-slate-900">装机管家</span>
+          <span className="block text-[9px] font-medium uppercase tracking-[0.16em] text-slate-400">PC Build Manager</span>
         </span>
       )}
     </Link>
@@ -111,29 +111,29 @@ function SidebarNav({ shopName, nav, avatarUrl, displayName, onNavigate }: {
   const system = nav.filter((item) => ['/settings', '/trash'].includes(item.to))
   const library = nav.filter((item) => !business.includes(item) && !system.includes(item))
   return (
-    <aside className="relative flex h-full w-60 shrink-0 flex-col overflow-hidden bg-ink-950 text-slate-300">
-      <div className="relative flex h-16 items-center px-5">
+    <aside className="relative flex h-full w-60 shrink-0 flex-col overflow-hidden border-r border-slate-200/80 bg-white text-slate-600">
+      <div className="relative flex h-16 items-center border-b border-slate-100 px-5">
         <Brand avatarUrl={avatarUrl} name={displayName} />
       </div>
 
-      <div className="px-4 pb-3">
+      <div className="px-4 pb-2 pt-4">
         <Link
           to="/orders/new"
           onClick={onNavigate}
-          className="flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-brand-600 text-[13px] font-medium text-white shadow-sm shadow-brand-950/20 transition hover:bg-brand-500"
+          className="flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-brand-600 text-[13px] font-medium text-white shadow-sm shadow-brand-600/20 transition hover:bg-brand-700"
         >
           <Plus size={15} /> 新建工单
         </Link>
       </div>
 
       <nav className="relative flex-1 overflow-y-auto px-3 pb-4">
-        <p className="px-3 pb-1.5 pt-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-600">业务</p>
+        <p className="px-3 pb-1.5 pt-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">业务</p>
         {business.map((item) => (
           <NavItem key={item.to} item={item} onNavigate={onNavigate} />
         ))}
         {library.length > 0 && (
           <>
-            <p className="px-3 pb-1.5 pt-5 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-600">资料库</p>
+            <p className="px-3 pb-1.5 pt-5 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">资料库</p>
             {library.map((item) => (
               <NavItem key={item.to} item={item} onNavigate={onNavigate} />
             ))}
@@ -141,7 +141,7 @@ function SidebarNav({ shopName, nav, avatarUrl, displayName, onNavigate }: {
         )}
         {system.length > 0 && (
           <>
-            <p className="px-3 pb-1.5 pt-5 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-600">系统</p>
+            <p className="px-3 pb-1.5 pt-5 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">系统</p>
             {system.map((item) => (
               <NavItem key={item.to} item={item} onNavigate={onNavigate} />
             ))}
@@ -149,15 +149,15 @@ function SidebarNav({ shopName, nav, avatarUrl, displayName, onNavigate }: {
         )}
       </nav>
 
-      <div className="relative border-t border-white/[0.06] p-4">
-        <div className="flex items-center gap-2.5 rounded-xl bg-white/[0.04] px-3 py-2.5 ring-1 ring-inset ring-white/[0.05]">
-          <Database size={14} className="text-brand-300" />
+      <div className="relative border-t border-slate-100 p-4">
+        <div className="flex items-center gap-2.5 rounded-xl bg-slate-50 px-3 py-2.5 ring-1 ring-inset ring-slate-200/70">
+          <Database size={14} className="text-brand-600" />
           <div className="min-w-0">
-            <p className="truncate text-[11px] font-medium text-slate-300">{shopName || '我的装机工作室'}</p>
-            <p className="text-[10px] text-slate-500">SQLite · 本地存储</p>
+            <p className="truncate text-[11px] font-medium text-slate-700">{shopName || '我的装机工作室'}</p>
+            <p className="text-[10px] text-slate-400">SQLite · 本地存储</p>
           </div>
         </div>
-        <p className="mt-3 px-1 text-[10px] text-slate-600">v1.3 · 数据掌握在自己手里</p>
+        <p className="mt-3 px-1 text-[10px] text-slate-400">v1.3 · 数据掌握在自己手里</p>
       </div>
     </aside>
   )
@@ -173,14 +173,14 @@ function NavItem({ item, onNavigate }: { item: NavDef; onNavigate?: () => void }
       className={({ isActive: active }) =>
         cn(
           'group relative mb-0.5 flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-medium transition',
-          active ? 'bg-white/[0.07] text-white' : 'text-slate-400 hover:bg-white/[0.04] hover:text-slate-200',
+          active ? 'bg-brand-50 text-brand-700' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900',
         )
       }
     >
       {({ isActive: active }) => (
         <>
-          {active && <span className="absolute bottom-2 left-0 top-2 w-0.5 rounded-r bg-brand-400" />}
-          <Icon size={17} className={active ? 'text-brand-300' : 'text-slate-500 group-hover:text-slate-300'} strokeWidth={1.9} />
+          {active && <span className="absolute bottom-2 left-0 top-2 w-0.5 rounded-r bg-brand-600" />}
+          <Icon size={17} className={active ? 'text-brand-600' : 'text-slate-400 group-hover:text-brand-600'} strokeWidth={1.9} />
           {item.label}
         </>
       )}

@@ -8,8 +8,8 @@ import { useFeedback } from '../lib/feedback'
 import { Avatar, Button, EmptyState, ErrorBlock, Field, Input, LoadingBlock, Modal, PageHeader, Select, StatCard, Textarea } from '../components/ui'
 import { StaffRoleBadge } from '../components/badges'
 
-const COLORS = ['#4f46e5', '#0891b2', '#7c3aed', '#059669', '#d97706', '#e11d48', '#475569']
-const empty: StaffPayload = { name: '', phone: '', role: 'engineer', color: '#4f46e5', status: 'active', commission_rate: 0, hired_at: '', notes: '' }
+const COLORS = ['#137366', '#2563eb', '#7c3aed', '#059669', '#d97706', '#e11d48', '#475569']
+const empty: StaffPayload = { name: '', phone: '', role: 'engineer', color: '#137366', status: 'active', commission_rate: 0, hired_at: '', notes: '' }
 
 export default function StaffPage() {
   useDocTitle('员工')

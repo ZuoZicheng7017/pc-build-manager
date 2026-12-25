@@ -605,7 +605,7 @@ export default function OrderDetail() {
               </div>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-end justify-between gap-3 rounded-xl bg-slate-900 px-4 py-3.5 text-white">
+            <div className="mt-4 flex flex-wrap items-end justify-between gap-3 rounded-xl bg-brand-700 px-4 py-3.5 text-white">
               <div>
                 <p className="text-[10px] uppercase tracking-wider text-slate-400">应收合计</p>
                 <p className="tabular mt-0.5 text-2xl font-semibold">{money(order.total_cents)}</p>
@@ -919,7 +919,7 @@ export default function OrderDetail() {
         footer={<><Button variant="secondary" onClick={() => setPayOpen(false)}>关闭</Button><Button onClick={savePayment} loading={savingPay}><CreditCard size={14} /> 记录收款</Button></>}
       >
         <div className="space-y-4">
-          <div className="flex items-center justify-between rounded-xl bg-slate-900 px-4 py-3 text-white">
+          <div className="flex items-center justify-between rounded-xl bg-brand-700 px-4 py-3 text-white">
             <div>
               <p className="text-[10px] uppercase tracking-wider text-slate-400">已收 / 应收</p>
               <p className="tabular mt-0.5 text-lg font-semibold">{money(order.paid_cents)} <span className="text-xs font-normal text-slate-400">/ {money(order.total_cents)}</span></p>

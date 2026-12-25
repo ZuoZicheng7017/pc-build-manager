@@ -127,7 +127,7 @@ export default function CustomerDetail() {
 
       <div className="card mb-4 flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <div className="flex min-w-0 items-center gap-4">
-          <Avatar name={data.name} color={data.level === 'vip' ? '#b45309' : data.level === 'key' ? '#4f46e5' : '#64748b'} size="lg" />
+          <Avatar name={data.name} color={data.level === 'vip' ? '#b45309' : data.level === 'key' ? '#137366' : '#64748b'} size="lg" />
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="truncate text-xl font-semibold text-slate-900">{data.name}</h1>

@@ -642,7 +642,7 @@ export default function OrderForm() {
               <Field label="其他服务费（元）" hint="价目表之外的手工加项">
                 <Input value={serviceExtra} onChange={(e) => setServiceExtra(e.target.value)} inputMode="decimal" className="text-right tabular" />
               </Field>
-              <div className="flex items-center justify-between rounded-xl bg-slate-900 px-4 py-3 text-white">
+              <div className="flex items-center justify-between rounded-xl bg-brand-700 px-4 py-3 text-white">
                 <span className="text-xs text-slate-400">服务费合计</span>
                 <span className="tabular text-lg font-semibold">{money(serviceTotal)}</span>
               </div>

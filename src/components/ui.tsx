@@ -35,8 +35,8 @@ const buttonVariants: Record<ButtonVariant, string> = {
 
 const buttonSizes: Record<ButtonSize, string> = {
   sm: 'h-8 gap-1.5 rounded-lg px-3 text-xs',
-  md: 'h-10 gap-2 rounded-xl px-4 text-sm',
-  lg: 'h-11 gap-2 rounded-xl px-5 text-sm',
+  md: 'h-10 gap-2 rounded-lg px-4 text-sm',
+  lg: 'h-11 gap-2 rounded-lg px-5 text-sm',
   icon: 'h-9 w-9 rounded-lg',
 }
 
@@ -147,7 +147,7 @@ export function Avatar({ name, color, size = 'md' }: { name: string; color?: str
   return (
     <span
       className={cn('inline-flex shrink-0 items-center justify-center rounded-full font-semibold text-white ring-2 ring-white', sizes[size])}
-      style={{ backgroundColor: color || '#4f46e5' }}
+      style={{ backgroundColor: color || '#137366' }}
     >
       {name ? name.trim().slice(0, 1) : '?'}
     </span>
@@ -198,7 +198,7 @@ export function Modal({
       role="dialog"
       aria-modal="true"
     >
-      <div className={cn('animate-pop flex max-h-[94dvh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:max-h-[88vh] sm:rounded-2xl', modalSizes[size])}>
+      <div className={cn('animate-pop flex max-h-[94dvh] w-full flex-col overflow-hidden rounded-t-xl bg-white shadow-2xl sm:max-h-[88vh] sm:rounded-xl', modalSizes[size])}>
         <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4">
           <div className="min-w-0">
             <h2 className="text-[15px] font-semibold text-slate-900">{title}</h2>
@@ -286,7 +286,7 @@ export function Tabs<T extends string>({
             onClick={() => onChange(item.key)}
             className={cn(
               'inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-medium transition',
-              active ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-500 hover:bg-white hover:text-slate-800',
+              active ? 'bg-brand-600 text-white shadow-sm shadow-brand-600/20' : 'text-slate-500 hover:bg-white hover:text-slate-800',
             )}
           >
             {item.label}

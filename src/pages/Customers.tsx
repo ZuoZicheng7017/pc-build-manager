@@ -115,7 +115,7 @@ export default function Customers() {
             <div key={customer.id} className="card group relative p-4 transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-md sm:p-5">
               <Link to={`/customers/${customer.id}`} className="absolute inset-0 rounded-2xl" aria-label={`查看 ${customer.name}`} />
               <div className="relative flex items-start gap-3">
-                <Avatar name={customer.name} size="lg" color={customer.level === 'vip' ? '#b45309' : customer.level === 'key' ? '#4f46e5' : '#64748b'} />
+                <Avatar name={customer.name} size="lg" color={customer.level === 'vip' ? '#b45309' : customer.level === 'key' ? '#137366' : '#64748b'} />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="truncate text-[15px] font-semibold text-slate-900">{customer.name}</span>
