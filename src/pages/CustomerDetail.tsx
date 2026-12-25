@@ -165,23 +165,23 @@ export default function CustomerDetail() {
             <h2 className="text-sm font-semibold text-slate-900">联系与地址</h2>
             <div className="mt-3 space-y-3 text-xs">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded bg-slate-50 text-slate-400"><Phone size={14} /></span>
+                <span className="flex h-8 w-8 items-center justify-center rounded-md bg-slate-50 text-slate-400"><Phone size={14} /></span>
                 <div className="flex-1">
                   <p className="text-[10px] text-slate-400">手机号</p>
                   {data.phone ? <a href={`tel:${data.phone}`} className="mt-0.5 block font-medium text-slate-700 hover:text-brand-600">{data.phone}</a> : <p className="mt-0.5 font-medium text-slate-700">未填写</p>}
                 </div>
-                {data.phone && <button type="button" onClick={() => copy(data.phone, '电话')} className="rounded p-2 text-slate-300 hover:bg-slate-50 hover:text-slate-600"><Copy size={14} /></button>}
+                {data.phone && <button type="button" onClick={() => copy(data.phone, '电话')} className="rounded-md p-2 text-slate-300 hover:bg-slate-50 hover:text-slate-600"><Copy size={14} /></button>}
               </div>
               <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded bg-slate-50 text-slate-400"><MessageSquare size={14} /></span>
+                <span className="flex h-8 w-8 items-center justify-center rounded-md bg-slate-50 text-slate-400"><MessageSquare size={14} /></span>
                 <div className="flex-1">
                   <p className="text-[10px] text-slate-400">微信</p>
                   <p className="mt-0.5 font-medium text-slate-700">{data.wechat || '未填写'}</p>
                 </div>
-                {data.wechat && <button type="button" onClick={() => copy(data.wechat, '微信号')} className="rounded p-2 text-slate-300 hover:bg-slate-50 hover:text-slate-600"><Copy size={14} /></button>}
+                {data.wechat && <button type="button" onClick={() => copy(data.wechat, '微信号')} className="rounded-md p-2 text-slate-300 hover:bg-slate-50 hover:text-slate-600"><Copy size={14} /></button>}
               </div>
               <div className="flex items-start gap-2.5">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-slate-50 text-slate-400"><MapPin size={14} /></span>
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-slate-50 text-slate-400"><MapPin size={14} /></span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-[10px] text-slate-400">常用地址</p>
@@ -192,9 +192,9 @@ export default function CustomerDetail() {
                   ) : (
                     <div className="mt-2 space-y-2">
                       {data.addresses.map((address) => (
-                        <div key={address.id} className={`rounded border p-2.5 ${address.is_default ? 'border-brand-100 bg-brand-50/30' : 'border-slate-100'}`}>
+                        <div key={address.id} className={`rounded-md border p-2.5 ${address.is_default ? 'border-brand-100 bg-brand-50/30' : 'border-slate-100'}`}>
                           <div className="flex items-center gap-2">
-                            <span className="rounded bg-white px-1.5 py-0.5 text-[10px] font-medium text-slate-500 ring-1 ring-slate-200">{address.label}</span>
+                            <span className="rounded-md bg-white px-1.5 py-0.5 text-[10px] font-medium text-slate-500 ring-1 ring-slate-200">{address.label}</span>
                             {address.is_default === 1 && <span className="text-[10px] text-brand-600">默认</span>}
                           </div>
                           <p className="mt-1 text-xs font-medium leading-relaxed text-slate-700">{address.address}</p>
@@ -215,7 +215,7 @@ export default function CustomerDetail() {
 
             {(data.tags || data.notes) && <div className="mt-4 border-t border-slate-100 pt-3">
               {data.tags && <div className="flex flex-wrap gap-1.5">{data.tags.split(',').filter(Boolean).map((tag) => <span key={tag} className="rounded-full bg-brand-50 px-2 py-0.5 text-[10px] text-brand-600">#{tag.trim()}</span>)}</div>}
-              {data.notes && <p className="mt-2 rounded bg-amber-50 px-3 py-2 text-[11px] leading-relaxed text-amber-700">{data.notes}</p>}
+              {data.notes && <p className="mt-2 rounded-md bg-amber-50 px-3 py-2 text-[11px] leading-relaxed text-amber-700">{data.notes}</p>}
             </div>}
           </section>
 

@@ -522,9 +522,9 @@ export default function OrderForm() {
                 </Select>
               </Field>
               <Field label="优先级">
-                <div className="flex h-10 items-center gap-1 rounded border border-slate-200 bg-slate-50 p-1">
-                  <button type="button" onClick={() => setPriority('normal')} className={`flex-1 rounded py-1.5 text-xs font-medium transition ${priority === 'normal' ? 'bg-white text-slate-700 shadow-sm' : 'text-slate-400'}`}>普通</button>
-                  <button type="button" onClick={() => setPriority('urgent')} className={`flex-1 rounded py-1.5 text-xs font-medium transition ${priority === 'urgent' ? 'bg-rose-50 text-rose-600 shadow-sm' : 'text-slate-400'}`}>加急</button>
+                <div className="flex h-10 items-center gap-1 rounded-md border border-slate-200 bg-slate-50 p-1">
+                  <button type="button" onClick={() => setPriority('normal')} className={`flex-1 rounded-md py-1.5 text-xs font-medium transition ${priority === 'normal' ? 'bg-white text-slate-700 shadow-sm' : 'text-slate-400'}`}>普通</button>
+                  <button type="button" onClick={() => setPriority('urgent')} className={`flex-1 rounded-md py-1.5 text-xs font-medium transition ${priority === 'urgent' ? 'bg-rose-50 text-rose-600 shadow-sm' : 'text-slate-400'}`}>加急</button>
                 </div>
               </Field>
               <Field label="现场联系人">
@@ -535,7 +535,7 @@ export default function OrderForm() {
               </Field>
             </FormGrid>
             {selectedCustomer && (
-              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 rounded bg-slate-50 px-3 py-2.5 text-[11px] text-slate-500">
+              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-md bg-slate-50 px-3 py-2.5 text-[11px] text-slate-500">
                 <span className="inline-flex items-center gap-1"><MapPin size={12} className="text-slate-400" />{selectedCustomer.district || '未填区域'}</span>
                 <span>微信：{selectedCustomer.wechat || '—'}</span>
                 <span>历史 {selectedCustomer.order_count ?? 0} 单</span>
@@ -615,7 +615,7 @@ export default function OrderForm() {
                 })}
               </div>
             ) : (
-              <div className="mt-3 rounded border border-dashed border-slate-200 bg-slate-50/50 px-3 py-3 text-[11px] text-slate-400">
+              <div className="mt-3 rounded-md border border-dashed border-slate-200 bg-slate-50/50 px-3 py-3 text-[11px] text-slate-400">
                 还没有服务项目，可以到 <Link to="/services" className="font-medium text-brand-600">服务项目</Link> 添加价目表；本单也可以直接在下面填「其他服务费」。
               </div>
             )}
@@ -623,16 +623,16 @@ export default function OrderForm() {
             {services.length > 0 && (
               <div className="mt-3 space-y-2">
                 {services.map((service) => (
-                  <div key={service.key} className="flex items-center gap-2 rounded border border-slate-200 px-3 py-2">
+                  <div key={service.key} className="flex items-center gap-2 rounded-md border border-slate-200 px-3 py-2">
                     <span className="min-w-0 flex-1 truncate text-xs font-medium text-slate-700">{service.name}</span>
-                    <div className="flex items-center rounded border border-slate-200">
+                    <div className="flex items-center rounded-md border border-slate-200">
                       <button type="button" onClick={() => updateServiceQty(service.key, service.qty - 1)} className="px-2 text-slate-400">−</button>
                       <span className="tabular w-6 text-center text-xs">{service.qty}</span>
                       <button type="button" onClick={() => updateServiceQty(service.key, service.qty + 1)} className="px-2 text-slate-400">+</button>
                     </div>
                     <span className="tabular w-16 text-right text-xs text-slate-600">{money(service.priceCents)}</span>
                     <span className="tabular w-20 text-right text-xs font-semibold text-slate-800">{money(service.priceCents * service.qty)}</span>
-                    <button type="button" onClick={() => removeService(service.key)} className="rounded p-1 text-slate-300 hover:bg-rose-50 hover:text-rose-500" aria-label="移除服务"><Trash2 size={13} /></button>
+                    <button type="button" onClick={() => removeService(service.key)} className="rounded-md p-1 text-slate-300 hover:bg-rose-50 hover:text-rose-500" aria-label="移除服务"><Trash2 size={13} /></button>
                   </div>
                 ))}
               </div>
@@ -642,7 +642,7 @@ export default function OrderForm() {
               <Field label="其他服务费（元）" hint="价目表之外的手工加项">
                 <Input value={serviceExtra} onChange={(e) => setServiceExtra(e.target.value)} inputMode="decimal" className="text-right tabular" />
               </Field>
-              <div className="flex items-center justify-between rounded border border-brand-100 bg-brand-50/70 px-4 py-3">
+              <div className="flex items-center justify-between rounded-md border border-brand-100 bg-brand-50/70 px-4 py-3">
                 <span className="text-xs text-brand-700">服务费合计</span>
                 <span className="tabular text-lg font-semibold text-brand-800">{money(serviceTotal)}</span>
               </div>
@@ -664,15 +664,15 @@ export default function OrderForm() {
                     key={item.id}
                     type="button"
                     onClick={() => setPrecheck((prev) => prev.map((c) => (c.id === item.id ? { ...c, done: !c.done } : c)))}
-                    className={`flex items-center gap-2.5 rounded border px-3 py-2 text-left text-[11px] transition ${item.done ? 'border-emerald-100 bg-emerald-50/50 text-slate-400' : 'border-slate-100 bg-white text-slate-600'}`}
+                    className={`flex items-center gap-2.5 rounded-md border px-3 py-2 text-left text-[11px] transition ${item.done ? 'border-emerald-100 bg-emerald-50/50 text-slate-400' : 'border-slate-100 bg-white text-slate-600'}`}
                   >
-                    <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${item.done ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-slate-300'}`}>{item.done && '✓'}</span>
+                    <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-md border ${item.done ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-slate-300'}`}>{item.done && '✓'}</span>
                     <span className={item.done ? 'line-through' : ''}>{item.label}</span>
                   </button>
                 ))}
               </div>
-              <label className="mt-3 flex cursor-pointer items-start gap-2 rounded bg-amber-50 px-3 py-2.5 text-[11px] leading-relaxed text-amber-800">
-                <input type="checkbox" checked={partsConfirmed} onChange={(e) => setPartsConfirmed(e.target.checked)} className="mt-0.5 h-3.5 w-3.5 rounded border-amber-300 accent-amber-600" />
+              <label className="mt-3 flex cursor-pointer items-start gap-2 rounded-md bg-amber-50 px-3 py-2.5 text-[11px] leading-relaxed text-amber-800">
+                <input type="checkbox" checked={partsConfirmed} onChange={(e) => setPartsConfirmed(e.target.checked)} className="mt-0.5 h-3.5 w-3.5 rounded-md border-amber-300 accent-amber-600" />
                 <span>已向客户说明：自备配件的兼容性、DOA（到手坏）、外观与数据风险由客户承担；建议客户提前备份数据。</span>
               </label>
               <Field label="确认备注（选填）" className="mt-3">
@@ -682,7 +682,7 @@ export default function OrderForm() {
           )}
 
           <section className="card p-4 sm:p-4">
-            <div className="mb-4 rounded border border-slate-200 bg-slate-50/70 p-3">
+            <div className="mb-4 rounded-md border border-slate-200 bg-slate-50/70 p-3">
               <p className="text-[11px] font-medium text-slate-500">配件来源</p>
               <div className="mt-2 grid grid-cols-3 gap-1.5">
                 {PARTS_SOURCES.map((source) => {
@@ -692,7 +692,7 @@ export default function OrderForm() {
                       key={source}
                       type="button"
                       onClick={() => changePartsSource(source)}
-                      className={`rounded border px-2 py-2 text-left transition ${active ? 'border-brand-300 bg-white shadow-sm ring-2 ring-brand-100' : 'border-slate-200 bg-white/60 hover:bg-white'}`}
+                      className={`rounded-md border px-2 py-2 text-left transition ${active ? 'border-brand-300 bg-white shadow-sm ring-2 ring-brand-100' : 'border-slate-200 bg-white/60 hover:bg-white'}`}
                     >
                       <span className={`block text-[11px] font-semibold ${active ? 'text-brand-700' : 'text-slate-600'}`}>{PARTS_SOURCE_LABELS[source]}</span>
                       <span className="mt-0.5 block text-[9px] leading-snug text-slate-400">
@@ -746,7 +746,7 @@ export default function OrderForm() {
             </div>
 
             {items.length === 0 ? (
-              <div className="rounded border border-dashed border-slate-200 bg-slate-50/50 px-4 py-8 text-center">
+              <div className="rounded-md border border-dashed border-slate-200 bg-slate-50/50 px-4 py-8 text-center">
                 <PackagePlus size={22} className="mx-auto text-slate-300" />
                 <p className="mt-2 text-xs text-slate-400">
                   {customerSupplied ? '客户自备配件可以留空，直接收取装机服务费' : '还没有配件，添加配件或导入常用配置'}
@@ -761,7 +761,7 @@ export default function OrderForm() {
                 {items.map((row, index) => {
                   const part = parts?.find((p) => p.id === row.partId)
                   return (
-                    <div key={row.key} className="rounded border border-slate-200 bg-white p-3">
+                    <div key={row.key} className="rounded-md border border-slate-200 bg-white p-3">
                       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-12 sm:items-end">
                         <div className={`col-span-2 ${customerSupplied ? 'sm:col-span-6' : 'sm:col-span-4'}`}>
                           <label className="mb-1 block text-[10px] font-medium text-slate-400 sm:hidden">{customerSupplied ? '客户自备配件' : '配件'}</label>
@@ -781,7 +781,7 @@ export default function OrderForm() {
                         </div>
                         <div className="sm:col-span-2">
                           <label className="mb-1 block text-[10px] font-medium text-slate-400 sm:hidden">数量</label>
-                          <div className="flex h-9 items-center rounded border border-slate-200 bg-white">
+                          <div className="flex h-9 items-center rounded-md border border-slate-200 bg-white">
                             <button type="button" onClick={() => updateRow(row.key, { qty: Math.max(1, row.qty - 1) })} className="h-full px-2 text-slate-400 hover:text-slate-700">−</button>
                             <input
                               type="number"
@@ -814,7 +814,7 @@ export default function OrderForm() {
                         )}
                         <div className={`flex items-center justify-end gap-1 ${customerSupplied ? 'sm:col-span-4' : 'sm:col-span-2'}`}>
                           {customerSupplied && <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-600">客户自备</span>}
-                          <button type="button" onClick={() => removeRow(row.key)} className="flex h-9 w-9 items-center justify-center rounded text-slate-300 transition hover:bg-rose-50 hover:text-rose-500" aria-label="删除">
+                          <button type="button" onClick={() => removeRow(row.key)} className="flex h-9 w-9 items-center justify-center rounded-md text-slate-300 transition hover:bg-rose-50 hover:text-rose-500" aria-label="删除">
                             <Trash2 size={15} />
                           </button>
                         </div>
@@ -846,11 +846,11 @@ export default function OrderForm() {
             )}
 
             {customerSupplied ? (
-              <div className="mt-4 rounded bg-emerald-50 px-3.5 py-3 text-xs leading-relaxed text-emerald-700">
+              <div className="mt-4 rounded-md bg-emerald-50 px-3.5 py-3 text-xs leading-relaxed text-emerald-700">
                 客户自备配件不计费，本单只收取装机服务费；配件型号仅用于现场核对与留档。
               </div>
             ) : (
-              <div className="mt-4 flex items-center justify-between rounded bg-slate-50 px-3.5 py-3">
+              <div className="mt-4 flex items-center justify-between rounded-md bg-slate-50 px-3.5 py-3">
                 <span className="text-xs text-slate-500">配件小计</span>
                 <span className="tabular text-sm font-semibold text-slate-900">{money(subtotal)}</span>
               </div>
@@ -863,7 +863,7 @@ export default function OrderForm() {
               服务费来自上方服务项目 + 其他服务费；这里再填上门费、材料费和优惠
             </p>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2.5">
+              <div className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2.5">
                 <p className="text-[11px] text-slate-400">服务费合计</p>
                 <p className="tabular mt-1 text-sm font-semibold text-slate-900">{money(serviceTotal)}</p>
               </div>
@@ -871,7 +871,7 @@ export default function OrderForm() {
               <Field label="材料费（元）"><Input value={material} onChange={(e) => setMaterial(e.target.value)} inputMode="decimal" className="text-right tabular" /></Field>
               <Field label="优惠（元）"><Input value={discount} onChange={(e) => setDiscount(e.target.value)} inputMode="decimal" className="text-right tabular" /></Field>
             </div>
-            <div className="mt-4 grid grid-cols-3 gap-2 rounded border border-brand-100 bg-brand-50/70 p-4 sm:gap-3">
+            <div className="mt-4 grid grid-cols-3 gap-2 rounded-md border border-brand-100 bg-brand-50/70 p-4 sm:gap-3">
               <div>
                 <p className="text-[10px] uppercase tracking-wider text-slate-500">应收合计</p>
                 <p className="tabular mt-1 text-xl font-semibold text-brand-800">{money(totals.total)}</p>
@@ -887,7 +887,7 @@ export default function OrderForm() {
             </div>
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
               {isEdit ? (
-                <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2.5">
+                <div className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2.5">
                   <p className="text-[11px] text-slate-400">已收金额</p>
                   <p className="tabular mt-1 text-sm font-semibold text-slate-900">{money(existing?.paid_cents ?? 0)}</p>
                   <p className="mt-0.5 text-[10px] text-slate-400">收款请在详情页「收款记录」中新增</p>
@@ -944,7 +944,7 @@ export default function OrderForm() {
       </div>
 
       {/* 移动端保存条 */}
-      <div className="fixed inset-x-0 bottom-[calc(52px+env(safe-area-inset-bottom))] z-30 border-t border-[#e3e6ec] bg-white px-4 py-2 lg:hidden">
+      <div className="fixed inset-x-0 bottom-[calc(52px+env(safe-area-inset-bottom))] z-30 border-t border-[#e6ecf0] bg-white px-4 py-2 lg:hidden">
         <div className="mx-auto flex max-w-md items-center justify-between gap-3">
           <div>
             <p className="text-[10px] text-slate-400">应收合计</p>

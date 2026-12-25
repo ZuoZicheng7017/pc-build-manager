@@ -115,7 +115,7 @@ export default function Customers() {
             <div key={customer.id} className="card group relative p-4 transition-colors hover:border-brand-300">
               <Link to={`/customers/${customer.id}`} className="absolute inset-0 rounded-md" aria-label={`查看 ${customer.name}`} />
               <div className="relative flex items-start gap-3">
-                <Avatar name={customer.name} size="lg" color={customer.level === 'vip' ? '#b45309' : customer.level === 'key' ? '#2457d6' : '#64748b'} />
+                <Avatar name={customer.name} size="lg" color={customer.level === 'vip' ? '#b45309' : customer.level === 'key' ? '#1199c4' : '#64748b'} />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="truncate text-[15px] font-semibold text-slate-900">{customer.name}</span>
@@ -127,7 +127,7 @@ export default function Customers() {
                 <button
                   type="button"
                   onClick={(e) => { e.preventDefault(); e.stopPropagation(); setEditing(customer); setFormOpen(true) }}
-                  className="relative z-10 flex h-8 w-8 items-center justify-center rounded text-slate-300 opacity-0 transition hover:bg-slate-100 hover:text-slate-600 focus-visible:opacity-100 group-hover:opacity-100"
+                  className="relative z-10 flex h-8 w-8 items-center justify-center rounded-md text-slate-300 opacity-0 transition hover:bg-slate-100 hover:text-slate-600 focus-visible:opacity-100 group-hover:opacity-100"
                   aria-label="编辑客户"
                 >
                   <Pencil size={14} />

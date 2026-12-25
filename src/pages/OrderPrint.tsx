@@ -38,7 +38,7 @@ export default function OrderPrint() {
         </div>
       </div>
 
-      <div className="print-sheet mx-auto max-w-[210mm] border border-[#e3e6ec] bg-white px-8 py-8 print:px-0 print:py-0 print:shadow-none sm:px-10">
+      <div className="print-sheet mx-auto max-w-[210mm] border border-[#e6ecf0] bg-white px-8 py-8 print:px-0 print:py-0 print:shadow-none sm:px-10">
         <header className="flex items-start justify-between gap-6 border-b-2 border-slate-900 pb-5">
           <div>
             <div className="flex items-center gap-2.5">
@@ -164,7 +164,7 @@ export default function OrderPrint() {
             <div className="grid grid-cols-2 gap-x-6 gap-y-1 text-[10px] text-slate-600">
               {order.precheck.map((item) => (
                 <div key={item.id} className="flex items-center gap-1.5">
-                  <span className={`flex h-3.5 w-3.5 items-center justify-center rounded-sm border ${item.done ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-300'}`}>
+                  <span className={`flex h-3.5 w-3.5 items-center justify-center rounded-md border ${item.done ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-300'}`}>
                     {item.done && <Check size={9} />}
                   </span>
                   {item.label}
@@ -183,7 +183,7 @@ export default function OrderPrint() {
           <div className="grid grid-cols-2 gap-x-6 gap-y-1 text-[10px] text-slate-600">
             {order.checklist.map((item) => (
               <div key={item.id} className="flex items-center gap-1.5">
-                <span className={`flex h-3.5 w-3.5 items-center justify-center rounded-sm border ${item.done ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-300'}`}>
+                <span className={`flex h-3.5 w-3.5 items-center justify-center rounded-md border ${item.done ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-300'}`}>
                   {item.done && <Check size={9} />}
                 </span>
                 {item.label}

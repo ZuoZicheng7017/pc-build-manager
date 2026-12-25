@@ -114,11 +114,11 @@ export default function Templates() {
 
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {parts.slice(0, 4).map((item) => (
-                    <span key={`${item.id}-${item.part_id}`} className="max-w-full truncate rounded bg-slate-50 px-2 py-1 text-[10px] text-slate-500">
+                    <span key={`${item.id}-${item.part_id}`} className="max-w-full truncate rounded-md bg-slate-50 px-2 py-1 text-[10px] text-slate-500">
                       <span className="mr-1 text-slate-300">{item.part_category}</span>{item.part_name} ×{item.qty}
                     </span>
                   ))}
-                  {parts.length > 4 && <span className="rounded bg-slate-50 px-2 py-1 text-[10px] text-slate-400">+{parts.length - 4} 项</span>}
+                  {parts.length > 4 && <span className="rounded-md bg-slate-50 px-2 py-1 text-[10px] text-slate-400">+{parts.length - 4} 项</span>}
                   {parts.length === 0 && <span className="text-[11px] text-slate-400">暂未添加配件</span>}
                 </div>
 

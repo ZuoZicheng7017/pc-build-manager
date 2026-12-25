@@ -158,8 +158,8 @@ export default function Services() {
               <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3">
                 <span className="inline-flex items-center gap-1 text-[11px] text-slate-400"><Clock3 size={12} />约 {item.duration_minutes || 0} 分钟</span>
                 <div className="flex gap-1">
-                  <button type="button" onClick={() => { setEditing(item); setOpen(true) }} className="rounded p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600" aria-label="编辑"><Pencil size={14} /></button>
-                  <button type="button" onClick={() => remove(item)} className="rounded p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label="删除"><Trash2 size={14} /></button>
+                  <button type="button" onClick={() => { setEditing(item); setOpen(true) }} className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600" aria-label="编辑"><Pencil size={14} /></button>
+                  <button type="button" onClick={() => remove(item)} className="rounded-md p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label="删除"><Trash2 size={14} /></button>
                 </div>
               </div>
             </div>

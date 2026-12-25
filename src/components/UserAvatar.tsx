@@ -25,7 +25,7 @@ export default function UserAvatar({
   return (
     <span
       className={cn(
-        'inline-flex shrink-0 items-center justify-center overflow-hidden rounded bg-brand-600 font-semibold text-white',
+        'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-md bg-brand-600 font-semibold text-white',
         SIZES[size],
         className,
       )}

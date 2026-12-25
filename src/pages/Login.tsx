@@ -61,35 +61,35 @@ export default function Login({ onSuccess }: { onSuccess: () => void }) {
   const displayName = brand?.nickname || brand?.username || '装机管家'
 
   return (
-    <div className="relative flex min-h-dvh items-center justify-center bg-[#f5f6f8] px-4 py-8">
+    <div className="relative flex min-h-dvh items-center justify-center bg-[#eef2f5] px-4 py-8">
       <div className="pointer-events-none absolute inset-0 bg-cover bg-center" style={{ backgroundImage: "url('/login-bg.jpg')" }} />
       <div className="pointer-events-none absolute inset-0 bg-[#eef1f6]/62" />
       <div className="relative w-full max-w-[380px]">
-        <div className="overflow-hidden rounded-lg border border-[#e1e5ed] bg-white shadow-[0_6px_24px_rgba(18,24,36,0.08)]">
+        <div className="overflow-hidden rounded-lg border border-[#e6ecf0] bg-white shadow-[0_6px_24px_rgba(18,24,36,0.08)]">
           <div className="h-[3px] bg-brand-600" />
-          <div className="flex items-center gap-3 border-b border-[#eceff3] px-5 py-4">
+          <div className="flex items-center gap-3 border-b border-[#eff3f6] px-5 py-4">
             {brand?.avatarUrl ? (
-              <UserAvatar name={displayName} src={brand.avatarUrl} size="lg" className="h-11 w-11 rounded" />
+              <UserAvatar name={displayName} src={brand.avatarUrl} size="lg" className="h-11 w-11 rounded-md" />
             ) : (
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded bg-brand-600 text-white">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-brand-600 text-white">
                 <Cpu size={20} strokeWidth={2} />
               </span>
             )}
             <div className="min-w-0">
-              <h1 className="truncate text-[16px] font-semibold text-[#1b2230]">
+              <h1 className="truncate text-[16px] font-semibold text-[#1f2a30]">
                 {brand?.nickname || brand?.username ? displayName : '装机管家'}
               </h1>
-              <p className="mt-0.5 truncate text-[11px] text-[#8d97a6]">
+              <p className="mt-0.5 truncate text-[11px] text-[#93a2ac]">
                 {brand?.username ? `@${brand.username} · 登录以继续` : 'PC Build Manager · 本地数据独立'}
               </p>
             </div>
           </div>
           <form onSubmit={submit} className="p-4">
-            <p className="mb-3 flex items-center gap-1.5 text-xs font-semibold text-[#2c3442]">
+            <p className="mb-3 flex items-center gap-1.5 text-xs font-semibold text-[#1f2a30]">
               <LockKeyhole size={14} className="text-brand-600" /> 登录账户
             </p>
             <div className="relative mb-2.5">
-              <UserRound size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[#a0a9b8]" />
+              <UserRound size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[#93a2ac]" />
               <Input
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
@@ -101,10 +101,10 @@ export default function Login({ onSuccess }: { onSuccess: () => void }) {
             <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="密码" />
             {error && <p className="mt-2 text-[11px] font-medium text-rose-600">{error}</p>}
             <Button type="submit" loading={loading} size="lg" className="mt-4 w-full"><ShieldCheck size={14} /> 进入系统</Button>
-            <p className="mt-3 text-center text-[11px] text-[#a0a9b8]">不同账户的数据、照片和备份完全独立</p>
+            <p className="mt-3 text-center text-[11px] text-[#93a2ac]">不同账户的数据、照片和备份完全独立</p>
           </form>
         </div>
-        <p className="mt-4 text-center text-[11px] text-[#7b8595]">装机管家 · PC Build Manager</p>
+        <p className="mt-4 text-center text-[11px] text-[#93a2ac]">装机管家 · PC Build Manager</p>
       </div>
     </div>
   )

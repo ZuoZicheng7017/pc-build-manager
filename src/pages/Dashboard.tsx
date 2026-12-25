@@ -58,8 +58,8 @@ export default function Dashboard() {
           <div className="flex items-start gap-2.5">
             <Store size={16} className="mt-0.5 shrink-0 text-brand-600" />
             <div>
-              <p className="text-[13px] font-medium text-[#1b2230]">欢迎使用装机管家，先完成这几步</p>
-              <p className="mt-0.5 text-[11px] text-[#8d97a6]">默认按「客户自备配件」开单，只收装机服务费；需要卖配件时再切换为我方提供。</p>
+              <p className="text-[13px] font-medium text-[#1f2a30]">欢迎使用装机管家，先完成这几步</p>
+              <p className="mt-0.5 text-[11px] text-[#93a2ac]">默认按「客户自备配件」开单，只收装机服务费；需要卖配件时再切换为我方提供。</p>
             </div>
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -69,7 +69,7 @@ export default function Dashboard() {
               { to: '/customers', label: '添加客户', icon: UserPlus },
               { to: '/orders/new', label: '开第一单', icon: ClipboardList },
             ].map((step) => (
-              <Link key={step.to} to={step.to} className="rounded border border-[#d9dde5] bg-white px-2.5 py-1.5 text-[11px] font-medium text-[#5a6475] transition-colors hover:border-brand-300 hover:text-brand-700">
+              <Link key={step.to} to={step.to} className="rounded-md border border-[#dbe3e8] bg-white px-2.5 py-1.5 text-[11px] font-medium text-[#50606a] transition-colors hover:border-brand-300 hover:text-brand-700">
                 {step.label}
               </Link>
             ))}
@@ -102,34 +102,34 @@ export default function Dashboard() {
                 className="py-7"
               />
             ) : (
-              <div className="divide-y divide-[#eef0f4]">
+              <div className="divide-y divide-[#eff3f6]">
                 {todaySchedule.map((order) => (
-                  <Link key={order.id} to={`/orders/${order.id}`} className="group flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-[#f7f9fd]">
-                    <span className="tabular shrink-0 rounded bg-brand-50 px-2 py-0.5 text-[12px] font-semibold text-brand-700">{fmtTime(order.appointment_at)}</span>
+                  <Link key={order.id} to={`/orders/${order.id}`} className="group flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-[#f5f8fa]">
+                    <span className="tabular shrink-0 rounded-md bg-brand-50 px-2 py-0.5 text-[12px] font-semibold text-brand-700">{fmtTime(order.appointment_at)}</span>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-[13px] font-medium text-[#1b2230]">{order.customer_name}</span>
+                        <span className="text-[13px] font-medium text-[#1f2a30]">{order.customer_name}</span>
                         <StatusBadge status={order.status} />
-                        {order.priority === 'urgent' && <span className="rounded border border-rose-200 bg-rose-50 px-1.5 py-px text-[10px] font-medium text-rose-700">加急</span>}
+                        {order.priority === 'urgent' && <span className="rounded-md border border-rose-200 bg-rose-50 px-1.5 py-px text-[10px] font-medium text-rose-700">加急</span>}
                       </div>
-                      <p className="mt-0.5 flex items-center gap-1 truncate text-[11px] text-[#8d97a6]">
+                      <p className="mt-0.5 flex items-center gap-1 truncate text-[11px] text-[#93a2ac]">
                         <MapPin size={11} className="shrink-0" />
                         <span className="truncate">{order.address || '未填写地址'}</span>
                         <span className="hidden shrink-0 sm:inline">· {order.service_type === 'new' ? '新机组装' : order.service_type === 'upgrade' ? '升级改造' : order.service_type === 'repair' ? '故障维修' : order.service_type === 'maintenance' ? '清灰保养' : '其他服务'}</span>
                       </p>
                     </div>
                     <div className="hidden shrink-0 text-right sm:block">
-                      <span className="tabular text-[13px] font-semibold text-[#1b2230]">{money(order.total_cents)}</span>
-                      <span className="block text-[10px] text-[#a0a9b8]">{order.staff_name || weekdayCN(order.appointment_at)}</span>
+                      <span className="tabular text-[13px] font-semibold text-[#1f2a30]">{money(order.total_cents)}</span>
+                      <span className="block text-[10px] text-[#93a2ac]">{order.staff_name || weekdayCN(order.appointment_at)}</span>
                     </div>
-                    <ArrowUpRight size={14} className="shrink-0 text-[#c3cbd8] transition-colors group-hover:text-brand-600" />
+                    <ArrowUpRight size={14} className="shrink-0 text-[#c8d5dd] transition-colors group-hover:text-brand-600" />
                   </Link>
                 ))}
               </div>
             )}
 
             {upcomingSchedule.length > 0 && (
-              <div className="flex items-center gap-2 border-t border-[#eceff3] bg-[#fafbfc] px-4 py-2 text-[11px] text-[#7b8595]">
+              <div className="flex items-center gap-2 border-t border-[#eff3f6] bg-[#f5f8fa] px-4 py-2 text-[11px] text-[#93a2ac]">
                 <CalendarClock size={12} className="text-brand-600" />
                 接下来：{upcomingSchedule.slice(0, 3).map((o) => `${monthDay(o.appointment_at)} ${o.customer_name}`).join(' · ')}
               </div>
@@ -139,14 +139,14 @@ export default function Dashboard() {
           <CardSection
             title="收入趋势"
             description="近 6 个月已完工工单收入"
-            action={<div className="text-right"><span className="tabular text-[14px] font-semibold text-[#1b2230]">{compactMoney(trend.reduce((s, t) => s + t.revenueCents, 0))}</span><span className="ml-1 text-[10px] text-[#a0a9b8]">累计</span></div>}
+            action={<div className="text-right"><span className="tabular text-[14px] font-semibold text-[#1f2a30]">{compactMoney(trend.reduce((s, t) => s + t.revenueCents, 0))}</span><span className="ml-1 text-[10px] text-[#93a2ac]">累计</span></div>}
           >
             {trendEmpty ? (
-              <div className="flex h-36 flex-col items-center justify-center gap-1 rounded border border-dashed border-[#d9dde5] bg-[#fafbfc]">
-                <p className="text-xs text-[#8d97a6]">完成第一单后，这里会出现收入趋势</p>
+              <div className="flex h-36 flex-col items-center justify-center gap-1 rounded-md border border-dashed border-[#dbe3e8] bg-[#f5f8fa]">
+                <p className="text-xs text-[#93a2ac]">完成第一单后，这里会出现收入趋势</p>
               </div>
             ) : (
-              <div className="flex h-36 items-end gap-3 border-b border-[#e3e6ec] px-1 sm:gap-5 2xl:mx-auto 2xl:max-w-[640px]">
+              <div className="flex h-36 items-end gap-3 border-b border-[#e6ecf0] px-1 sm:gap-5 2xl:mx-auto 2xl:max-w-[640px]">
                 {trend.map((item) => {
                   const height = Math.max(3, (item.revenueCents / maxRevenue) * 100)
                   const isCurrent = item.month === nowMonth
@@ -160,7 +160,7 @@ export default function Dashboard() {
                           title={`${item.month} · ${item.count} 单 · ${money(item.revenueCents)}`}
                         />
                       </div>
-                      <span className={`text-[11px] ${isCurrent ? 'font-semibold text-brand-700' : 'text-[#8d97a6]'}`}>{item.month.slice(5)}月</span>
+                      <span className={`text-[11px] ${isCurrent ? 'font-semibold text-brand-700' : 'text-[#93a2ac]'}`}>{item.month.slice(5)}月</span>
                     </div>
                   )
                 })}
@@ -182,17 +182,17 @@ export default function Dashboard() {
                 className="py-7"
               />
             ) : (
-              <div className="divide-y divide-[#eef0f4]">
+              <div className="divide-y divide-[#eff3f6]">
                 {recentOrders.map((order) => (
-                  <Link key={order.id} to={`/orders/${order.id}`} className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-[#f7f9fd]">
+                  <Link key={order.id} to={`/orders/${order.id}`} className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-[#f5f8fa]">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="truncate text-[13px] font-medium text-[#1b2230]">{order.customer_name}</span>
+                        <span className="truncate text-[13px] font-medium text-[#1f2a30]">{order.customer_name}</span>
                         <StatusBadge status={order.status} />
                       </div>
-                      <p className="mt-0.5 text-[11px] text-[#8d97a6]">{order.order_no} · {order.template_name || order.staff_name || '—'}</p>
+                      <p className="mt-0.5 text-[11px] text-[#93a2ac]">{order.order_no} · {order.template_name || order.staff_name || '—'}</p>
                     </div>
-                    <span className="tabular shrink-0 text-[13px] font-semibold text-[#1b2230]">{money(order.total_cents)}</span>
+                    <span className="tabular shrink-0 text-[13px] font-semibold text-[#1f2a30]">{money(order.total_cents)}</span>
                   </Link>
                 ))}
               </div>
@@ -200,22 +200,22 @@ export default function Dashboard() {
           </CardSection>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:col-span-2 2xl:grid-cols-[minmax(0,1fr)_minmax(300px,0.48fr)]">
-            <CardSection title="员工本月业绩" action={<HardHat size={14} className="text-[#a0a9b8]" />}>
+            <CardSection title="员工本月业绩" action={<HardHat size={14} className="text-[#93a2ac]" />}>
               {staffRanking.length === 0 ? (
-                <p className="py-4 text-center text-xs text-[#8d97a6]">本月还没有完工单</p>
+                <p className="py-4 text-center text-xs text-[#93a2ac]">本月还没有完工单</p>
               ) : (
                 <div className="space-y-2">
                   {staffRanking.map((staff, index) => (
                     <div key={staff.id} className="flex items-center gap-2">
-                      <span className="w-3 text-center text-[11px] font-medium text-[#a0a9b8]">{index + 1}</span>
-                      <span className="flex h-6 w-6 items-center justify-center rounded text-[11px] font-semibold text-white" style={{ backgroundColor: staff.color }}>
+                      <span className="w-3 text-center text-[11px] font-medium text-[#93a2ac]">{index + 1}</span>
+                      <span className="flex h-6 w-6 items-center justify-center rounded-md text-[11px] font-semibold text-white" style={{ backgroundColor: staff.color }}>
                         {staff.name.slice(0, 1)}
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="text-xs font-medium text-[#2c3442]">{staff.name}</p>
-                        <p className="text-[10px] text-[#a0a9b8]">{staff.count} 单{staff.commissionCents > 0 ? ` · 提成 ${compactMoney(staff.commissionCents)}` : ''}</p>
+                        <p className="text-xs font-medium text-[#1f2a30]">{staff.name}</p>
+                        <p className="text-[10px] text-[#93a2ac]">{staff.count} 单{staff.commissionCents > 0 ? ` · 提成 ${compactMoney(staff.commissionCents)}` : ''}</p>
                       </div>
-                      <span className="tabular text-xs font-medium text-[#5a6475]">{compactMoney(staff.revenueCents)}</span>
+                      <span className="tabular text-xs font-medium text-[#50606a]">{compactMoney(staff.revenueCents)}</span>
                     </div>
                   ))}
                 </div>
@@ -225,8 +225,8 @@ export default function Dashboard() {
             <section className="card accent-left flex items-start gap-2.5 p-4">
               <PackageOpen size={14} className="mt-0.5 shrink-0 text-brand-600" />
               <div>
-                <p className="text-xs font-semibold text-[#2c3442]">小提示</p>
-                <p className="mt-1 text-[11px] leading-relaxed text-[#8d97a6]">上门前先看工单里的地址和配件清单，现场照片直接手机拍摄上传，完工后让客户在验收单上签字。</p>
+                <p className="text-xs font-semibold text-[#1f2a30]">小提示</p>
+                <p className="mt-1 text-[11px] leading-relaxed text-[#93a2ac]">上门前先看工单里的地址和配件清单，现场照片直接手机拍摄上传，完工后让客户在验收单上签字。</p>
                 <Link to="/templates" className="mt-2 inline-flex items-center gap-0.5 text-[11px] font-medium text-brand-600 hover:text-brand-700">管理常用配置 <ArrowRight size={11} /></Link>
               </div>
             </section>
@@ -236,20 +236,20 @@ export default function Dashboard() {
         <div className="space-y-3">
           <CardSection
             title="待办提醒"
-            action={<span className="rounded border border-[#e3e6ec] bg-[#fafbfc] px-1.5 py-px text-[10px] font-medium text-[#7b8595]">{reminders.length}</span>}
+            action={<span className="rounded-md border border-[#e6ecf0] bg-[#f5f8fa] px-1.5 py-px text-[10px] font-medium text-[#93a2ac]">{reminders.length}</span>}
           >
             {reminders.length === 0 ? (
-              <p className="py-4 text-center text-xs text-[#8d97a6]">没有待办</p>
+              <p className="py-4 text-center text-xs text-[#93a2ac]">没有待办</p>
             ) : (
               <div className="space-y-0.5">
                 {reminders.slice(0, 8).map((reminder) => {
                   const dots = { blue: 'bg-blue-500', amber: 'bg-amber-500', red: 'bg-rose-500', violet: 'bg-violet-500' }
                   return (
-                    <Link key={reminder.id} to={`/orders/${reminder.order_id}`} className="flex items-start gap-2 rounded px-1.5 py-1.5 transition-colors hover:bg-brand-50/70">
+                    <Link key={reminder.id} to={`/orders/${reminder.order_id}`} className="flex items-start gap-2 rounded-md px-1.5 py-1.5 transition-colors hover:bg-brand-50/70">
                       <span className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${dots[reminder.tone]}`} />
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-xs font-medium text-[#2c3442]">{reminder.title}</p>
-                        <p className="mt-0.5 truncate text-[11px] text-[#8d97a6]">{reminder.detail}</p>
+                        <p className="truncate text-xs font-medium text-[#1f2a30]">{reminder.title}</p>
+                        <p className="mt-0.5 truncate text-[11px] text-[#93a2ac]">{reminder.detail}</p>
                       </div>
                     </Link>
                   )
@@ -260,7 +260,7 @@ export default function Dashboard() {
 
           <CardSection
             title="工单状态"
-            action={<span className="text-[11px] text-[#8d97a6]">{stats.pendingCount} 单未完成</span>}
+            action={<span className="text-[11px] text-[#93a2ac]">{stats.pendingCount} 单未完成</span>}
           >
             <div className="space-y-2.5">
               {ORDER_STATUSES.map((status) => {
@@ -269,13 +269,13 @@ export default function Dashboard() {
                 return (
                   <div key={status}>
                     <div className="mb-1 flex items-center justify-between text-[11px]">
-                      <span className="flex items-center gap-1.5 text-[#5a6475]">
+                      <span className="flex items-center gap-1.5 text-[#50606a]">
                         <span className={`h-1.5 w-1.5 rounded-full ${ORDER_STATUS_META[status].dot}`} />
                         {ORDER_STATUS_META[status].label}
                       </span>
-                      <span className="tabular text-[#8d97a6]">{count}</span>
+                      <span className="tabular text-[#93a2ac]">{count}</span>
                     </div>
-                    <div className="h-1 bg-[#eef0f4]">
+                    <div className="h-1 bg-[#eff3f6]">
                       <div className={`h-full ${ORDER_STATUS_META[status].dot}`} style={{ width: `${(count / total) * 100}%` }} />
                     </div>
                   </div>
@@ -291,18 +291,18 @@ export default function Dashboard() {
             flush
           >
             {lowStock.length === 0 ? (
-              <div className="px-4 py-5 text-center text-xs text-[#8d97a6]">
+              <div className="px-4 py-5 text-center text-xs text-[#93a2ac]">
                 {stats.partsCount === 0 ? '还没有配件，客户自备配件可以不建库存。' : '库存充足'}
               </div>
             ) : (
-              <div className="divide-y divide-[#eef0f4]">
+              <div className="divide-y divide-[#eff3f6]">
                 {lowStock.slice(0, 5).map((part) => (
                   <div key={part.id} className="flex items-center gap-3 px-4 py-2">
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-medium text-[#2c3442]">{part.name}</p>
-                      <p className="text-[10px] text-[#a0a9b8]">{part.category}{part.supplier ? ` · ${part.supplier}` : ''}</p>
+                      <p className="truncate text-xs font-medium text-[#1f2a30]">{part.name}</p>
+                      <p className="text-[10px] text-[#93a2ac]">{part.category}{part.supplier ? ` · ${part.supplier}` : ''}</p>
                     </div>
-                    <span className={`tabular rounded border px-1.5 py-px text-[10px] font-medium ${part.stock === 0 ? 'border-rose-200 bg-rose-50 text-rose-700' : 'border-amber-200 bg-amber-50 text-amber-700'}`}>
+                    <span className={`tabular rounded-md border px-1.5 py-px text-[10px] font-medium ${part.stock === 0 ? 'border-rose-200 bg-rose-50 text-rose-700' : 'border-amber-200 bg-amber-50 text-amber-700'}`}>
                       剩 {part.stock}
                     </span>
                   </div>

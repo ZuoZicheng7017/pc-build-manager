@@ -120,7 +120,7 @@ export default function Calendar() {
                 </div>
                 <div className="mt-1 space-y-0.5">
                   {orders.slice(0, 2).map((order) => (
-                    <span key={order.id} className="hidden items-center gap-1 truncate rounded bg-slate-50 px-1 py-0.5 text-[9px] text-slate-500 sm:flex">
+                    <span key={order.id} className="hidden items-center gap-1 truncate rounded-md bg-slate-50 px-1 py-0.5 text-[9px] text-slate-500 sm:flex">
                       <span className={`h-1 w-1 shrink-0 rounded-full ${ORDER_STATUS_META[order.status].dot}`} />
                       <span className="shrink-0 text-slate-400">{order.appointment_at.slice(11, 16)}</span>
                       <span className="truncate">{order.customer_name}</span>
@@ -182,7 +182,7 @@ export default function Calendar() {
 
 function OrderRow({ order }: { order: Order }) {
   return (
-    <div className="flex items-center gap-2 rounded border border-slate-100 pr-3 transition hover:border-slate-200 hover:bg-slate-50/60">
+    <div className="flex items-center gap-2 rounded-md border border-slate-100 pr-3 transition hover:border-slate-200 hover:bg-slate-50/60">
       <Link to={`/orders/${order.id}`} className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2.5">
         <div className="w-12 shrink-0 text-center">
           <p className="tabular text-[13px] font-semibold text-slate-900">{order.appointment_at.slice(11, 16)}</p>
@@ -203,7 +203,7 @@ function OrderRow({ order }: { order: Order }) {
           href={mapSearchUrl(order.address)}
           target="_blank"
           rel="noreferrer"
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded border border-slate-200 bg-white text-slate-400 transition hover:border-brand-200 hover:text-brand-600"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-400 transition hover:border-brand-200 hover:text-brand-600"
           title="在地图中搜索该地址"
           aria-label="在地图中搜索该地址"
         >

@@ -171,7 +171,7 @@ export default function TemplateForm() {
             </div>
 
             {rows.length === 0 ? (
-              <div className="rounded border border-dashed border-slate-200 bg-slate-50/50 px-4 py-8 text-center">
+              <div className="rounded-md border border-dashed border-slate-200 bg-slate-50/50 px-4 py-8 text-center">
                 <PackagePlus size={22} className="mx-auto text-slate-300" />
                 <p className="mt-2 text-xs text-slate-400">还没有配件，添加 CPU、主板、内存等</p>
                 <Button size="sm" variant="secondary" className="mt-3" onClick={addRow}><Plus size={14} /> 添加配件</Button>
@@ -182,7 +182,7 @@ export default function TemplateForm() {
                   const part = parts?.find((p) => p.id === row.partId)
                   const price = effectivePrice(row)
                   return (
-                    <div key={row.key} className="rounded border border-slate-200 p-3">
+                    <div key={row.key} className="rounded-md border border-slate-200 p-3">
                       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-12 sm:items-end">
                         <div className="col-span-2 sm:col-span-5">
                           <label className="mb-1 block text-[10px] font-medium text-slate-400 sm:hidden">配件</label>
@@ -208,7 +208,7 @@ export default function TemplateForm() {
                           <p className="tabular flex h-9 items-center justify-end text-[13px] font-semibold text-slate-800">{money(row.qty * price)}</p>
                         </div>
                         <div className="flex justify-end sm:col-span-1">
-                          <button type="button" onClick={() => remove(row.key)} className="flex h-9 w-9 items-center justify-center rounded text-slate-300 hover:bg-rose-50 hover:text-rose-500" aria-label="删除"><Trash2 size={15} /></button>
+                          <button type="button" onClick={() => remove(row.key)} className="flex h-9 w-9 items-center justify-center rounded-md text-slate-300 hover:bg-rose-50 hover:text-rose-500" aria-label="删除"><Trash2 size={15} /></button>
                         </div>
                       </div>
                       {part && (
@@ -237,7 +237,7 @@ export default function TemplateForm() {
               <div className="flex justify-between"><span className="text-slate-400">毛利率</span><span className={`tabular font-medium ${margin >= 15 ? 'text-emerald-600' : 'text-amber-600'}`}>{margin}%</span></div>
             </div>
             {parseMoney(budget) > 0 && (
-              <p className={`mt-3 rounded px-3 py-2 text-[11px] ${total > parseMoney(budget) ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-600'}`}>
+              <p className={`mt-3 rounded-md px-3 py-2 text-[11px] ${total > parseMoney(budget) ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-600'}`}>
                 {total > parseMoney(budget) ? `超出预算 ${money(total - parseMoney(budget))}` : `在预算内，剩余 ${money(parseMoney(budget) - total)}`}
               </p>
             )}

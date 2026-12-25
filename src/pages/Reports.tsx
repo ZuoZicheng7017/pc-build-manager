@@ -109,8 +109,8 @@ export default function Reports() {
                   return (
                     <div key={label} className="flex items-center gap-2 text-[11px]">
                       <span className="w-8 text-slate-400">{label}</span>
-                      <div className="h-4 flex-1 overflow-hidden rounded bg-slate-100">
-                        <div className="h-full rounded bg-brand-400" style={{ width: `${totalWeekday ? (count / Math.max(1, ...data.weekdays.map((w) => w.count))) * 100 : 0}%` }} />
+                      <div className="h-4 flex-1 overflow-hidden rounded-md bg-slate-100">
+                        <div className="h-full rounded-md bg-brand-400" style={{ width: `${totalWeekday ? (count / Math.max(1, ...data.weekdays.map((w) => w.count))) * 100 : 0}%` }} />
                       </div>
                       <span className="tabular w-8 text-right text-slate-500">{count}</span>
                     </div>

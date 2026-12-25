@@ -278,7 +278,7 @@ export default function Purchases() {
       {summary && summary.suppliers.length > 0 && (
         <div className="card mb-4 p-4 sm:p-4">
           <div className="mb-3 flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded bg-amber-50 text-amber-600"><ReceiptText size={16} /></span>
+            <span className="flex h-8 w-8 items-center justify-center rounded-md bg-amber-50 text-amber-600"><ReceiptText size={16} /></span>
             <div>
               <h2 className="text-sm font-semibold text-slate-900">供应商对账</h2>
               <p className="text-[11px] text-slate-400">点击供应商可筛选其采购单</p>
@@ -290,7 +290,7 @@ export default function Purchases() {
                 key={s.supplier}
                 type="button"
                 onClick={() => setSupplier(supplier === s.supplier ? '' : s.supplier)}
-                className={`rounded border p-3 text-left transition ${supplier === s.supplier ? 'border-brand-300 bg-brand-50/50 ring-2 ring-brand-100' : 'border-slate-100 hover:border-slate-200 hover:bg-slate-50/60'}`}
+                className={`rounded-md border p-3 text-left transition ${supplier === s.supplier ? 'border-brand-300 bg-brand-50/50 ring-2 ring-brand-100' : 'border-slate-100 hover:border-slate-200 hover:bg-slate-50/60'}`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="truncate text-xs font-medium text-slate-800">{s.supplier}</span>
@@ -436,7 +436,7 @@ export default function Purchases() {
           </div>
           <div className="space-y-2">
             {draftItems.map((item, index) => (
-              <div key={index} className="grid grid-cols-12 gap-2 rounded border border-slate-100 bg-slate-50/60 p-2.5">
+              <div key={index} className="grid grid-cols-12 gap-2 rounded-md border border-slate-100 bg-slate-50/60 p-2.5">
                 <Select
                   className="col-span-12 h-9 py-0 text-xs sm:col-span-5"
                   value={item.part_id}
@@ -478,7 +478,7 @@ export default function Purchases() {
                 <button
                   type="button"
                   onClick={() => setDraftItems(draftItems.filter((_, i) => i !== index))}
-                  className="col-span-1 flex h-9 items-center justify-center rounded text-slate-300 hover:bg-rose-50 hover:text-rose-500"
+                  className="col-span-1 flex h-9 items-center justify-center rounded-md text-slate-300 hover:bg-rose-50 hover:text-rose-500"
                   aria-label="删除该行"
                 >
                   <Trash2 size={14} />
@@ -486,7 +486,7 @@ export default function Purchases() {
               </div>
             ))}
           </div>
-          <div className="mt-3 flex items-center justify-between rounded bg-slate-50 px-3.5 py-2.5 text-xs">
+          <div className="mt-3 flex items-center justify-between rounded-md bg-slate-50 px-3.5 py-2.5 text-xs">
             <span className="text-slate-500">合计（{draftItems.length} 项）</span>
             <span className="tabular text-sm font-semibold text-slate-900">{money(draftTotal)}</span>
           </div>
@@ -508,7 +508,7 @@ export default function Purchases() {
       >
         <div className="space-y-2">
           {arriveTarget?.items?.map((item) => (
-            <div key={item.id} className="flex items-center gap-3 rounded border border-slate-100 px-3 py-2.5">
+            <div key={item.id} className="flex items-center gap-3 rounded-md border border-slate-100 px-3 py-2.5">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-xs font-medium text-slate-800">{item.part_name || `配件 #${item.part_id}`}</p>
                 <p className="tabular mt-0.5 text-[10px] text-slate-400">订购 {item.qty} · 单价 {money(item.cost_cents)}</p>
@@ -527,8 +527,8 @@ export default function Purchases() {
             </div>
           ))}
         </div>
-        <label className="mt-3 flex items-start gap-2 rounded bg-slate-50 px-3.5 py-3 text-[11px] text-slate-600">
-          <input type="checkbox" checked={updateCost} onChange={(e) => setUpdateCost(e.target.checked)} className="mt-0.5 h-3.5 w-3.5 rounded accent-brand-600" />
+        <label className="mt-3 flex items-start gap-2 rounded-md bg-slate-50 px-3.5 py-3 text-[11px] text-slate-600">
+          <input type="checkbox" checked={updateCost} onChange={(e) => setUpdateCost(e.target.checked)} className="mt-0.5 h-3.5 w-3.5 rounded-md accent-brand-600" />
           <span>
             用采购单价更新配件成本
             <span className="mt-0.5 block text-[10px] text-slate-400">成本变动会写入价格历史；售价不变</span>

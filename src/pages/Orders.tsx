@@ -171,7 +171,7 @@ export default function Orders() {
           ]}
         />
 
-        <div className="mt-3 border-t border-[#eceff3] pt-3">
+        <div className="mt-3 border-t border-[#eff3f6] pt-3">
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-12">
             <SearchInput value={q} onChange={setQ} placeholder="搜索单号、客户、电话、地址…" className="sm:col-span-5" />
             <Select value={staffId} onChange={(e) => setStaffId(Number(e.target.value))} className="text-xs sm:col-span-3">
@@ -183,13 +183,13 @@ export default function Orders() {
             </Select>
           </div>
           <div className="mt-2 flex flex-wrap items-center gap-2">
-            <label className="flex h-9 items-center gap-1.5 rounded border border-[#d9dde5] bg-white px-2.5">
-              <span className="shrink-0 text-[11px] text-[#a0a9b8]">起</span>
-              <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="w-full min-w-0 bg-transparent text-xs text-[#2c3442] outline-none" />
+            <label className="flex h-9 items-center gap-1.5 rounded-md border border-[#dbe3e8] bg-white px-2.5">
+              <span className="shrink-0 text-[11px] text-[#93a2ac]">起</span>
+              <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="w-full min-w-0 bg-transparent text-xs text-[#1f2a30] outline-none" />
             </label>
-            <label className="flex h-9 items-center gap-1.5 rounded border border-[#d9dde5] bg-white px-2.5">
-              <span className="shrink-0 text-[11px] text-[#a0a9b8]">止</span>
-              <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="w-full min-w-0 bg-transparent text-xs text-[#2c3442] outline-none" />
+            <label className="flex h-9 items-center gap-1.5 rounded-md border border-[#dbe3e8] bg-white px-2.5">
+              <span className="shrink-0 text-[11px] text-[#93a2ac]">止</span>
+              <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="w-full min-w-0 bg-transparent text-xs text-[#1f2a30] outline-none" />
             </label>
             <Button
               variant={selectMode ? 'soft' : 'secondary'}
@@ -200,11 +200,11 @@ export default function Orders() {
               {selectMode ? '退出选择' : '批量选择'}
             </Button>
             {hasFilters && (
-              <Button variant="ghost" size="sm" onClick={reset} className="text-[#7b8595]">
+              <Button variant="ghost" size="sm" onClick={reset} className="text-[#93a2ac]">
                 <FilterX size={13} /> 清空筛选
               </Button>
             )}
-            <div className="ml-auto hidden items-center gap-1.5 text-xs text-[#7b8595] sm:flex">
+            <div className="ml-auto hidden items-center gap-1.5 text-xs text-[#93a2ac] sm:flex">
               <SlidersHorizontal size={13} className="text-brand-600" />
               {data ? `共 ${data.total} 单` : '按预约时间排序'}
             </div>
@@ -247,8 +247,8 @@ export default function Orders() {
 
       {selectMode && (
         <div className="fixed inset-x-0 bottom-20 z-30 mx-auto max-w-3xl px-4 lg:bottom-6">
-          <div className="flex flex-wrap items-center gap-2 rounded-md border border-[#e3e6ec] bg-white p-2.5 shadow-[0_4px_16px_rgba(18,24,36,0.10)]">
-            <span className="text-xs font-medium text-[#2c3442]">已选 {selectedIds.size} 单</span>
+          <div className="flex flex-wrap items-center gap-2 rounded-md border border-[#e6ecf0] bg-white p-2.5 shadow-[0_4px_16px_rgba(18,24,36,0.10)]">
+            <span className="text-xs font-medium text-[#1f2a30]">已选 {selectedIds.size} 单</span>
             <button
               type="button"
               onClick={() => setSelectedIds(new Set(data?.items.map((o) => o.id) ?? []))}
@@ -266,7 +266,7 @@ export default function Orders() {
               <Button size="sm" disabled={!selectedIds.size} loading={busy} onClick={batchUpdateStatus}>
                 批量改状态
               </Button>
-              <button type="button" onClick={() => { setSelectMode(false); setSelectedIds(new Set()) }} className="rounded p-1.5 text-[#8d97a6] hover:bg-[#f0f2f5]" aria-label="退出选择">
+              <button type="button" onClick={() => { setSelectMode(false); setSelectedIds(new Set()) }} className="rounded-md p-1.5 text-[#93a2ac] hover:bg-[#eef2f5]" aria-label="退出选择">
                 <X size={16} />
               </button>
             </div>
