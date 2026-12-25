@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Banknote, CheckCircle2, Download, PackageCheck, Plus, ReceiptText, Trash2, Truck, XCircle } from 'lucide-react'
+import { AlertTriangle, Banknote, CheckCircle2, ClipboardList, Download, PackageCheck, Plus, ReceiptText, Trash2, Truck, Wallet, XCircle } from 'lucide-react'
 import type { Part, PaymentMethod, PurchaseOrder, PurchaseOrderItem, PurchaseSummary } from '../../shared/types'
 import { PAYMENT_METHOD_LABELS, PAYMENT_METHODS } from '../../shared/types'
 import { api, errorMessage } from '../lib/api'
@@ -7,7 +7,7 @@ import { useApi, useDebounced, useDocTitle } from '../lib/hooks'
 import { money, moneyInput, parseMoney } from '../lib/format'
 import { downloadCsv } from '../lib/export'
 import { useFeedback } from '../lib/feedback'
-import { Badge, Button, EmptyState, ErrorBlock, Field, Input, ListSkeleton, Modal, PageHeader, SearchInput, Select, Tabs, Textarea } from '../components/ui'
+import { Badge, Button, EmptyState, ErrorBlock, Field, Input, ListSkeleton, Modal, PageHeader, SearchInput, Select, StatCard, Tabs, Textarea } from '../components/ui'
 import { PaymentBadge } from '../components/badges'
 
 type PurchaseRow = PurchaseOrder & { part_summary?: string; item_count?: number }
@@ -257,22 +257,10 @@ export default function Purchases() {
       />
 
       <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="card p-4">
-          <p className="text-xs text-ink-3">有效采购单</p>
-          <p className="tabular mt-1 text-xl font-semibold text-ink">{summary?.totals.orders ?? 0}</p>
-        </div>
-        <div className="card p-4">
-          <p className="text-xs text-ink-3">采购金额</p>
-          <p className="tabular mt-1 text-xl font-semibold text-ink">{money(summary?.totals.total_cents ?? 0)}</p>
-        </div>
-        <div className="card p-4">
-          <p className="text-xs text-ink-3">已付款</p>
-          <p className="tabular mt-1 text-xl font-semibold text-emerald-600">{money(summary?.totals.paid_cents ?? 0)}</p>
-        </div>
-        <div className="card p-4">
-          <p className="text-xs text-ink-3">未付欠款</p>
-          <p className="tabular mt-1 text-xl font-semibold text-rose-600">{money(summary?.totals.unpaid_cents ?? 0)}</p>
-        </div>
+        <StatCard label="有效采购单" value={summary?.totals.orders ?? 0} hint="未取消的采购单" icon={<ClipboardList size={17} />} tone="brand" />
+        <StatCard label="采购金额" value={money(summary?.totals.total_cents ?? 0)} hint="累计下单金额" icon={<Wallet size={17} />} tone="brand" />
+        <StatCard label="已付款" value={money(summary?.totals.paid_cents ?? 0)} hint="已核销付款" icon={<CheckCircle2 size={17} />} tone="emerald" />
+        <StatCard label="未付欠款" value={money(summary?.totals.unpaid_cents ?? 0)} hint="待与供应商对账" icon={<AlertTriangle size={17} />} tone={(summary?.totals.unpaid_cents ?? 0) > 0 ? 'amber' : 'brand'} />
       </div>
 
       {summary && summary.suppliers.length > 0 && (

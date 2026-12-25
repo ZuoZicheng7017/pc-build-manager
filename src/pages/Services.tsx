@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
-import { Clock3, Pencil, Plus, Sparkles, Trash2, Wrench } from 'lucide-react'
+import { BadgeDollarSign, Clock3, Pencil, Plus, Sparkles, Trash2, Wrench } from 'lucide-react'
 import type { ServiceItem } from '../../shared/types'
 import { SERVICE_CATEGORIES } from '../../shared/types'
 import { api, errorMessage } from '../lib/api'
 import { useApi, useDocTitle } from '../lib/hooks'
 import { money, moneyInput, parseMoney } from '../lib/format'
 import { useFeedback } from '../lib/feedback'
-import { Badge, Button, EmptyState, ErrorBlock, Field, Input, LoadingBlock, Modal, PageHeader, Select, Textarea } from '../components/ui'
+import { Badge, Button, EmptyState, ErrorBlock, Field, Input, LoadingBlock, Modal, PageHeader, Select, StatCard, Textarea } from '../components/ui'
 
 const empty = {
   name: '', category: '装机', price: '', duration: '60', description: '', status: 'active' as 'active' | 'inactive',
@@ -109,20 +109,15 @@ export default function Services() {
         }
       />
 
-      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
-        <div className="card p-4 sm:p-4">
-          <p className="text-[13px] text-ink-3">在售服务</p>
-          <p className="tabular mt-1 text-[19px] font-semibold text-ink">{activeCount}</p>
-          <p className="mt-1 text-xs text-ink-3">共 {data?.length ?? 0} 项</p>
-        </div>
-        <div className="card p-4 sm:p-4">
-          <p className="text-[13px] text-ink-3">平均服务费</p>
-          <p className="tabular mt-1 text-[19px] font-semibold text-ink">{money(average)}</p>
-          <p className="mt-1 text-xs text-ink-3">可按实际调整</p>
-        </div>
-        <div className="card col-span-2 border-brand-100 bg-brand-50/70 p-4 lg:col-span-1 sm:p-4">
-          <p className="flex items-center gap-1.5 text-xs font-semibold text-brand-700"><Wrench size={14} /> 开单自动带出</p>
-          <p className="mt-2 text-xs leading-relaxed text-ink-2">选中服务后自动合计服务费，也可额外加「其他服务费」。</p>
+      <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <StatCard label="在售服务" value={activeCount} hint={`共 ${data?.length ?? 0} 项`} icon={<Wrench size={17} />} tone="brand" />
+        <StatCard label="平均服务费" value={money(average)} hint="可按实际调整" icon={<BadgeDollarSign size={17} />} tone="emerald" />
+        <div className="card accent-left flex items-start gap-2.5 p-4">
+          <Wrench size={15} className="mt-0.5 shrink-0 text-brand-600" />
+          <div>
+            <p className="text-[13px] font-semibold text-ink">开单自动带出</p>
+            <p className="mt-1 text-[11.5px] leading-relaxed text-ink-3">选中服务后自动合计服务费，也可额外加「其他服务费」。</p>
+          </div>
         </div>
       </div>
 
