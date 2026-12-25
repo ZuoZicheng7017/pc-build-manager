@@ -29,6 +29,7 @@ export type AccountRole = 'owner' | 'engineer'
 export interface Account {
   id: number
   username: string
+  nickname: string
   is_admin: number
   status: string
   role: AccountRole

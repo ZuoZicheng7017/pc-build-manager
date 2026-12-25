@@ -16,6 +16,7 @@ control.exec(`
   CREATE TABLE IF NOT EXISTS accounts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     username TEXT NOT NULL UNIQUE,
+    nickname TEXT NOT NULL DEFAULT '',
     password_hash TEXT NOT NULL,
     salt TEXT NOT NULL,
     is_admin INTEGER NOT NULL DEFAULT 0,
@@ -52,6 +53,9 @@ if (!shareCols.some((column) => column.name === 'view_count')) {
   control.exec('ALTER TABLE shares ADD COLUMN view_count INTEGER NOT NULL DEFAULT 0')
 }
 const accountCols = control.prepare('PRAGMA table_info(accounts)').all() as { name: string }[]
+if (!accountCols.some((column) => column.name === 'nickname')) {
+  control.exec("ALTER TABLE accounts ADD COLUMN nickname TEXT NOT NULL DEFAULT ''")
+}
 if (!accountCols.some((column) => column.name === 'role')) {
   control.exec("ALTER TABLE accounts ADD COLUMN role TEXT NOT NULL DEFAULT 'owner'")
 }
@@ -71,11 +75,23 @@ function now(): string {
   return new Date().toISOString()
 }
 
+/** 昵称为空时展示回退到用户名；最长 24 字符，与登录用户名完全独立 */
+function normalizeNickname(nickname: unknown): string {
+  const value = String(nickname ?? '').trim()
+  if ([...value].length > 24) throw new Error('昵称最多 24 个字符')
+  return value
+}
+
+export function sessionToken(req: IncomingMessage): string {
+  return parseCookies(req)[COOKIE] || ''
+}
+
 function rowToAccount(row: Record<string, unknown>): Account {
   const role: AccountRole = row.role === 'engineer' ? 'engineer' : 'owner'
   return {
     id: Number(row.id),
     username: String(row.username),
+    nickname: String(row.nickname ?? ''),
     is_admin: Number(row.is_admin),
     status: String(row.status),
     role,
@@ -98,9 +114,9 @@ export function ensureOwnerAccount(): void {
       console.log('[账号] 请登录后在「设置 → 密码」中修改，或在 .env 中设置 APP_PASSWORD 后重新初始化')
     }
     control.prepare(`
-      INSERT INTO accounts (username, password_hash, salt, is_admin, status, data_dir, created_at)
-      VALUES (?, ?, ?, 1, 'active', ?, ?)
-    `).run('xiaozuozhuangji', hash(password, salt), salt, DATA_DIR, now())
+      INSERT INTO accounts (username, nickname, password_hash, salt, is_admin, status, data_dir, created_at)
+      VALUES (?, ?, ?, ?, 1, 'active', ?, ?)
+    `).run('xiaozuozhuangji', '店主', hash(password, salt), salt, DATA_DIR, now())
     owner = control.prepare("SELECT id FROM accounts WHERE username = 'xiaozuozhuangji'").get() as { id: number }
   }
   // 迁移旧版本已有的分享 token，保证升级前的链接仍然可用
@@ -150,11 +166,12 @@ export function verifyPassword(username: string, password: string): Account | un
   return rowToAccount(row as unknown as Record<string, unknown>)
 }
 
-export function createAccount(username: string, password: string, role: AccountRole = 'owner', staffId = 0): Account {
+export function createAccount(username: string, password: string, role: AccountRole = 'owner', staffId = 0, nickname = ''): Account {
   const name = username.trim()
   if (name.length < 2) throw new Error('用户名至少 2 个字符')
   if (password.length < 6) throw new Error('密码至少 6 个字符')
   if (getAccountByUsername(name)) throw new Error('用户名已存在')
+  const displayName = normalizeNickname(nickname)
   const normalizedRole: AccountRole = role === 'engineer' ? 'engineer' : 'owner'
   let boundStaff = 0
   if (normalizedRole === 'engineer') {
@@ -166,9 +183,9 @@ export function createAccount(username: string, password: string, role: AccountR
   const salt = crypto.randomBytes(16).toString('hex')
   const initialDir = normalizedRole === 'engineer' ? DATA_DIR : ''
   const info = control.prepare(`
-    INSERT INTO accounts (username, password_hash, salt, is_admin, status, role, staff_id, data_dir, created_at)
-    VALUES (?, ?, ?, 0, 'active', ?, ?, ?, ?)
-  `).run(name, hash(password, salt), salt, normalizedRole, boundStaff, initialDir, now())
+    INSERT INTO accounts (username, nickname, password_hash, salt, is_admin, status, role, staff_id, data_dir, created_at)
+    VALUES (?, ?, ?, ?, 0, 'active', ?, ?, ?, ?)
+  `).run(name, displayName, hash(password, salt), salt, normalizedRole, boundStaff, initialDir, now())
   const id = Number(info.lastInsertRowid)
   if (normalizedRole === 'owner') {
     const dir = path.join(DATA_DIR, 'accounts', String(id))
@@ -196,17 +213,45 @@ function initializeAccountData(account: Account): void {
     tenant.db.prepare(`
       INSERT INTO staff (name, phone, role, color, status, commission_rate, hired_at, notes, created_at)
       VALUES (?, '', 'owner', '#4f46e5', 'active', 0, ?, '账户默认员工', ?)
-    `).run(account.username, now().slice(0, 10), now())
+    `).run(account.nickname || account.username, now().slice(0, 10), now())
   }
 }
 
-export function renameAccount(id: number, username: string): Account {
+export function renameAccount(id: number, username: string, nickname?: string): Account {
   const name = username.trim()
   if (name.length < 2) throw new Error('用户名至少 2 个字符')
   const exists = getAccountByUsername(name)
   if (exists && exists.id !== id) throw new Error('用户名已存在')
-  control.prepare('UPDATE accounts SET username = ? WHERE id = ?').run(name, id)
+  if (nickname !== undefined) {
+    control.prepare('UPDATE accounts SET username = ?, nickname = ? WHERE id = ?').run(name, normalizeNickname(nickname), id)
+  } else {
+    control.prepare('UPDATE accounts SET username = ? WHERE id = ?').run(name, id)
+  }
   return getAccount(id)!
+}
+
+export function setAccountNickname(id: number, nickname: unknown): Account {
+  const displayName = normalizeNickname(nickname)
+  control.prepare('UPDATE accounts SET nickname = ? WHERE id = ?').run(displayName, id)
+  return getAccount(id)!
+}
+
+/** 自助修改密码：校验旧密码，保留当前会话，踢出该账户其他会话 */
+export function changeOwnPassword(accountId: number, currentToken: string, oldPassword: string, newPassword: string): void {
+  const row = accountRow(accountId)
+  if (!row) throw new Error('账户不存在')
+  if (row.status !== 'active') throw new Error('账户已停用')
+  const actual = Buffer.from(hash(oldPassword, String(row.salt)), 'hex')
+  const expected = Buffer.from(String(row.password_hash), 'hex')
+  if (actual.length !== expected.length || !crypto.timingSafeEqual(actual, expected)) throw new Error('当前密码不正确')
+  if (newPassword.length < 6) throw new Error('新密码至少 6 个字符')
+  const salt = crypto.randomBytes(16).toString('hex')
+  control.prepare('UPDATE accounts SET password_hash = ?, salt = ? WHERE id = ?').run(hash(newPassword, salt), salt, accountId)
+  if (currentToken) {
+    control.prepare('DELETE FROM sessions WHERE account_id = ? AND token <> ?').run(accountId, currentToken)
+  } else {
+    control.prepare('DELETE FROM sessions WHERE account_id = ?').run(accountId)
+  }
 }
 
 export function deleteAccount(id: number): void {

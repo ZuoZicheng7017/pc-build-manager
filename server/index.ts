@@ -17,8 +17,9 @@ import { registerReportRoutes } from './routes/reports'
 import { registerPurchaseRoutes } from './routes/purchases'
 import { startAutoBackupLoop } from './backup'
 import {
-  clearSessionCookie, createAccount, createSession, deleteAccount, ensureOwnerAccount, getAccount, listAccounts,
-  logout, mediaAccountForPath, renameAccount, sessionAccount, setAccountPassword, setAccountStatus, setSessionCookie, shareAccount, shareGrantsMedia, storageAccountId, tenantFor, verifyPassword,
+  changeOwnPassword, clearSessionCookie, createAccount, createSession, deleteAccount, ensureOwnerAccount, getAccount, listAccounts,
+  logout, mediaAccountForPath, renameAccount, sessionAccount, sessionToken, setAccountNickname, setAccountPassword, setAccountStatus, setSessionCookie,
+  shareAccount, shareGrantsMedia, storageAccountId, tenantFor, verifyPassword,
 } from './accounts'
 import { runWithTenant } from './context'
 import { resolveUpload } from './helpers'
@@ -87,6 +88,28 @@ router.post('/api/auth/logout', (ctx) => {
   clearSessionCookie(ctx.res)
   sendJson(ctx.res, { ok: true })
 })
+router.patch('/api/auth/profile', async (ctx) => {
+  const current = sessionAccount(ctx.req)
+  if (!current) { sendJson(ctx.res, { error: '请先登录' }, 401); return }
+  const body = await readJson<{ nickname?: string }>(ctx.req)
+  try {
+    const account = setAccountNickname(current.id, body.nickname)
+    sendJson(ctx.res, { ok: true, account })
+  } catch (err) {
+    sendJson(ctx.res, { error: err instanceof Error ? err.message : '修改失败' }, 422)
+  }
+})
+router.patch('/api/auth/password', async (ctx) => {
+  const current = sessionAccount(ctx.req)
+  if (!current) { sendJson(ctx.res, { error: '请先登录' }, 401); return }
+  const body = await readJson<{ old_password?: string; new_password?: string }>(ctx.req)
+  try {
+    changeOwnPassword(current.id, sessionToken(ctx.req), String(body.old_password ?? ''), String(body.new_password ?? ''))
+    sendJson(ctx.res, { ok: true })
+  } catch (err) {
+    sendJson(ctx.res, { error: err instanceof Error ? err.message : '修改失败' }, 422)
+  }
+})
 router.get('/api/accounts', (ctx) => {
   const account = sessionAccount(ctx.req)
   if (!account?.is_admin) { sendJson(ctx.res, { error: '只有主账户可以管理账户' }, 403); return }
@@ -95,10 +118,10 @@ router.get('/api/accounts', (ctx) => {
 router.post('/api/accounts', async (ctx) => {
   const current = sessionAccount(ctx.req)
   if (!current?.is_admin) { sendJson(ctx.res, { error: '只有主账户可以创建账户' }, 403); return }
-  const body = await readJson<{ username?: string; password?: string; role?: string; staff_id?: number }>(ctx.req)
+  const body = await readJson<{ username?: string; nickname?: string; password?: string; role?: string; staff_id?: number }>(ctx.req)
   try {
     const role = body.role === 'engineer' ? 'engineer' : 'owner'
-    const account = createAccount(String(body.username ?? ''), String(body.password ?? ''), role, Number(body.staff_id ?? 0))
+    const account = createAccount(String(body.username ?? ''), String(body.password ?? ''), role, Number(body.staff_id ?? 0), body.nickname)
     sendJson(ctx.res, account, 201)
   } catch (err) {
     sendJson(ctx.res, { error: err instanceof Error ? err.message : '创建失败' }, 422)
@@ -107,9 +130,15 @@ router.post('/api/accounts', async (ctx) => {
 router.patch('/api/accounts/:id', async (ctx) => {
   const current = sessionAccount(ctx.req)
   if (!current?.is_admin) { sendJson(ctx.res, { error: '只有主账户可以修改账户' }, 403); return }
-  const body = await readJson<{ username?: string }>(ctx.req)
+  const body = await readJson<{ username?: string; nickname?: string }>(ctx.req)
   try {
-    sendJson(ctx.res, renameAccount(Number(ctx.params.id), String(body.username ?? '')))
+    const id = Number(ctx.params.id)
+    if (body.nickname !== undefined) {
+      setAccountNickname(id, body.nickname)
+      sendJson(ctx.res, body.username !== undefined ? renameAccount(id, String(body.username)) : getAccount(id))
+      return
+    }
+    sendJson(ctx.res, renameAccount(id, String(body.username ?? '')))
   } catch (err) {
     sendJson(ctx.res, { error: err instanceof Error ? err.message : '修改失败' }, 422)
   }
@@ -288,6 +317,7 @@ function serveSpa(req: http.IncomingMessage, res: http.ServerResponse, pathname:
 
 // ─── 员工账号（role=engineer）权限范围 ────────────────────────────────
 const ENGINEER_ALLOWED: { method: string; pattern: RegExp }[] = [
+  { method: 'PATCH', pattern: /^\/api\/auth\/(profile|password)$/ },
   { method: 'GET', pattern: /^\/api\/dashboard$/ },
   { method: 'GET', pattern: /^\/api\/orders$/ },
   { method: 'POST', pattern: /^\/api\/orders$/ },
@@ -367,7 +397,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     const account = sessionAccount(req)
-    const publicApi = pathname.startsWith('/api/auth/') || pathname === '/api/health' || pathname.startsWith('/api/share/')
+    const publicApi = /^\/api\/auth\/(status|login|logout)$/.test(pathname) || pathname === '/api/health' || pathname.startsWith('/api/share/')
     if (pathname.startsWith('/api/') && !publicApi && !account) {
       sendJson(res, { error: '请先登录', authRequired: true }, 401)
       return

@@ -169,15 +169,20 @@ export const api = {
     status: () => request<{ enabled: boolean; authenticated: boolean; account: Account | null }>('/auth/status'),
     login: (username: string, password: string) => request<{ ok: boolean; account: Account }>('/auth/login', json('POST', { username, password })),
     logout: () => request<{ ok: boolean }>('/auth/logout', { method: 'POST' }),
+    updateProfile: (nickname: string) => request<{ ok: boolean; account: Account }>('/auth/profile', json('PATCH', { nickname })),
+    changePassword: (oldPassword: string, newPassword: string) =>
+      request<{ ok: boolean }>('/auth/password', json('PATCH', { old_password: oldPassword, new_password: newPassword })),
   },
 
   accounts: {
     list: () => request<Account[]>('/accounts'),
-    create: (username: string, password: string, role: AccountRole = 'owner', staffId = 0) =>
-      request<Account>('/accounts', json('POST', { username, password, role, staff_id: staffId })),
+    create: (username: string, password: string, role: AccountRole = 'owner', staffId = 0, nickname = '') =>
+      request<Account>('/accounts', json('POST', { username, password, role, staff_id: staffId, nickname })),
     resetPassword: (id: number, password: string) => request<{ ok: boolean }>(`/accounts/${id}/password`, json('PATCH', { password })),
     setStatus: (id: number, status: 'active' | 'inactive') => request<Account>(`/accounts/${id}/status`, json('PATCH', { status })),
-    rename: (id: number, username: string) => request<Account>(`/accounts/${id}`, json('PATCH', { username })),
+    rename: (id: number, username: string, nickname?: string) =>
+      request<Account>(`/accounts/${id}`, json('PATCH', nickname !== undefined ? { username, nickname } : { username })),
+    setNickname: (id: number, nickname: string) => request<Account>(`/accounts/${id}`, json('PATCH', { nickname })),
     remove: (id: number) => request<{ ok: boolean }>(`/accounts/${id}`, { method: 'DELETE' }),
   },
 
