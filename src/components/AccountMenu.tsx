@@ -237,6 +237,12 @@ export default function AccountMenu({ account, shopName, variant = 'full', onUpd
         title="编辑账户资料"
         description="昵称用于界面展示，与登录用户名相互独立"
         size="sm"
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setProfileOpen(false)}>取消</Button>
+            <Button onClick={saveProfile} loading={saving}><UserRound size={14} /> 保存昵称</Button>
+          </>
+        }
       >
         <div className="space-y-3">
           <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3">
@@ -269,12 +275,6 @@ export default function AccountMenu({ account, shopName, variant = 'full', onUpd
             />
           </Field>
         </div>
-        footer={
-          <>
-            <Button variant="secondary" onClick={() => setProfileOpen(false)}>取消</Button>
-            <Button onClick={saveProfile} loading={saving}><UserRound size={14} /> 保存昵称</Button>
-          </>
-        }
       </Modal>
 
       <Modal
@@ -283,6 +283,12 @@ export default function AccountMenu({ account, shopName, variant = 'full', onUpd
         title="修改登录密码"
         description="修改后其他设备需要重新登录，当前设备保持在线"
         size="sm"
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setPasswordOpen(false)}>取消</Button>
+            <Button onClick={savePassword} loading={saving}><KeyRound size={14} /> 确认修改</Button>
+          </>
+        }
       >
         <div className="space-y-3">
           <Field label="当前密码" required>
@@ -295,12 +301,6 @@ export default function AccountMenu({ account, shopName, variant = 'full', onUpd
             <Input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="再次输入新密码" />
           </Field>
         </div>
-        footer={
-          <>
-            <Button variant="secondary" onClick={() => setPasswordOpen(false)}>取消</Button>
-            <Button onClick={savePassword} loading={saving}><KeyRound size={14} /> 确认修改</Button>
-          </>
-        }
       </Modal>
     </div>
   )
