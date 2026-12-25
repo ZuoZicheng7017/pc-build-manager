@@ -548,6 +548,47 @@ try {
   assert.equal(r.body.username, 'e2e_engineer')
   ok('昵称与用户名分离、自助改昵称/改密码、主账户管理昵称')
 
+  console.log('账户头像与动态图标')
+  r = await req('/api/auth/avatar')
+  assert.equal(r.res.status, 404, '初始应无头像')
+  r = await req('/api/auth/avatar', {
+    method: 'POST',
+    headers: { 'Content-Type': 'image/png' },
+    body: Buffer.from('not-an-image'),
+  })
+  assert.equal(r.res.status, 415, '伪装 MIME 应被拒绝')
+  const avatarRes = await fetch(`${BASE}/api/auth/avatar`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'image/jpeg', Cookie: COOKIE },
+    body: JPEG,
+  })
+  assert.equal(avatarRes.status, 200, await avatarRes.clone().text())
+  const avatarBody = await avatarRes.json()
+  assert.ok(avatarBody.account.avatar.endsWith('.jpg'))
+  COOKIE = (avatarRes.headers.get('set-cookie') || '').split(';')[0] || COOKIE
+  const avatarGet = await fetch(`${BASE}/api/auth/avatar`, { headers: { Cookie: COOKIE } })
+  assert.equal(avatarGet.status, 200)
+  assert.equal(avatarGet.headers.get('content-type'), 'image/jpeg')
+  assert.deepEqual(Buffer.from(await avatarGet.arrayBuffer()), JPEG)
+  r = await req('/api/auth/status')
+  assert.ok(r.body.account.avatar.endsWith('.jpg'))
+  const manifestRes = await fetch(`${BASE}/manifest.webmanifest`, { headers: { Cookie: COOKIE } })
+  assert.equal(manifestRes.status, 200)
+  const manifest = await manifestRes.json()
+  assert.ok(manifest.icons[0].src.includes('/api/auth/avatar?v='), 'PWA 图标应跟随头像')
+  r = await engReq('/api/auth/avatar', { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: JPEG })
+  assert.equal(r.res.status, 200, '员工账号也应能上传头像')
+  const engAvatar = (await engReq('/api/auth/status')).body.account.avatar
+  assert.ok(engAvatar.endsWith('.jpg'))
+  const otherAvatar = await fetch(`${BASE}/api/accounts/${created.engineerAccount}/avatar`, { headers: { Cookie: COOKIE } })
+  assert.equal(otherAvatar.status, 200)
+  r = await req('/api/auth/avatar', { method: 'DELETE' })
+  assert.equal(r.res.status, 200)
+  assert.equal(r.body.account.avatar, '')
+  r = await engReq('/api/auth/avatar', { method: 'DELETE' })
+  assert.equal(r.res.status, 200)
+  ok('头像上传/读取/删除、魔数校验、员工权限与动态 PWA 图标')
+
   if (process.env.SMOKE_FULL === '1') {
     const exp = await (await fetch(`${BASE}/api/export`, { headers: { Cookie: COOKIE } })).json()
     const imp = await req('/api/import', { method: 'POST', body: JSON.stringify(exp) })
