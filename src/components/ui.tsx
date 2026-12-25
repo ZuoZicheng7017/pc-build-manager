@@ -25,7 +25,7 @@ type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'soft' | 'da
 type ButtonSize = 'sm' | 'md' | 'lg' | 'icon'
 
 const buttonVariants: Record<ButtonVariant, string> = {
-  primary: 'bg-brand-600 text-white shadow-sm shadow-brand-600/25 hover:bg-brand-700 active:bg-brand-800',
+  primary: 'bg-brand-600 text-white shadow-sm shadow-brand-600/15 hover:bg-brand-700 active:bg-brand-800',
   secondary: 'border border-slate-200 bg-white text-slate-700 shadow-sm shadow-slate-900/[0.02] hover:border-slate-300 hover:bg-slate-50',
   ghost: 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
   danger: 'bg-rose-600 text-white shadow-sm shadow-rose-600/20 hover:bg-rose-700',
@@ -209,7 +209,7 @@ export function Modal({
           </button>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
-        {footer && <div className="flex items-center justify-end gap-2 border-t border-slate-100 bg-slate-50/70 px-5 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))]">{footer}</div>}
+        {footer && <div className="flex items-center justify-end gap-2 border-t border-slate-100 bg-white px-5 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))]">{footer}</div>}
       </div>
     </div>,
     document.body,

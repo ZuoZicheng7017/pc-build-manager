@@ -112,7 +112,6 @@ function SidebarNav({ shopName, nav, avatarUrl, displayName, onNavigate }: {
   const library = nav.filter((item) => !business.includes(item) && !system.includes(item))
   return (
     <aside className="relative flex h-full w-60 shrink-0 flex-col overflow-hidden bg-ink-950 text-slate-300">
-      <div className="pointer-events-none absolute -left-16 top-0 h-64 w-64 rounded-full bg-brand-600/20 blur-3xl" />
       <div className="relative flex h-16 items-center px-5">
         <Brand avatarUrl={avatarUrl} name={displayName} />
       </div>
@@ -121,7 +120,7 @@ function SidebarNav({ shopName, nav, avatarUrl, displayName, onNavigate }: {
         <Link
           to="/orders/new"
           onClick={onNavigate}
-          className="flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-brand-600 text-[13px] font-medium text-white shadow-lg shadow-brand-950/40 transition hover:bg-brand-500"
+          className="flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-brand-600 text-[13px] font-medium text-white shadow-sm shadow-brand-950/20 transition hover:bg-brand-500"
         >
           <Plus size={15} /> 新建工单
         </Link>
@@ -173,16 +172,16 @@ function NavItem({ item, onNavigate }: { item: NavDef; onNavigate?: () => void }
       onClick={onNavigate}
       className={({ isActive: active }) =>
         cn(
-          'group mb-0.5 flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-medium transition',
-          active ? 'bg-white/[0.09] text-white ring-1 ring-inset ring-white/[0.06]' : 'text-slate-400 hover:bg-white/[0.04] hover:text-slate-200',
+          'group relative mb-0.5 flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-medium transition',
+          active ? 'bg-white/[0.07] text-white' : 'text-slate-400 hover:bg-white/[0.04] hover:text-slate-200',
         )
       }
     >
       {({ isActive: active }) => (
         <>
+          {active && <span className="absolute bottom-2 left-0 top-2 w-0.5 rounded-r bg-brand-400" />}
           <Icon size={17} className={active ? 'text-brand-300' : 'text-slate-500 group-hover:text-slate-300'} strokeWidth={1.9} />
           {item.label}
-          {active && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-brand-400" />}
         </>
       )}
     </NavLink>
@@ -271,7 +270,7 @@ export default function Layout() {
       </div>
 
       <div className="lg:pl-60">
-        <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-[#f5f6fa]/85 backdrop-blur-md">
+        <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/85 backdrop-blur-md">
           <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:h-16 lg:px-8">
             <div className="flex min-w-0 items-center gap-3">
               <div className="lg:hidden">
