@@ -174,58 +174,58 @@ export default function AccountMenu({ account, shopName, variant = 'full', onUpd
         aria-label="账户菜单"
         className={
           variant === 'full'
-            ? 'hidden items-center gap-2 rounded-full border border-slate-200 bg-white py-1 pl-1 pr-2.5 transition hover:border-slate-300 hover:bg-slate-50 lg:flex'
-            : 'flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white transition hover:bg-slate-50 lg:hidden'
+            ? 'hidden items-center gap-2 rounded border border-[#e3e6ec] bg-white py-1 pl-1 pr-2 transition-colors hover:bg-[#f7f9fc] lg:flex'
+            : 'flex h-8 w-8 items-center justify-center rounded border border-[#e3e6ec] bg-white transition-colors hover:bg-[#f7f9fc] lg:hidden'
         }
       >
-        <UserAvatar name={displayName} src={avatarUrl} size="xs" className="ring-0" />
+        <UserAvatar name={displayName} src={avatarUrl} size="xs" />
         {variant === 'full' && (
           <>
-            <span className="max-w-[110px] truncate text-xs font-medium text-slate-600">{displayName}</span>
-            {isEngineer && <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[9px] font-medium text-amber-600">员工</span>}
-            <ChevronDown size={13} className={open ? 'rotate-180 text-slate-500 transition' : 'text-slate-400 transition'} />
+            <span className="max-w-[100px] truncate text-xs font-medium text-[#2c3442]">{displayName}</span>
+            {isEngineer && <span className="rounded border border-amber-200 bg-amber-50 px-1 py-px text-[9px] font-medium text-amber-700">员工</span>}
+            <ChevronDown size={13} className={open ? 'rotate-180 text-[#5a6475] transition' : 'text-[#a0a9b8] transition'} />
           </>
         )}
       </button>
 
       {open && (
-        <div role="menu" className="animate-fade absolute right-0 top-full z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-900/10">
-          <div className="flex items-center gap-3 border-b border-slate-100 px-4 py-3.5">
-            <UserAvatar name={displayName} src={avatarUrl} size="md" className="ring-0" />
+        <div role="menu" className="animate-fade absolute right-0 top-full z-50 mt-1.5 w-60 overflow-hidden rounded-md border border-[#e3e6ec] bg-white shadow-[0_6px_20px_rgba(18,24,36,0.10)]">
+          <div className="flex items-center gap-2.5 border-b border-[#eceff3] px-3.5 py-3">
+            <UserAvatar name={displayName} src={avatarUrl} size="md" />
             <div className="min-w-0 flex-1">
-              <p className="flex items-center gap-1.5 truncate text-[13px] font-semibold text-slate-900">
+              <p className="flex items-center gap-1.5 truncate text-[13px] font-semibold text-[#1b2230]">
                 <span className="truncate">{displayName}</span>
-                {isEngineer && <span className="shrink-0 rounded bg-amber-50 px-1.5 py-0.5 text-[9px] font-medium text-amber-600">员工</span>}
+                {isEngineer && <span className="shrink-0 rounded border border-amber-200 bg-amber-50 px-1 py-px text-[9px] font-medium text-amber-700">员工</span>}
               </p>
-              <p className="truncate text-[11px] text-slate-400">@{username || '未登录'}</p>
+              <p className="truncate text-[11px] text-[#8d97a6]">@{username || '未登录'}</p>
             </div>
           </div>
 
-          <div className="p-1.5">
+          <div className="p-1">
             <button
               type="button"
               role="menuitem"
               onClick={() => { setOpen(false); fileInput.current?.click() }}
-              className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[13px] text-slate-700 transition hover:bg-slate-50"
+              className="flex w-full items-center gap-2.5 rounded px-2.5 py-2 text-left text-xs text-[#2c3442] transition-colors hover:bg-[#f5f6f8]"
             >
-              <ImagePlus size={15} className="text-slate-400" /> 更换头像
+              <ImagePlus size={14} className="text-[#8d97a6]" /> 更换头像
             </button>
-            <button type="button" role="menuitem" onClick={openProfile} className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[13px] text-slate-700 transition hover:bg-slate-50">
-              <UserCog size={15} className="text-slate-400" /> 编辑昵称与资料
+            <button type="button" role="menuitem" onClick={openProfile} className="flex w-full items-center gap-2.5 rounded px-2.5 py-2 text-left text-xs text-[#2c3442] transition-colors hover:bg-[#f5f6f8]">
+              <UserCog size={14} className="text-[#8d97a6]" /> 编辑昵称与资料
             </button>
-            <button type="button" role="menuitem" onClick={openPassword} className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[13px] text-slate-700 transition hover:bg-slate-50">
-              <KeyRound size={15} className="text-slate-400" /> 修改登录密码
+            <button type="button" role="menuitem" onClick={openPassword} className="flex w-full items-center gap-2.5 rounded px-2.5 py-2 text-left text-xs text-[#2c3442] transition-colors hover:bg-[#f5f6f8]">
+              <KeyRound size={14} className="text-[#8d97a6]" /> 修改登录密码
             </button>
             {!isEngineer && (
-              <Link to="/settings" role="menuitem" onClick={() => setOpen(false)} className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[13px] text-slate-700 transition hover:bg-slate-50">
-                <Settings size={15} className="text-slate-400" /> 账户与系统设置
+              <Link to="/settings" role="menuitem" onClick={() => setOpen(false)} className="flex items-center gap-2.5 rounded px-2.5 py-2 text-xs text-[#2c3442] transition-colors hover:bg-[#f5f6f8]">
+                <Settings size={14} className="text-[#8d97a6]" /> 账户与系统设置
               </Link>
             )}
           </div>
 
-          <div className="border-t border-slate-100 p-1.5">
-            <button type="button" role="menuitem" onClick={logout} className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium text-rose-600 transition hover:bg-rose-50">
-              <LogOut size={15} /> 退出登录
+          <div className="border-t border-[#eceff3] p-1">
+            <button type="button" role="menuitem" onClick={logout} className="flex w-full items-center gap-2.5 rounded px-2.5 py-2 text-left text-xs font-medium text-rose-600 transition-colors hover:bg-rose-50">
+              <LogOut size={14} /> 退出登录
             </button>
           </div>
         </div>
@@ -245,12 +245,12 @@ export default function AccountMenu({ account, shopName, variant = 'full', onUpd
         }
       >
         <div className="space-y-3">
-          <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3">
-            <UserAvatar name={displayName} src={avatarUrl} size="lg" className="ring-0" />
+          <div className="flex items-center gap-3 rounded border border-[#e3e6ec] bg-[#fafbfc] p-3">
+            <UserAvatar name={displayName} src={avatarUrl} size="lg" />
             <div className="min-w-0 flex-1">
-              <p className="text-[13px] font-medium text-slate-800">账户头像</p>
-              <p className="mt-0.5 text-[11px] leading-relaxed text-slate-400">同步用于装机管家图标、浏览器标签与桌面图标（JPG/PNG/WebP/GIF ≤2MB）</p>
-              <div className="mt-2 flex flex-wrap gap-2">
+              <p className="text-[13px] font-medium text-[#1b2230]">账户头像</p>
+              <p className="mt-0.5 text-[11px] leading-relaxed text-[#8d97a6]">同步用于装机管家图标、浏览器标签与桌面图标（JPG/PNG/WebP/GIF ≤2MB）</p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
                 <Button size="sm" variant="secondary" loading={saving} onClick={() => fileInput.current?.click()}>
                   <ImagePlus size={13} /> {avatarUrl ? '更换图片' : '上传头像'}
                 </Button>
@@ -263,7 +263,7 @@ export default function AccountMenu({ account, shopName, variant = 'full', onUpd
             </div>
           </div>
           <Field label="登录用户名" hint="用于登录，不能在这里修改；主账户可在「设置 → 账户管理」中改名">
-            <Input value={username} readOnly className="bg-slate-50 text-slate-500" />
+            <Input value={username} readOnly className="bg-[#fafbfc] text-[#8d97a6]" />
           </Field>
           <Field label="显示昵称" hint="留空时界面显示登录用户名，最多 24 个字符">
             <Input

@@ -80,23 +80,11 @@ function pageTitle(pathname: string): string {
   return '装机管家'
 }
 
-function Brand({ compact = false, avatarUrl = '', name = '' }: { compact?: boolean; avatarUrl?: string; name?: string }) {
+function BrandMark({ size = 'sm' }: { size?: 'sm' | 'md' }) {
   return (
-    <Link to="/" className="flex items-center gap-3">
-      {avatarUrl ? (
-        <UserAvatar name={name} src={avatarUrl} size="sm" className="h-10 w-10 rounded-xl shadow-sm ring-2 ring-white" />
-      ) : (
-        <span className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-md shadow-brand-700/20">
-          <Cpu size={20} strokeWidth={2.2} />
-        </span>
-      )}
-      {!compact && (
-        <span className="min-w-0">
-          <span className="block text-base font-bold tracking-tight text-slate-900">装机管家</span>
-          <span className="block text-[10px] font-medium uppercase tracking-[0.17em] text-slate-400">PC Build Manager</span>
-        </span>
-      )}
-    </Link>
+    <span className={cn('flex shrink-0 items-center justify-center rounded bg-brand-600 text-white', size === 'sm' ? 'h-7 w-7' : 'h-8 w-8')}>
+      <Cpu size={size === 'sm' ? 15 : 17} strokeWidth={2} />
+    </span>
   )
 }
 
@@ -111,53 +99,50 @@ function SidebarNav({ shopName, nav, avatarUrl, displayName, onNavigate }: {
   const system = nav.filter((item) => ['/settings', '/trash'].includes(item.to))
   const library = nav.filter((item) => !business.includes(item) && !system.includes(item))
   return (
-    <aside className="relative flex h-full w-64 shrink-0 flex-col overflow-hidden border-r border-slate-200/80 bg-[#fbfcfc] text-slate-600">
-      <div className="relative flex h-[72px] items-center border-b border-slate-100 px-5">
-        <Brand avatarUrl={avatarUrl} name={displayName} />
-      </div>
-
-      <div className="px-4 pb-2 pt-5">
-        <Link
-          to="/orders/new"
-          onClick={onNavigate}
-          className="group flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-brand-600 to-brand-700 text-[13px] font-semibold text-white shadow-md shadow-brand-700/20 transition duration-150 hover:from-brand-500 hover:to-brand-600 active:scale-[0.985]"
-        >
-          <Plus size={16} strokeWidth={2.4} /> 新建工单
+    <aside className="flex h-full w-52 shrink-0 flex-col border-r border-[#e3e6ec] bg-white text-[#2c3442]">
+      <div className="flex h-12 shrink-0 items-center border-b border-[#eceff3] px-4">
+        <Link to="/" className="flex items-center gap-2.5">
+          {avatarUrl ? (
+            <UserAvatar name={displayName} src={avatarUrl} size="xs" className="h-7 w-7 rounded" />
+          ) : (
+            <BrandMark />
+          )}
+          <span className="truncate text-[14px] font-semibold tracking-tight text-[#1b2230]">装机管家</span>
         </Link>
       </div>
 
-      <nav className="relative flex-1 overflow-y-auto px-3 pb-4">
-        <p className="px-3 pb-2 pt-4 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">业务<span className="h-px flex-1 bg-slate-200/70" /></p>
-        {business.map((item) => (
-          <NavItem key={item.to} item={item} onNavigate={onNavigate} />
-        ))}
+      <div className="px-3 py-3">
+        <Link
+          to="/orders/new"
+          onClick={onNavigate}
+          className="flex h-8 w-full items-center justify-center gap-1.5 rounded bg-brand-600 text-xs font-medium text-white transition-colors hover:bg-brand-700"
+        >
+          <Plus size={14} strokeWidth={2.2} /> 新建工单
+        </Link>
+      </div>
+
+      <nav className="flex-1 overflow-y-auto px-2 pb-3">
+        <p className="px-2 pb-1 pt-2 text-[10px] font-semibold tracking-wider text-[#a0a9b8]">业务</p>
+        {business.map((item) => <NavItem key={item.to} item={item} onNavigate={onNavigate} />)}
         {library.length > 0 && (
           <>
-            <p className="px-3 pb-2 pt-5 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">资料库<span className="h-px flex-1 bg-slate-200/70" /></p>
-            {library.map((item) => (
-              <NavItem key={item.to} item={item} onNavigate={onNavigate} />
-            ))}
+            <p className="px-2 pb-1 pt-3.5 text-[10px] font-semibold tracking-wider text-[#a0a9b8]">资料库</p>
+            {library.map((item) => <NavItem key={item.to} item={item} onNavigate={onNavigate} />)}
           </>
         )}
         {system.length > 0 && (
           <>
-            <p className="px-3 pb-2 pt-5 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">系统<span className="h-px flex-1 bg-slate-200/70" /></p>
-            {system.map((item) => (
-              <NavItem key={item.to} item={item} onNavigate={onNavigate} />
-            ))}
+            <p className="px-2 pb-1 pt-3.5 text-[10px] font-semibold tracking-wider text-[#a0a9b8]">系统</p>
+            {system.map((item) => <NavItem key={item.to} item={item} onNavigate={onNavigate} />)}
           </>
         )}
       </nav>
 
-      <div className="relative border-t border-slate-100 p-4">
-        <div className="flex items-center gap-2.5 rounded-xl bg-white px-3 py-3 ring-1 ring-inset ring-slate-200/80 shadow-sm shadow-slate-900/[0.02]">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600"><Database size={15} /></span>
-          <div className="min-w-0">
-            <p className="truncate text-xs font-semibold text-slate-700">{shopName || '我的装机工作室'}</p>
-            <p className="text-[10px] text-slate-400">SQLite · 本地存储</p>
-          </div>
+      <div className="shrink-0 border-t border-[#eceff3] px-4 py-2.5">
+        <div className="flex items-center gap-2 text-[11px] text-[#8d97a6]">
+          <Database size={12} className="shrink-0 text-[#a0a9b8]" />
+          <span className="truncate">{shopName || '本地存储'}</span>
         </div>
-        <p className="mt-3 px-1 text-[10px] text-slate-400">v1.3 · 数据掌握在自己手里</p>
       </div>
     </aside>
   )
@@ -172,15 +157,15 @@ function NavItem({ item, onNavigate }: { item: NavDef; onNavigate?: () => void }
       onClick={onNavigate}
       className={({ isActive: active }) =>
         cn(
-          'group relative mb-1 flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13.5px] font-medium transition duration-150',
-          active ? 'bg-white text-brand-700 font-semibold shadow-sm shadow-slate-900/[0.04] ring-1 ring-inset ring-brand-100' : 'text-slate-600 hover:bg-white/80 hover:text-slate-900',
+          'relative mb-0.5 flex h-8 items-center gap-2.5 rounded px-2.5 text-[12.5px] transition-colors',
+          active ? 'bg-brand-50 font-medium text-brand-700' : 'text-[#5a6475] hover:bg-[#f5f6f8] hover:text-[#1b2230]',
         )
       }
     >
       {({ isActive: active }) => (
         <>
-          {active && <span className="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-brand-600" />}
-          <Icon size={18} className={active ? 'text-brand-600' : 'text-slate-400 group-hover:text-brand-600'} strokeWidth={active ? 2.1 : 1.85} />
+          {active && <span className="absolute bottom-1.5 left-0 top-1.5 w-[2px] bg-brand-600" />}
+          <Icon size={15} className={active ? 'text-brand-600' : 'text-[#8d97a6]'} strokeWidth={active ? 2 : 1.8} />
           {item.label}
         </>
       )}
@@ -269,53 +254,48 @@ export default function Layout() {
         <SidebarNav shopName={shopName} nav={nav} avatarUrl={brandAvatar} displayName={displayName} />
       </div>
 
-      <div className="lg:pl-64">
-        <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/90 backdrop-blur-md">
-          <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:h-[72px] lg:px-9">
+      <div className="lg:pl-52">
+        <header className="sticky top-0 z-30 border-b border-[#e3e6ec] bg-white">
+          <div className="mx-auto flex h-12 max-w-[1280px] items-center justify-between gap-3 px-4 sm:px-5">
             <div className="flex min-w-0 items-center gap-3">
               <div className="lg:hidden">
                 <Link to="/" aria-label="装机管家首页">
                   {brandAvatar ? (
-                    <UserAvatar name={displayName} src={brandAvatar} size="sm" className="ring-0" />
-                  ) : (
-                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-brand-500 to-brand-700 text-white">
-                      <Cpu size={16} />
-                    </span>
-                  )}
+                    <UserAvatar name={displayName} src={brandAvatar} size="xs" className="h-7 w-7 rounded" />
+                  ) : <BrandMark />}
                 </Link>
               </div>
-              <div className="min-w-0">
-                <p className="hidden text-[11px] font-medium text-slate-400 lg:block">{currentDateLabel()}</p>
-                <h2 className="truncate text-[15px] font-bold text-slate-900 lg:mt-0.5">{title}</h2>
+              <div className="flex min-w-0 items-baseline gap-2.5">
+                <h2 className="truncate text-[14px] font-semibold text-[#1b2230]">{title}</h2>
+                <span className="hidden text-[11px] text-[#a0a9b8] sm:inline">{currentDateLabel()}</span>
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               <AccountMenu account={account} shopName={shopName} variant="icon" onUpdated={reloadAuth} />
-              {/* 桌面端侧边栏已有「新建工单」主按钮，这里避免重复 */}
-              <Link to="/orders/new" className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-white shadow-sm shadow-brand-600/25 transition hover:bg-brand-700 lg:hidden" aria-label="新建工单">
-                <Plus size={17} />
+              <Link to="/orders/new" className="flex h-8 w-8 items-center justify-center rounded bg-brand-600 text-white transition-colors hover:bg-brand-700 lg:hidden" aria-label="新建工单">
+                <Plus size={15} />
               </Link>
               <button
                 type="button"
                 onClick={() => setMenuOpen(true)}
-                className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 lg:hidden"
+                className="flex h-8 w-8 items-center justify-center rounded border border-[#d9dde5] bg-white text-[#5a6475] lg:hidden"
                 aria-label="打开菜单"
               >
-                <Menu size={18} />
+                <Menu size={16} />
               </button>
               <AccountMenu account={account} shopName={shopName} variant="full" onUpdated={reloadAuth} />
             </div>
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1440px] px-4 pb-24 pt-6 sm:px-6 lg:px-9 lg:pb-12 lg:pt-8">
+        <main className="mx-auto w-full max-w-[1280px] px-4 pb-20 pt-5 sm:px-5 lg:pb-10">
           <Outlet />
         </main>
       </div>
 
       {/* 移动端底部导航 */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/80 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-[#e3e6ec] bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
         <div className="mx-auto grid max-w-md grid-cols-5">
           {mobileMain.map((item) => {
             const Icon = item.icon
@@ -324,9 +304,9 @@ export default function Layout() {
               <Link
                 key={item.to}
                 to={item.to}
-                className={cn('flex flex-col items-center gap-1 py-2.5 text-[10px] font-medium transition', active ? 'text-brand-600' : 'text-slate-400')}
+                className={cn('flex flex-col items-center gap-0.5 py-2 text-[10px] font-medium transition-colors', active ? 'text-brand-600' : 'text-[#8d97a6]')}
               >
-                <Icon size={19} strokeWidth={active ? 2.2 : 1.8} />
+                <Icon size={17} strokeWidth={active ? 2.1 : 1.8} />
                 {item.label}
               </Link>
             )
@@ -335,11 +315,11 @@ export default function Layout() {
             type="button"
             onClick={() => setMenuOpen(true)}
             className={cn(
-              'flex flex-col items-center gap-1 py-2.5 text-[10px] font-medium transition',
-              mobileMore.some((i) => isActive(location.pathname, i)) ? 'text-brand-600' : 'text-slate-400',
+              'flex flex-col items-center gap-0.5 py-2 text-[10px] font-medium transition-colors',
+              mobileMore.some((i) => isActive(location.pathname, i)) ? 'text-brand-600' : 'text-[#8d97a6]',
             )}
           >
-            <MoreHorizontal size={19} />
+            <MoreHorizontal size={17} />
             更多
           </button>
         </div>
@@ -347,32 +327,28 @@ export default function Layout() {
 
       {menuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="animate-fade absolute inset-0 bg-slate-900/30 backdrop-blur-[2px]" onClick={() => setMenuOpen(false)} />
-          <div className="animate-slide-in absolute right-0 top-0 flex h-full w-[82%] max-w-xs flex-col bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-              <div className="flex items-center gap-2">
+          <div className="animate-fade absolute inset-0 bg-[#121824]/35" onClick={() => setMenuOpen(false)} />
+          <div className="animate-slide-in absolute right-0 top-0 flex h-full w-[82%] max-w-xs flex-col border-l border-[#e3e6ec] bg-white">
+            <div className="flex items-center justify-between border-b border-[#eceff3] px-4 py-3">
+              <div className="flex items-center gap-2.5">
                 {brandAvatar ? (
-                  <UserAvatar name={displayName} src={brandAvatar} size="sm" className="ring-0" />
-                ) : (
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-brand-500 to-brand-700 text-white">
-                    <Cpu size={16} />
-                  </span>
-                )}
+                  <UserAvatar name={displayName} src={brandAvatar} size="xs" className="h-7 w-7 rounded" />
+                ) : <BrandMark />}
                 <div>
-                  <p className="flex items-center gap-1.5 text-sm font-semibold text-slate-900">
+                  <p className="flex items-center gap-1.5 text-[13px] font-semibold text-[#1b2230]">
                     {displayName}
-                    {isEngineer && <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[9px] font-medium text-amber-600">员工</span>}
+                    {isEngineer && <span className="rounded border border-amber-200 bg-amber-50 px-1 py-px text-[9px] font-medium text-amber-700">员工</span>}
                   </p>
-                  <p className="text-[10px] text-slate-400">{account?.nickname && account.username ? `@${account.username} · ` : ''}{shopName || 'PC Build Manager'}</p>
+                  <p className="text-[10px] text-[#a0a9b8]">{account?.nickname && account.username ? `@${account.username} · ` : ''}{shopName || '装机管家'}</p>
                 </div>
               </div>
-              <button type="button" onClick={() => setMenuOpen(false)} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100" aria-label="关闭">
-                <X size={18} />
+              <button type="button" onClick={() => setMenuOpen(false)} className="rounded p-1 text-[#8d97a6] hover:bg-[#f0f2f5]" aria-label="关闭">
+                <X size={16} />
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto px-4 py-4">
-              <p className="px-2 pb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">全部功能</p>
-              <div className="grid grid-cols-2 gap-2">
+            <div className="flex-1 overflow-y-auto px-3 py-3">
+              <p className="px-1 pb-1.5 text-[10px] font-semibold tracking-wider text-[#a0a9b8]">全部功能</p>
+              <div className="grid grid-cols-2 gap-1.5">
                 {nav.map((item) => {
                   const Icon = item.icon
                   const active = isActive(location.pathname, item)
@@ -382,33 +358,27 @@ export default function Layout() {
                       to={item.to}
                       onClick={() => setMenuOpen(false)}
                       className={cn(
-                        'flex items-center gap-2.5 rounded-xl border px-3 py-3 text-[13px] font-medium transition',
-                        active ? 'border-brand-200 bg-brand-50 text-brand-700' : 'border-slate-200 bg-white text-slate-600',
+                        'flex h-9 items-center gap-2 rounded border px-2.5 text-xs font-medium transition-colors',
+                        active ? 'border-brand-200 bg-brand-50 text-brand-700' : 'border-[#e3e6ec] bg-white text-[#5a6475]',
                       )}
                     >
-                      <Icon size={17} />
+                      <Icon size={15} />
                       {item.label}
                     </Link>
                   )
                 })}
               </div>
-
-              <div className="mt-6 rounded-xl bg-slate-50 p-4">
-                <div className="flex items-center gap-2 text-xs font-medium text-slate-600">
-                  <CalendarDays size={14} className="text-brand-500" /> {currentDateLabel()}
-                </div>
-                <p className="mt-2 text-xs leading-relaxed text-slate-400">
-                  数据保存在本机 SQLite 数据库，可在「设置」中一键备份或导出全部数据。
-                </p>
+              <div className="mt-4 border-t border-[#eceff3] pt-3 text-[11px] text-[#8d97a6]">
+                {currentDateLabel()} · 数据保存在本机 SQLite 数据库
               </div>
             </div>
-            <div className="border-t border-slate-100 px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+            <div className="border-t border-[#eceff3] px-3 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
               <Link
                 to="/orders/new"
                 onClick={() => setMenuOpen(false)}
-                className="flex h-11 items-center justify-center gap-2 rounded-xl bg-brand-600 text-sm font-medium text-white"
+                className="flex h-9 items-center justify-center gap-1.5 rounded bg-brand-600 text-xs font-medium text-white"
               >
-                <Plus size={16} /> 新建工单
+                <Plus size={15} /> 新建工单
               </Link>
             </div>
           </div>
