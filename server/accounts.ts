@@ -17,6 +17,7 @@ control.exec(`
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     username TEXT NOT NULL UNIQUE,
     nickname TEXT NOT NULL DEFAULT '',
+    avatar TEXT NOT NULL DEFAULT '',
     password_hash TEXT NOT NULL,
     salt TEXT NOT NULL,
     is_admin INTEGER NOT NULL DEFAULT 0,
@@ -56,6 +57,9 @@ const accountCols = control.prepare('PRAGMA table_info(accounts)').all() as { na
 if (!accountCols.some((column) => column.name === 'nickname')) {
   control.exec("ALTER TABLE accounts ADD COLUMN nickname TEXT NOT NULL DEFAULT ''")
 }
+if (!accountCols.some((column) => column.name === 'avatar')) {
+  control.exec("ALTER TABLE accounts ADD COLUMN avatar TEXT NOT NULL DEFAULT ''")
+}
 if (!accountCols.some((column) => column.name === 'role')) {
   control.exec("ALTER TABLE accounts ADD COLUMN role TEXT NOT NULL DEFAULT 'owner'")
 }
@@ -92,6 +96,7 @@ function rowToAccount(row: Record<string, unknown>): Account {
     id: Number(row.id),
     username: String(row.username),
     nickname: String(row.nickname ?? ''),
+    avatar: String(row.avatar ?? ''),
     is_admin: Number(row.is_admin),
     status: String(row.status),
     role,
@@ -236,6 +241,51 @@ export function setAccountNickname(id: number, nickname: unknown): Account {
   return getAccount(id)!
 }
 
+const AVATAR_MIME: Record<string, string> = {
+  '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.gif': 'image/gif',
+}
+
+function avatarDir(accountId: number): string {
+  return path.join(UPLOAD_DIR, 'avatars', String(accountId))
+}
+
+export function avatarUploadDir(accountId: number): string {
+  const dir = avatarDir(accountId)
+  fs.mkdirSync(dir, { recursive: true })
+  return dir
+}
+
+/** 返回账户头像文件与 MIME；文件名严格白名单，避免路径穿越 */
+export function avatarFileFor(account: Account): { abs: string; mime: string } | undefined {
+  const name = account.avatar
+  if (!name || !/^[a-zA-Z0-9._-]+$/.test(name)) return undefined
+  const mime = AVATAR_MIME[path.extname(name).toLowerCase()]
+  if (!mime) return undefined
+  const abs = path.join(avatarDir(account.id), name)
+  try {
+    if (!fs.statSync(abs).isFile()) return undefined
+  } catch { return undefined }
+  return { abs, mime }
+}
+
+export function setAccountAvatar(id: number, filename: string): Account {
+  const old = getAccount(id)?.avatar
+  control.prepare('UPDATE accounts SET avatar = ? WHERE id = ?').run(filename, id)
+  if (old && old !== filename && /^[a-zA-Z0-9._-]+$/.test(old)) {
+    try { fs.unlinkSync(path.join(avatarDir(id), old)) } catch { /* ignore */ }
+  }
+  return getAccount(id)!
+}
+
+export function removeAccountAvatar(id: number): Account {
+  const old = getAccount(id)?.avatar
+  control.prepare("UPDATE accounts SET avatar = '' WHERE id = ?").run(id)
+  if (old && /^[a-zA-Z0-9._-]+$/.test(old)) {
+    try { fs.unlinkSync(path.join(avatarDir(id), old)) } catch { /* ignore */ }
+  }
+  return getAccount(id)!
+}
+
 /** 自助修改密码：校验旧密码，保留当前会话，踢出该账户其他会话 */
 export function changeOwnPassword(accountId: number, currentToken: string, oldPassword: string, newPassword: string): void {
   const row = accountRow(accountId)
@@ -275,6 +325,7 @@ export function deleteAccount(id: number): void {
   fs.rmSync(path.join(UPLOAD_DIR, 'accounts', String(id)), { recursive: true, force: true })
   const backupRoot = process.env.BACKUP_DIR || path.join(path.dirname(DATA_DIR), 'backups')
   fs.rmSync(path.join(backupRoot, 'accounts', String(id)), { recursive: true, force: true })
+  fs.rmSync(avatarDir(id), { recursive: true, force: true })
 }
 
 export function checkpointAccounts(): void {

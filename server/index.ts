@@ -1,10 +1,11 @@
 import http from 'node:http'
+import crypto from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { createReadStream } from 'node:fs'
 import { db } from './db'
-import { Router, handleError, readJson, sendJson, type Ctx } from './http'
+import { HttpError, Router, handleError, readJson, sendJson, type Ctx } from './http'
 import { registerOrderRoutes } from './routes/orders'
 import { registerCustomerRoutes } from './routes/customers'
 import { registerStaffRoutes } from './routes/staff'
@@ -17,12 +18,14 @@ import { registerReportRoutes } from './routes/reports'
 import { registerPurchaseRoutes } from './routes/purchases'
 import { startAutoBackupLoop } from './backup'
 import {
-  changeOwnPassword, clearSessionCookie, createAccount, createSession, deleteAccount, ensureOwnerAccount, getAccount, listAccounts,
-  logout, mediaAccountForPath, renameAccount, sessionAccount, sessionToken, setAccountNickname, setAccountPassword, setAccountStatus, setSessionCookie,
+  avatarFileFor, avatarUploadDir, changeOwnPassword, clearSessionCookie, createAccount, createSession, deleteAccount, ensureOwnerAccount,
+  getAccount, listAccounts, logout, mediaAccountForPath, removeAccountAvatar, renameAccount, sessionAccount, sessionToken,
+  setAccountAvatar, setAccountNickname, setAccountPassword, setAccountStatus, setSessionCookie,
   shareAccount, shareGrantsMedia, storageAccountId, tenantFor, verifyPassword,
 } from './accounts'
 import { runWithTenant } from './context'
-import { resolveUpload } from './helpers'
+import { resolveUpload, sniffMediaMime } from './helpers'
+import type { Account } from '../shared/types'
 
 const PORT = Number(process.env.PORT || 8787)
 const HOST = process.env.HOST || '127.0.0.1'
@@ -44,6 +47,24 @@ function sweepLoginAttempts(now: number): void {
   for (const [key, item] of loginAttempts) {
     if (item.lockedUntil <= now && item.resetAt <= now) loginAttempts.delete(key)
   }
+}
+
+const AVATAR_EXT: Record<string, string> = {
+  'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif',
+}
+
+function serveAccountAvatar(res: http.ServerResponse, account: Account | undefined): void {
+  const file = account ? avatarFileFor(account) : undefined
+  if (!account || !file) {
+    sendJson(res, { error: '头像不存在' }, 404)
+    return
+  }
+  res.writeHead(200, {
+    'Content-Type': file.mime,
+    'Cache-Control': 'private, max-age=3600',
+    'X-Content-Type-Options': 'nosniff',
+  })
+  createReadStream(file.abs).pipe(res)
 }
 
 ensureOwnerAccount()
@@ -110,10 +131,44 @@ router.patch('/api/auth/password', async (ctx) => {
     sendJson(ctx.res, { error: err instanceof Error ? err.message : '修改失败' }, 422)
   }
 })
+router.get('/api/auth/avatar', (ctx) => {
+  serveAccountAvatar(ctx.res, sessionAccount(ctx.req))
+})
+router.post('/api/auth/avatar', async (ctx) => {
+  const current = sessionAccount(ctx.req)
+  if (!current) { sendJson(ctx.res, { error: '请先登录' }, 401); return }
+  const mime = String(ctx.req.headers['content-type'] ?? '').split(';')[0].trim().toLowerCase()
+  if (!AVATAR_EXT[mime]) throw new HttpError(415, '仅支持 JPG / PNG / WebP / GIF 图片')
+  const chunks: Buffer[] = []
+  let size = 0
+  for await (const chunk of ctx.req) {
+    const buf = chunk as Buffer
+    size += buf.length
+    if (size > 2 * 1024 * 1024) throw new HttpError(413, '头像图片不能超过 2MB')
+    chunks.push(buf)
+  }
+  if (!size) throw new HttpError(400, '没有收到图片内容')
+  const buffer = Buffer.concat(chunks)
+  const actual = sniffMediaMime(buffer)
+  if (!actual || !AVATAR_EXT[actual]) throw new HttpError(415, '图片内容与声明的格式不符')
+  const filename = `avatar-${Date.now()}-${crypto.randomBytes(3).toString('hex')}.${AVATAR_EXT[actual]}`
+  fs.writeFileSync(path.join(avatarUploadDir(current.id), filename), buffer)
+  sendJson(ctx.res, { ok: true, account: setAccountAvatar(current.id, filename) })
+})
+router.delete('/api/auth/avatar', (ctx) => {
+  const current = sessionAccount(ctx.req)
+  if (!current) { sendJson(ctx.res, { error: '请先登录' }, 401); return }
+  sendJson(ctx.res, { ok: true, account: removeAccountAvatar(current.id) })
+})
 router.get('/api/accounts', (ctx) => {
   const account = sessionAccount(ctx.req)
   if (!account?.is_admin) { sendJson(ctx.res, { error: '只有主账户可以管理账户' }, 403); return }
   sendJson(ctx.res, listAccounts())
+})
+router.get('/api/accounts/:id/avatar', (ctx) => {
+  const account = sessionAccount(ctx.req)
+  if (!account?.is_admin) { sendJson(ctx.res, { error: '只有主账户可以查看其他账户头像' }, 403); return }
+  serveAccountAvatar(ctx.res, getAccount(Number(ctx.params.id)))
 })
 router.post('/api/accounts', async (ctx) => {
   const current = sessionAccount(ctx.req)
@@ -318,6 +373,9 @@ function serveSpa(req: http.IncomingMessage, res: http.ServerResponse, pathname:
 // ─── 员工账号（role=engineer）权限范围 ────────────────────────────────
 const ENGINEER_ALLOWED: { method: string; pattern: RegExp }[] = [
   { method: 'GET', pattern: /^\/api\/auth\/status$/ },
+  { method: 'GET', pattern: /^\/api\/auth\/avatar$/ },
+  { method: 'POST', pattern: /^\/api\/auth\/avatar$/ },
+  { method: 'DELETE', pattern: /^\/api\/auth\/avatar$/ },
   { method: 'PATCH', pattern: /^\/api\/auth\/(profile|password)$/ },
   { method: 'GET', pattern: /^\/api\/dashboard$/ },
   { method: 'GET', pattern: /^\/api\/orders$/ },
@@ -444,6 +502,31 @@ const server = http.createServer(async (req, res) => {
         return
       }
       serveUploads(req, res, pathname)
+      return
+    }
+
+    // PWA manifest 按当前登录账户动态生成图标，使桌面图标跟随用户头像
+    if (pathname === '/manifest.webmanifest') {
+      let manifest: Record<string, unknown>
+      try {
+        manifest = JSON.parse(fs.readFileSync(path.join(distDir, 'manifest.webmanifest'), 'utf8'))
+      } catch {
+        manifest = {
+          name: '装机管家 · 上门装机管理', short_name: '装机管家', start_url: '/', display: 'standalone',
+          background_color: '#f5f6fa', theme_color: '#0f172a', lang: 'zh-CN', icons: [],
+        }
+      }
+      const file = account ? avatarFileFor(account) : undefined
+      if (account && file) {
+        const origin = `${req.headers['x-forwarded-proto'] || 'http'}://${req.headers.host || `127.0.0.1:${PORT}`}`
+        manifest.icons = [{
+          src: `${origin}/api/auth/avatar?v=${encodeURIComponent(account.avatar)}`,
+          sizes: '512x512', type: file.mime, purpose: 'any maskable',
+        }]
+        manifest.short_name = account.nickname || account.username || '装机管家'
+      }
+      res.writeHead(200, { 'Content-Type': 'application/manifest+json; charset=utf-8', 'Cache-Control': 'no-store' })
+      res.end(JSON.stringify(manifest))
       return
     }
 

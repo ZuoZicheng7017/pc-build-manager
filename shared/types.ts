@@ -30,6 +30,7 @@ export interface Account {
   id: number
   username: string
   nickname: string
+  avatar: string
   is_admin: number
   status: string
   role: AccountRole
