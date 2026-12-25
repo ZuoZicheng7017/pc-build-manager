@@ -167,6 +167,10 @@ export interface SystemInfo {
 export const api = {
   auth: {
     status: () => request<{ enabled: boolean; authenticated: boolean; account: Account | null }>('/auth/status'),
+    loginBrand: (username?: string) =>
+      request<{ username: string; nickname: string; hasAvatar: boolean; avatarUrl: string }>(
+        `/auth/login-brand${username ? `?username=${encodeURIComponent(username)}` : ''}`,
+      ),
     login: (username: string, password: string) => request<{ ok: boolean; account: Account }>('/auth/login', json('POST', { username, password })),
     logout: () => request<{ ok: boolean }>('/auth/logout', { method: 'POST' }),
     updateProfile: (nickname: string) => request<{ ok: boolean; account: Account }>('/auth/profile', json('PATCH', { nickname })),
