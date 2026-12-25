@@ -47,33 +47,37 @@ export function OrderCard({
           <span className="text-[10px] opacity-80">{weekdayCN(order.appointment_at)}</span>
         </div>
 
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <StatusBadge status={order.status} />
-            <span className="text-[11px] font-medium text-[#8d97a6]">{order.order_no}</span>
-            {order.priority === 'urgent' && (
-              <span className="rounded border border-rose-200 bg-rose-50 px-1.5 py-px text-[10px] font-medium text-rose-700">加急</span>
-            )}
+        <div className="min-w-0 flex-1 2xl:grid 2xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] 2xl:items-center 2xl:gap-6">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <StatusBadge status={order.status} />
+              <span className="text-[11px] font-medium text-[#8d97a6]">{order.order_no}</span>
+              {order.priority === 'urgent' && (
+                <span className="rounded border border-rose-200 bg-rose-50 px-1.5 py-px text-[10px] font-medium text-rose-700">加急</span>
+              )}
+            </div>
+
+            <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+              <span className="text-[14px] font-semibold text-[#1b2230]">{order.customer_name}</span>
+              <span className="text-xs text-[#7b8595]">{order.contact_phone || order.customer_phone}</span>
+              <ServiceBadge type={order.service_type} />
+              {order.parts_source !== 'shop' && <PartsSourceBadge source={order.parts_source} />}
+            </div>
           </div>
 
-          <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-            <span className="text-[14px] font-semibold text-[#1b2230]">{order.customer_name}</span>
-            <span className="text-xs text-[#7b8595]">{order.contact_phone || order.customer_phone}</span>
-            <ServiceBadge type={order.service_type} />
-            {order.parts_source !== 'shop' && <PartsSourceBadge source={order.parts_source} />}
-          </div>
+          <div className="min-w-0 2xl:border-l 2xl:border-[#eceff3] 2xl:pl-6">
+            <div className="mt-1 flex items-start gap-1 text-xs text-[#7b8595] 2xl:mt-0">
+              <MapPin size={12} className="mt-0.5 shrink-0 text-[#a0a9b8]" />
+              <span className="line-clamp-1">{order.address || '未填写上门地址'}</span>
+            </div>
 
-          <div className="mt-1 flex items-start gap-1 text-xs text-[#7b8595]">
-            <MapPin size={12} className="mt-0.5 shrink-0 text-[#a0a9b8]" />
-            <span className="line-clamp-1">{order.address || '未填写上门地址'}</span>
-          </div>
-
-          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#8d97a6]">
-            <span className="inline-flex items-center gap-1"><CalendarDays size={11} />{fmtDate(order.appointment_at)} {fmtTime(order.appointment_at)}</span>
-            {(order.service_count ?? 0) > 0 && <span className="inline-flex items-center gap-1"><Paperclip size={11} />{order.service_count} 项服务</span>}
-            {(order.item_count ?? 0) > 0 && <span className="inline-flex items-center gap-1"><Paperclip size={11} />{order.item_count} 项配件</span>}
-            {order.staff_name && <span className="inline-flex items-center gap-1"><User size={11} />{order.staff_name}</span>}
-            {(order.media_count ?? 0) > 0 && <span className="inline-flex items-center gap-1"><Image size={11} />{order.media_count}</span>}
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#8d97a6] 2xl:mt-1.5">
+              <span className="inline-flex items-center gap-1"><CalendarDays size={11} />{fmtDate(order.appointment_at)} {fmtTime(order.appointment_at)}</span>
+              {(order.service_count ?? 0) > 0 && <span className="inline-flex items-center gap-1"><Paperclip size={11} />{order.service_count} 项服务</span>}
+              {(order.item_count ?? 0) > 0 && <span className="inline-flex items-center gap-1"><Paperclip size={11} />{order.item_count} 项配件</span>}
+              {order.staff_name && <span className="inline-flex items-center gap-1"><User size={11} />{order.staff_name}</span>}
+              {(order.media_count ?? 0) > 0 && <span className="inline-flex items-center gap-1"><Image size={11} />{order.media_count}</span>}
+            </div>
           </div>
         </div>
 

@@ -199,7 +199,7 @@ export default function Dashboard() {
             )}
           </CardSection>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:col-span-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:col-span-2 2xl:grid-cols-[minmax(0,1fr)_minmax(300px,0.48fr)]">
             <CardSection title="员工本月业绩" action={<HardHat size={14} className="text-[#a0a9b8]" />}>
               {staffRanking.length === 0 ? (
                 <p className="py-4 text-center text-xs text-[#8d97a6]">本月还没有完工单</p>
