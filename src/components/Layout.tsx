@@ -24,6 +24,7 @@ import { api } from '../lib/api'
 import { useApi } from '../lib/hooks'
 import { currentDateLabel } from '../lib/format'
 import { checkReminders } from '../lib/notify'
+import AccountMenu from './AccountMenu'
 import { cn } from './ui'
 
 type NavDef = { to: string; label: string; icon: typeof LayoutDashboard; end?: boolean }
@@ -180,7 +181,7 @@ export default function Layout() {
   const location = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
   const { data: settings, reload: reloadSettings } = useApi(() => api.settings.get(), [])
-  const { data: auth } = useApi(() => api.auth.status(), [])
+  const { data: auth, reload: reloadAuth } = useApi(() => api.auth.status(), [])
   const account = auth?.account ?? null
   const isEngineer = account?.role === 'engineer'
   const title = pageTitle(location.pathname)
@@ -201,6 +202,12 @@ export default function Layout() {
     window.addEventListener('settings-updated', onSettingsUpdated)
     return () => window.removeEventListener('settings-updated', onSettingsUpdated)
   }, [reloadSettings])
+
+  useEffect(() => {
+    const onAccountUpdated = () => reloadAuth()
+    window.addEventListener('account-updated', onAccountUpdated)
+    return () => window.removeEventListener('account-updated', onAccountUpdated)
+  }, [reloadAuth])
 
   useEffect(() => {
     if (!menuOpen) return
@@ -261,6 +268,7 @@ export default function Layout() {
             </div>
 
             <div className="flex items-center gap-2">
+              <AccountMenu account={account} shopName={shopName} variant="icon" onUpdated={reloadAuth} />
               {/* 桌面端侧边栏已有「新建工单」主按钮，这里避免重复 */}
               <Link to="/orders/new" className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-white shadow-sm shadow-brand-600/25 transition hover:bg-brand-700 lg:hidden" aria-label="新建工单">
                 <Plus size={17} />
@@ -273,13 +281,7 @@ export default function Layout() {
               >
                 <Menu size={18} />
               </button>
-              <div className="hidden items-center gap-2 rounded-full border border-slate-200 bg-white py-1 pl-1 pr-3 lg:flex">
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-900 text-[11px] font-semibold text-white">
-                  {(shopName || '装').slice(0, 1)}
-                </span>
-                <span className="max-w-[110px] truncate text-xs font-medium text-slate-600">{account?.username || shopName || '我的工作室'}</span>
-                {isEngineer && <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[9px] font-medium text-amber-600">员工</span>}
-              </div>
+              <AccountMenu account={account} shopName={shopName} variant="full" onUpdated={reloadAuth} />
             </div>
           </div>
         </header>
@@ -331,10 +333,10 @@ export default function Layout() {
                 </span>
                 <div>
                   <p className="flex items-center gap-1.5 text-sm font-semibold text-slate-900">
-                    {account?.username || shopName || '装机管家'}
+                    {account?.nickname || account?.username || shopName || '装机管家'}
                     {isEngineer && <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[9px] font-medium text-amber-600">员工</span>}
                   </p>
-                  <p className="text-[10px] text-slate-400">{shopName || 'PC Build Manager'}</p>
+                  <p className="text-[10px] text-slate-400">{account?.nickname && account.username ? `@${account.username} · ` : ''}{shopName || 'PC Build Manager'}</p>
                 </div>
               </div>
               <button type="button" onClick={() => setMenuOpen(false)} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100" aria-label="关闭">
