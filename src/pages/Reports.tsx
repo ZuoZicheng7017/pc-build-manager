@@ -6,7 +6,7 @@ import type { ReportData } from '../../shared/types'
 import { api } from '../lib/api'
 import { useApi, useDocTitle } from '../lib/hooks'
 import { compactMoney, money } from '../lib/format'
-import { EmptyState, ErrorBlock, LoadingBlock, PageHeader, ProgressBar, StatCard, Tabs } from '../components/ui'
+import { CardSection, EmptyState, ErrorBlock, LoadingBlock, PageHeader, ProgressBar, StatCard, Tabs } from '../components/ui'
 
 const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
 
@@ -50,14 +50,12 @@ export default function Reports() {
           )}
 
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
-            <section className="card p-4 sm:p-5 xl:col-span-2">
-              <div className="flex items-start justify-between">
-                <div>
-                  <h2 className="text-sm font-semibold text-slate-900">月度收入</h2>
-                  <p className="mt-0.5 text-xs text-slate-400">{data.range.from} ~ {data.range.to}</p>
-                </div>
-                <p className="tabular text-lg font-semibold text-slate-900">{compactMoney(data.monthly.reduce((s, m) => s + m.revenueCents, 0))}</p>
-              </div>
+            <CardSection
+              title="月度收入"
+              description={`${data.range.from} ~ ${data.range.to}`}
+              action={<p className="tabular text-lg font-semibold text-slate-900">{compactMoney(data.monthly.reduce((s, m) => s + m.revenueCents, 0))}</p>}
+              className="xl:col-span-2"
+            >
               <div className="mt-5 flex h-48 items-end gap-2 sm:gap-3">
                 {data.monthly.map((item) => (
                   <div key={item.month} className="group flex h-full flex-1 flex-col items-center justify-end gap-1.5">
@@ -69,11 +67,9 @@ export default function Reports() {
                   </div>
                 ))}
               </div>
-            </section>
+            </CardSection>
 
-            <section className="card p-4 sm:p-5">
-              <h2 className="text-sm font-semibold text-slate-900">服务项目贡献</h2>
-              <p className="mt-0.5 text-xs text-slate-400">按服务名称汇总，不含配件</p>
+            <CardSection title="服务项目贡献" description="按服务名称汇总，不含配件">
               {data.services.length === 0 ? <p className="py-8 text-center text-xs text-slate-400">暂无服务数据</p> : (
                 <div className="mt-3 space-y-2.5">
                   {data.services.map((item) => (
@@ -87,11 +83,9 @@ export default function Reports() {
                   ))}
                 </div>
               )}
-            </section>
+            </CardSection>
 
-            <section className="card p-4 sm:p-5">
-              <h2 className="text-sm font-semibold text-slate-900">客户来源</h2>
-              <p className="mt-0.5 text-xs text-slate-400">按已完工收入排序</p>
+            <CardSection title="客户来源" description="按已完工收入排序">
               {data.sources.length === 0 ? <p className="py-8 text-center text-xs text-slate-400">暂无数据</p> : (
                 <div className="mt-3 space-y-2.5">
                   {data.sources.map((item) => (
@@ -105,11 +99,9 @@ export default function Reports() {
                   ))}
                 </div>
               )}
-            </section>
+            </CardSection>
 
-            <section className="card p-4 sm:p-5">
-              <h2 className="text-sm font-semibold text-slate-900">一周分布</h2>
-              <p className="mt-0.5 text-xs text-slate-400">哪天最忙</p>
+            <CardSection title="一周分布" description="哪天最忙">
               <div className="mt-3 space-y-1.5">
                 {WEEKDAYS.map((label, index) => {
                   const item = data.weekdays.find((w) => w.weekday === index)
@@ -125,11 +117,9 @@ export default function Reports() {
                   )
                 })}
               </div>
-            </section>
+            </CardSection>
 
-            <section className="card p-4 sm:p-5">
-              <h2 className="text-sm font-semibold text-slate-900">上门时段</h2>
-              <p className="mt-0.5 text-xs text-slate-400">集中在哪些小时</p>
+            <CardSection title="上门时段" description="集中在哪些小时">
               <div className="mt-3 flex h-32 items-end gap-1">
                 {data.hours.length === 0 ? <p className="w-full py-8 text-center text-xs text-slate-400">暂无数据</p> : data.hours.map((item) => (
                   <div key={item.hour} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
@@ -138,13 +128,9 @@ export default function Reports() {
                   </div>
                 ))}
               </div>
-            </section>
+            </CardSection>
 
-            <section className="card p-4 sm:p-5 xl:col-span-2">
-              <div className="flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-slate-900">客户消费排行</h2>
-                <span className="text-[10px] text-slate-400">已完工收入</span>
-              </div>
+            <CardSection title="客户消费排行" action={<span className="text-[10px] text-slate-400">已完工收入</span>} className="xl:col-span-2">
               {data.topCustomers.length === 0 ? <p className="py-8 text-center text-xs text-slate-400">暂无数据</p> : (
                 <div className="mt-2 divide-y divide-slate-100">
                   {data.topCustomers.map((customer, index) => (
@@ -157,14 +143,10 @@ export default function Reports() {
                   ))}
                 </div>
               )}
-            </section>
+            </CardSection>
 
             {data.staff.length > 0 && (
-              <section className="card p-4 sm:p-5 xl:col-span-2">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-sm font-semibold text-slate-900">员工贡献与提成</h2>
-                  <span className="text-[10px] text-slate-400">按已完工工单应收 × 提成比例</span>
-                </div>
+              <CardSection title="员工贡献与提成" action={<span className="text-[10px] text-slate-400">按已完工工单应收 × 提成比例</span>} className="xl:col-span-2">
                 <div className="mt-2 divide-y divide-slate-100">
                   {data.staff.map((staff) => (
                     <div key={staff.id} className="flex items-center gap-2.5 py-2.5 text-xs">
@@ -176,7 +158,7 @@ export default function Reports() {
                     </div>
                   ))}
                 </div>
-              </section>
+              </CardSection>
             )}
 
             <section className="card bg-gradient-to-br from-ink-950 to-brand-900 p-4 text-white sm:p-5">

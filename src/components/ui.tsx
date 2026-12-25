@@ -325,6 +325,36 @@ export function PageHeader({
   )
 }
 
+/** 统一卡片区块：标题栏 + 内容区，保证各页面间距与分隔线一致 */
+export function CardSection({
+  title,
+  description,
+  action,
+  children,
+  flush = false,
+  className,
+}: {
+  title: ReactNode
+  description?: ReactNode
+  action?: ReactNode
+  children: ReactNode
+  flush?: boolean
+  className?: string
+}) {
+  return (
+    <section className={cn('card overflow-hidden', className)}>
+      <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-4 py-3.5 sm:px-5">
+        <div className="min-w-0">
+          <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
+          {description && <p className="mt-0.5 text-xs text-slate-400">{description}</p>}
+        </div>
+        {action && <div className="shrink-0">{action}</div>}
+      </div>
+      <div className={flush ? '' : 'p-4 sm:p-5'}>{children}</div>
+    </section>
+  )
+}
+
 export function SectionTitle({
   title,
   description,
@@ -412,7 +442,7 @@ export function EmptyState({
 }) {
   return (
     <div className={cn('flex flex-col items-center justify-center px-6 py-12 text-center', className)}>
-      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-400 ring-1 ring-inset ring-brand-100">
         {icon ?? <Inbox size={22} />}
       </div>
       <p className="text-sm font-medium text-slate-700">{title}</p>

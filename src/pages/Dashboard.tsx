@@ -21,7 +21,7 @@ import { ORDER_STATUS_META, ORDER_STATUSES } from '../../shared/types'
 import { api } from '../lib/api'
 import { useApi, useDocTitle } from '../lib/hooks'
 import { compactMoney, currentDateLabel, fmtTime, greeting, money, monthDay, weekdayCN } from '../lib/format'
-import { Button, EmptyState, ErrorBlock, LoadingBlock, PageHeader, StatCard } from '../components/ui'
+import { Button, CardSection, EmptyState, ErrorBlock, LoadingBlock, PageHeader, StatCard } from '../components/ui'
 import { StatusBadge } from '../components/badges'
 
 export default function Dashboard() {
@@ -98,17 +98,12 @@ export default function Dashboard() {
 
       <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-3 xl:gap-5">
         <div className="space-y-4 xl:col-span-2 xl:space-y-5">
-          <section className="card overflow-hidden">
-            <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3.5 sm:px-5">
-              <div>
-                <h2 className="text-sm font-semibold text-slate-900">今日日程</h2>
-                <p className="mt-0.5 text-xs text-slate-400">{currentDateLabel()} · 共 {todaySchedule.length} 单</p>
-              </div>
-              <Link to="/orders" className="inline-flex items-center gap-1 text-xs font-medium text-brand-600 hover:text-brand-700">
-                全部 <ArrowRight size={13} />
-              </Link>
-            </div>
-
+          <CardSection
+            title="今日日程"
+            description={`${currentDateLabel()} · 共 ${todaySchedule.length} 单`}
+            action={<Link to="/orders" className="inline-flex items-center gap-1 text-xs font-medium text-brand-600 hover:text-brand-700">全部 <ArrowRight size={13} /></Link>}
+            flush
+          >
             {todaySchedule.length === 0 ? (
               <EmptyState
                 icon={<CalendarDays size={22} />}
@@ -157,20 +152,13 @@ export default function Dashboard() {
                 接下来：{upcomingSchedule.slice(0, 3).map((o) => `${monthDay(o.appointment_at)} ${o.customer_name}`).join(' · ')}
               </div>
             )}
-          </section>
+          </CardSection>
 
-          <section className="card p-4 sm:p-5">
-            <div className="flex items-start justify-between">
-              <div>
-                <h2 className="text-sm font-semibold text-slate-900">收入趋势</h2>
-                <p className="mt-0.5 text-xs text-slate-400">近 6 个月已完工工单收入</p>
-              </div>
-              <div className="text-right">
-                <p className="tabular text-lg font-semibold text-slate-900">{compactMoney(trend.reduce((s, t) => s + t.revenueCents, 0))}</p>
-                <p className="text-[10px] text-slate-400">累计</p>
-              </div>
-            </div>
-
+          <CardSection
+            title="收入趋势"
+            description="近 6 个月已完工工单收入"
+            action={<div className="text-right"><p className="tabular text-lg font-semibold text-slate-900">{compactMoney(trend.reduce((s, t) => s + t.revenueCents, 0))}</p><p className="text-[10px] text-slate-400">累计</p></div>}
+          >
             {trendEmpty ? (
               <div className="mt-5 flex h-44 flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-slate-200 bg-slate-50/40">
                 <CalendarDays size={20} className="text-slate-300" />
@@ -197,13 +185,13 @@ export default function Dashboard() {
               })}
             </div>
             )}
-          </section>
+          </CardSection>
 
-          <section className="card overflow-hidden">
-            <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3.5 sm:px-5">
-              <h2 className="text-sm font-semibold text-slate-900">最近工单</h2>
-              <Link to="/orders" className="inline-flex items-center gap-1 text-xs font-medium text-brand-600 hover:text-brand-700">全部 <ArrowRight size={13} /></Link>
-            </div>
+          <CardSection
+            title="最近工单"
+            action={<Link to="/orders" className="inline-flex items-center gap-1 text-xs font-medium text-brand-600 hover:text-brand-700">全部 <ArrowRight size={13} /></Link>}
+            flush
+          >
             {recentOrders.length === 0 ? (
               <EmptyState
                 icon={<ClipboardList size={20} />}
@@ -228,15 +216,14 @@ export default function Dashboard() {
                 ))}
               </div>
             )}
-          </section>
+          </CardSection>
         </div>
 
         <div className="space-y-4 xl:space-y-5">
-          <section className="card p-4 sm:p-5">
-            <div className="flex items-center justify-between">
-              <h2 className="flex items-center gap-1.5 text-sm font-semibold text-slate-900"><Bell size={15} className="text-brand-500" /> 待办提醒</h2>
-              <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-medium text-brand-600">{reminders.length}</span>
-            </div>
+          <CardSection
+            title={<span className="flex items-center gap-1.5"><Bell size={15} className="text-brand-500" /> 待办提醒</span>}
+            action={<span className="rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-medium text-brand-600">{reminders.length}</span>}
+          >
             {reminders.length === 0 ? (
               <p className="py-5 text-center text-xs text-slate-400">没有待办，安心干活 👌</p>
             ) : (
@@ -255,13 +242,12 @@ export default function Dashboard() {
                 })}
               </div>
             )}
-          </section>
+          </CardSection>
 
-          <section className="card p-4 sm:p-5">
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-slate-900">工单状态</h2>
-              <span className="text-[11px] text-slate-400">{stats.pendingCount} 单未完成</span>
-            </div>
+          <CardSection
+            title="工单状态"
+            action={<span className="text-[11px] text-slate-400">{stats.pendingCount} 单未完成</span>}
+          >
             <div className="mt-4 space-y-3">
               {ORDER_STATUSES.map((status) => {
                 const count = statusCounts.get(status) ?? 0
@@ -282,16 +268,14 @@ export default function Dashboard() {
                 )
               })}
             </div>
-          </section>
+          </CardSection>
 
-          <section className="card overflow-hidden">
-            <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3.5">
-              <div>
-                <h2 className="text-sm font-semibold text-slate-900">低库存提醒</h2>
-                <p className="mt-0.5 text-[11px] text-slate-400">库存 ≤ 预警值</p>
-              </div>
-              <Link to="/parts" className="text-xs font-medium text-brand-600 hover:text-brand-700">去补货</Link>
-            </div>
+          <CardSection
+            title="低库存提醒"
+            description="库存 ≤ 预警值"
+            action={<Link to="/parts" className="text-xs font-medium text-brand-600 hover:text-brand-700">去补货</Link>}
+            flush
+          >
             {lowStock.length === 0 ? (
               <div className="px-4 py-6 text-center text-xs text-slate-400">
                 {stats.partsCount === 0 ? '还没有配件，先去配件库添加；客户自备配件可以不建库存。' : '库存充足，放心接单 👍'}
@@ -311,13 +295,12 @@ export default function Dashboard() {
                 ))}
               </div>
             )}
-          </section>
+          </CardSection>
 
-          <section className="card p-4 sm:p-5">
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-slate-900">员工本月业绩</h2>
-              <HardHat size={15} className="text-slate-300" />
-            </div>
+          <CardSection
+            title="员工本月业绩"
+            action={<HardHat size={15} className="text-slate-300" />}
+          >
             {staffRanking.length === 0 ? (
               <p className="py-6 text-center text-xs text-slate-400">本月还没有完工单</p>
             ) : (
@@ -337,7 +320,7 @@ export default function Dashboard() {
                 ))}
               </div>
             )}
-          </section>
+          </CardSection>
 
           <section className="card bg-gradient-to-br from-ink-950 to-brand-900 p-4 text-white sm:p-5">
             <div className="flex items-center gap-2 text-xs font-medium text-brand-200">

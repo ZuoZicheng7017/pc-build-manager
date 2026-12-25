@@ -113,8 +113,8 @@ export default function Prices() {
         <>
           <div className="card hidden overflow-hidden md:block">
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[780px] text-left text-xs">
-                <thead className="border-b border-slate-100 bg-slate-50/70 text-[10px] uppercase tracking-wider text-slate-400">
+              <table className="data-table min-w-[780px]">
+                <thead>
                   <tr>
                     <th className="px-4 py-3 font-medium">配件</th>
                     <th className="px-3 py-3 text-right font-medium">成本价</th>
@@ -125,11 +125,11 @@ export default function Prices() {
                     <th className="px-4 py-3 text-right font-medium">操作</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody>
                   {filtered.map((part) => {
                     const margin = marginPercent(part.cost_cents, part.sale_cents)
                     return (
-                      <tr key={part.id} className="transition hover:bg-slate-50/60">
+                      <tr key={part.id} >
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-2">
                             <p className="font-medium text-slate-800">{part.name}</p>

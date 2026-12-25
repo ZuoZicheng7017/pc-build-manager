@@ -329,8 +329,8 @@ export default function Parts() {
         <>
           <div className="card hidden overflow-hidden md:block">
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[820px] text-left text-xs">
-                <thead className="border-b border-slate-100 bg-slate-50/70 text-[10px] uppercase tracking-wider text-slate-400">
+              <table className="data-table min-w-[820px]">
+                <thead>
                   <tr>
                     {selectMode && <th className="w-10 px-3 py-3" />}
                     <th className="px-4 py-3 font-medium">配件</th>
@@ -343,7 +343,7 @@ export default function Parts() {
                     <th className="px-4 py-3 text-right font-medium">操作</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody>
                   {filtered.map((part) => {
                     const margin = marginPercent(part.cost_cents, part.sale_cents)
                     const low = part.stock <= part.min_stock

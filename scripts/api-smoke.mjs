@@ -155,6 +155,13 @@ try {
   assert.equal(r.body[0].qty, -1)
   ok('创建工单并计算金额 + 自动扣库存')
 
+  r = await req('/api/orders?sort=total_desc&pageSize=50')
+  assert.equal(r.res.status, 200)
+  assert.ok(r.body.items.length >= 1)
+  const totals = r.body.items.map((o) => o.total_cents)
+  assert.deepEqual(totals, [...totals].sort((a, b) => b - a), '按金额倒序排序未生效')
+  ok('工单列表排序参数')
+
   r = await req('/api/orders', {
     method: 'POST',
     body: JSON.stringify({
