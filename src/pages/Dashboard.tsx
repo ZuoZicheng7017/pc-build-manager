@@ -197,6 +197,39 @@ export default function Dashboard() {
               </div>
             )}
           </CardSection>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <CardSection title="员工本月业绩" action={<HardHat size={14} className="text-[#a0a9b8]" />}>
+              {staffRanking.length === 0 ? (
+                <p className="py-4 text-center text-xs text-[#8d97a6]">本月还没有完工单</p>
+              ) : (
+                <div className="space-y-2">
+                  {staffRanking.map((staff, index) => (
+                    <div key={staff.id} className="flex items-center gap-2">
+                      <span className="w-3 text-center text-[11px] font-medium text-[#a0a9b8]">{index + 1}</span>
+                      <span className="flex h-6 w-6 items-center justify-center rounded text-[11px] font-semibold text-white" style={{ backgroundColor: staff.color }}>
+                        {staff.name.slice(0, 1)}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-medium text-[#2c3442]">{staff.name}</p>
+                        <p className="text-[10px] text-[#a0a9b8]">{staff.count} 单{staff.commissionCents > 0 ? ` · 提成 ${compactMoney(staff.commissionCents)}` : ''}</p>
+                      </div>
+                      <span className="tabular text-xs font-medium text-[#5a6475]">{compactMoney(staff.revenueCents)}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardSection>
+
+            <section className="card flex items-start gap-2.5 p-4">
+              <PackageOpen size={14} className="mt-0.5 shrink-0 text-brand-600" />
+              <div>
+                <p className="text-xs font-semibold text-[#2c3442]">小提示</p>
+                <p className="mt-1 text-[11px] leading-relaxed text-[#8d97a6]">上门前先看工单里的地址和配件清单，现场照片直接手机拍摄上传，完工后让客户在验收单上签字。</p>
+                <Link to="/templates" className="mt-2 inline-flex items-center gap-0.5 text-[11px] font-medium text-brand-600 hover:text-brand-700">管理常用配置 <ArrowRight size={11} /></Link>
+              </div>
+            </section>
+          </div>
         </div>
 
         <div className="space-y-3">
@@ -276,37 +309,6 @@ export default function Dashboard() {
               </div>
             )}
           </CardSection>
-
-          <CardSection title="员工本月业绩" action={<HardHat size={14} className="text-[#a0a9b8]" />}>
-            {staffRanking.length === 0 ? (
-              <p className="py-4 text-center text-xs text-[#8d97a6]">本月还没有完工单</p>
-            ) : (
-              <div className="space-y-2">
-                {staffRanking.map((staff, index) => (
-                  <div key={staff.id} className="flex items-center gap-2">
-                    <span className="w-3 text-center text-[11px] font-medium text-[#a0a9b8]">{index + 1}</span>
-                    <span className="flex h-6 w-6 items-center justify-center rounded text-[11px] font-semibold text-white" style={{ backgroundColor: staff.color }}>
-                      {staff.name.slice(0, 1)}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-medium text-[#2c3442]">{staff.name}</p>
-                      <p className="text-[10px] text-[#a0a9b8]">{staff.count} 单{staff.commissionCents > 0 ? ` · 提成 ${compactMoney(staff.commissionCents)}` : ''}</p>
-                    </div>
-                    <span className="tabular text-xs font-medium text-[#5a6475]">{compactMoney(staff.revenueCents)}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardSection>
-
-          <section className="card flex items-start gap-2.5 p-4">
-            <PackageOpen size={14} className="mt-0.5 shrink-0 text-brand-600" />
-            <div>
-              <p className="text-xs font-semibold text-[#2c3442]">小提示</p>
-              <p className="mt-1 text-[11px] leading-relaxed text-[#8d97a6]">上门前先看工单里的地址和配件清单，现场照片直接手机拍摄上传，完工后让客户在验收单上签字。</p>
-              <Link to="/templates" className="mt-2 inline-flex items-center gap-0.5 text-[11px] font-medium text-brand-600 hover:text-brand-700">管理常用配置 <ArrowRight size={11} /></Link>
-            </div>
-          </section>
         </div>
       </div>
     </div>
