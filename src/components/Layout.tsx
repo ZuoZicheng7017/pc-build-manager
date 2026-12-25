@@ -82,18 +82,18 @@ function pageTitle(pathname: string): string {
 
 function Brand({ compact = false, avatarUrl = '', name = '' }: { compact?: boolean; avatarUrl?: string; name?: string }) {
   return (
-    <Link to="/" className="flex items-center gap-2.5">
+    <Link to="/" className="flex items-center gap-3">
       {avatarUrl ? (
-        <UserAvatar name={name} src={avatarUrl} size="sm" className="h-9 w-9 shadow-sm ring-2 ring-white" />
+        <UserAvatar name={name} src={avatarUrl} size="sm" className="h-10 w-10 rounded-xl shadow-sm ring-2 ring-white" />
       ) : (
-        <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm shadow-brand-600/20">
-          <Cpu size={18} strokeWidth={2.2} />
+        <span className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-md shadow-brand-700/20">
+          <Cpu size={20} strokeWidth={2.2} />
         </span>
       )}
       {!compact && (
         <span className="min-w-0">
-          <span className="block text-[15px] font-semibold tracking-wide text-slate-900">装机管家</span>
-          <span className="block text-[9px] font-medium uppercase tracking-[0.16em] text-slate-400">PC Build Manager</span>
+          <span className="block text-base font-bold tracking-tight text-slate-900">装机管家</span>
+          <span className="block text-[10px] font-medium uppercase tracking-[0.17em] text-slate-400">PC Build Manager</span>
         </span>
       )}
     </Link>
@@ -111,29 +111,29 @@ function SidebarNav({ shopName, nav, avatarUrl, displayName, onNavigate }: {
   const system = nav.filter((item) => ['/settings', '/trash'].includes(item.to))
   const library = nav.filter((item) => !business.includes(item) && !system.includes(item))
   return (
-    <aside className="relative flex h-full w-60 shrink-0 flex-col overflow-hidden border-r border-slate-200/80 bg-white text-slate-600">
-      <div className="relative flex h-16 items-center border-b border-slate-100 px-5">
+    <aside className="relative flex h-full w-64 shrink-0 flex-col overflow-hidden border-r border-slate-200/80 bg-[#fbfcfc] text-slate-600">
+      <div className="relative flex h-[72px] items-center border-b border-slate-100 px-5">
         <Brand avatarUrl={avatarUrl} name={displayName} />
       </div>
 
-      <div className="px-4 pb-2 pt-4">
+      <div className="px-4 pb-2 pt-5">
         <Link
           to="/orders/new"
           onClick={onNavigate}
-          className="flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-brand-600 text-[13px] font-medium text-white shadow-sm shadow-brand-600/20 transition hover:bg-brand-700"
+          className="group flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-brand-600 to-brand-700 text-[13px] font-semibold text-white shadow-md shadow-brand-700/20 transition duration-150 hover:from-brand-500 hover:to-brand-600 active:scale-[0.985]"
         >
-          <Plus size={15} /> 新建工单
+          <Plus size={16} strokeWidth={2.4} /> 新建工单
         </Link>
       </div>
 
       <nav className="relative flex-1 overflow-y-auto px-3 pb-4">
-        <p className="px-3 pb-1.5 pt-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">业务</p>
+        <p className="px-3 pb-2 pt-4 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">业务<span className="h-px flex-1 bg-slate-200/70" /></p>
         {business.map((item) => (
           <NavItem key={item.to} item={item} onNavigate={onNavigate} />
         ))}
         {library.length > 0 && (
           <>
-            <p className="px-3 pb-1.5 pt-5 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">资料库</p>
+            <p className="px-3 pb-2 pt-5 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">资料库<span className="h-px flex-1 bg-slate-200/70" /></p>
             {library.map((item) => (
               <NavItem key={item.to} item={item} onNavigate={onNavigate} />
             ))}
@@ -141,7 +141,7 @@ function SidebarNav({ shopName, nav, avatarUrl, displayName, onNavigate }: {
         )}
         {system.length > 0 && (
           <>
-            <p className="px-3 pb-1.5 pt-5 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">系统</p>
+            <p className="px-3 pb-2 pt-5 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">系统<span className="h-px flex-1 bg-slate-200/70" /></p>
             {system.map((item) => (
               <NavItem key={item.to} item={item} onNavigate={onNavigate} />
             ))}
@@ -150,10 +150,10 @@ function SidebarNav({ shopName, nav, avatarUrl, displayName, onNavigate }: {
       </nav>
 
       <div className="relative border-t border-slate-100 p-4">
-        <div className="flex items-center gap-2.5 rounded-xl bg-slate-50 px-3 py-2.5 ring-1 ring-inset ring-slate-200/70">
-          <Database size={14} className="text-brand-600" />
+        <div className="flex items-center gap-2.5 rounded-xl bg-white px-3 py-3 ring-1 ring-inset ring-slate-200/80 shadow-sm shadow-slate-900/[0.02]">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600"><Database size={15} /></span>
           <div className="min-w-0">
-            <p className="truncate text-[11px] font-medium text-slate-700">{shopName || '我的装机工作室'}</p>
+            <p className="truncate text-xs font-semibold text-slate-700">{shopName || '我的装机工作室'}</p>
             <p className="text-[10px] text-slate-400">SQLite · 本地存储</p>
           </div>
         </div>
@@ -172,15 +172,15 @@ function NavItem({ item, onNavigate }: { item: NavDef; onNavigate?: () => void }
       onClick={onNavigate}
       className={({ isActive: active }) =>
         cn(
-          'group relative mb-0.5 flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-medium transition',
-          active ? 'bg-brand-50 text-brand-700' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900',
+          'group relative mb-1 flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13.5px] font-medium transition duration-150',
+          active ? 'bg-white text-brand-700 font-semibold shadow-sm shadow-slate-900/[0.04] ring-1 ring-inset ring-brand-100' : 'text-slate-600 hover:bg-white/80 hover:text-slate-900',
         )
       }
     >
       {({ isActive: active }) => (
         <>
-          {active && <span className="absolute bottom-2 left-0 top-2 w-0.5 rounded-r bg-brand-600" />}
-          <Icon size={17} className={active ? 'text-brand-600' : 'text-slate-400 group-hover:text-brand-600'} strokeWidth={1.9} />
+          {active && <span className="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-brand-600" />}
+          <Icon size={18} className={active ? 'text-brand-600' : 'text-slate-400 group-hover:text-brand-600'} strokeWidth={active ? 2.1 : 1.85} />
           {item.label}
         </>
       )}
@@ -269,9 +269,9 @@ export default function Layout() {
         <SidebarNav shopName={shopName} nav={nav} avatarUrl={brandAvatar} displayName={displayName} />
       </div>
 
-      <div className="lg:pl-60">
-        <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/85 backdrop-blur-md">
-          <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:h-16 lg:px-8">
+      <div className="lg:pl-64">
+        <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/90 backdrop-blur-md">
+          <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:h-[72px] lg:px-9">
             <div className="flex min-w-0 items-center gap-3">
               <div className="lg:hidden">
                 <Link to="/" aria-label="装机管家首页">
@@ -286,7 +286,7 @@ export default function Layout() {
               </div>
               <div className="min-w-0">
                 <p className="hidden text-[11px] font-medium text-slate-400 lg:block">{currentDateLabel()}</p>
-                <h2 className="truncate text-sm font-semibold text-slate-800 lg:mt-0.5">{title}</h2>
+                <h2 className="truncate text-[15px] font-bold text-slate-900 lg:mt-0.5">{title}</h2>
               </div>
             </div>
 
@@ -309,7 +309,7 @@ export default function Layout() {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1440px] px-4 pb-24 pt-5 sm:px-6 lg:px-8 lg:pb-10 lg:pt-7">
+        <main className="mx-auto w-full max-w-[1440px] px-4 pb-24 pt-6 sm:px-6 lg:px-9 lg:pb-12 lg:pt-8">
           <Outlet />
         </main>
       </div>
