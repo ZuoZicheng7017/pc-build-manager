@@ -172,10 +172,21 @@ export const api = {
     updateProfile: (nickname: string) => request<{ ok: boolean; account: Account }>('/auth/profile', json('PATCH', { nickname })),
     changePassword: (oldPassword: string, newPassword: string) =>
       request<{ ok: boolean }>('/auth/password', json('PATCH', { old_password: oldPassword, new_password: newPassword })),
+    uploadAvatar: (file: File) =>
+      request<{ ok: boolean; account: Account }>('/auth/avatar', {
+        method: 'POST',
+        headers: { 'Content-Type': file.type || 'image/png' },
+        body: file,
+      }),
+    removeAvatar: () => request<{ ok: boolean; account: Account }>('/auth/avatar', { method: 'DELETE' }),
+    avatarUrl: (account: Account | null | undefined) =>
+      account?.avatar ? `/api/auth/avatar?v=${encodeURIComponent(account.avatar)}` : '',
   },
 
   accounts: {
     list: () => request<Account[]>('/accounts'),
+    avatarUrl: (account: Account) =>
+      account.avatar ? `/api/accounts/${account.id}/avatar?v=${encodeURIComponent(account.avatar)}` : '',
     create: (username: string, password: string, role: AccountRole = 'owner', staffId = 0, nickname = '') =>
       request<Account>('/accounts', json('POST', { username, password, role, staff_id: staffId, nickname })),
     resetPassword: (id: number, password: string) => request<{ ok: boolean }>(`/accounts/${id}/password`, json('PATCH', { password })),

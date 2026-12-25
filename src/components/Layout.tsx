@@ -24,7 +24,9 @@ import { api } from '../lib/api'
 import { useApi } from '../lib/hooks'
 import { currentDateLabel } from '../lib/format'
 import { checkReminders } from '../lib/notify'
+import { applyBrandIcon } from '../lib/branding'
 import AccountMenu from './AccountMenu'
+import UserAvatar from './UserAvatar'
 import { cn } from './ui'
 
 type NavDef = { to: string; label: string; icon: typeof LayoutDashboard; end?: boolean }
@@ -78,12 +80,16 @@ function pageTitle(pathname: string): string {
   return '装机管家'
 }
 
-function Brand({ compact = false }: { compact?: boolean }) {
+function Brand({ compact = false, avatarUrl = '', name = '' }: { compact?: boolean; avatarUrl?: string; name?: string }) {
   return (
     <Link to="/" className="flex items-center gap-2.5">
-      <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-400 via-brand-500 to-brand-700 text-white shadow-lg shadow-brand-900/30">
-        <Cpu size={18} strokeWidth={2.2} />
-      </span>
+      {avatarUrl ? (
+        <UserAvatar name={name} src={avatarUrl} size="sm" className="h-9 w-9 shadow-lg shadow-brand-900/30" />
+      ) : (
+        <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-400 via-brand-500 to-brand-700 text-white shadow-lg shadow-brand-900/30">
+          <Cpu size={18} strokeWidth={2.2} />
+        </span>
+      )}
       {!compact && (
         <span className="min-w-0">
           <span className="block text-[15px] font-semibold tracking-wide text-white">装机管家</span>
@@ -94,7 +100,13 @@ function Brand({ compact = false }: { compact?: boolean }) {
   )
 }
 
-function SidebarNav({ shopName, nav, onNavigate }: { shopName: string; nav: NavDef[]; onNavigate?: () => void }) {
+function SidebarNav({ shopName, nav, avatarUrl, displayName, onNavigate }: {
+  shopName: string
+  nav: NavDef[]
+  avatarUrl: string
+  displayName: string
+  onNavigate?: () => void
+}) {
   const business = nav.filter((item) => ['/', '/calendar', '/orders', '/customers'].includes(item.to))
   const system = nav.filter((item) => ['/settings', '/trash'].includes(item.to))
   const library = nav.filter((item) => !business.includes(item) && !system.includes(item))
@@ -102,7 +114,7 @@ function SidebarNav({ shopName, nav, onNavigate }: { shopName: string; nav: NavD
     <aside className="relative flex h-full w-60 shrink-0 flex-col overflow-hidden bg-ink-950 text-slate-300">
       <div className="pointer-events-none absolute -left-16 top-0 h-64 w-64 rounded-full bg-brand-600/20 blur-3xl" />
       <div className="relative flex h-16 items-center px-5">
-        <Brand />
+        <Brand avatarUrl={avatarUrl} name={displayName} />
       </div>
 
       <div className="px-4 pb-3">
@@ -186,6 +198,8 @@ export default function Layout() {
   const isEngineer = account?.role === 'engineer'
   const title = pageTitle(location.pathname)
   const shopName = settings?.shop_name ?? ''
+  const displayName = account?.nickname || account?.username || shopName || '我的工作室'
+  const brandAvatar = api.auth.avatarUrl(account)
   const serviceMode = settings?.ui_mode === 'service'
   const roleNav = isEngineer ? NAV.filter((item) => ENGINEER_PATHS.has(item.to)) : NAV
   const nav = serviceMode ? roleNav.filter((item) => SERVICE_MODE_PATHS.has(item.to)) : roleNav
@@ -208,6 +222,10 @@ export default function Layout() {
     window.addEventListener('account-updated', onAccountUpdated)
     return () => window.removeEventListener('account-updated', onAccountUpdated)
   }, [reloadAuth])
+
+  useEffect(() => {
+    applyBrandIcon(brandAvatar, displayName)
+  }, [brandAvatar, displayName])
 
   useEffect(() => {
     if (!menuOpen) return
@@ -249,7 +267,7 @@ export default function Layout() {
   return (
     <div className="min-h-dvh">
       <div className="fixed inset-y-0 left-0 z-40 hidden lg:block">
-        <SidebarNav shopName={shopName} nav={nav} />
+        <SidebarNav shopName={shopName} nav={nav} avatarUrl={brandAvatar} displayName={displayName} />
       </div>
 
       <div className="lg:pl-60">
@@ -257,8 +275,14 @@ export default function Layout() {
           <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:h-16 lg:px-8">
             <div className="flex min-w-0 items-center gap-3">
               <div className="lg:hidden">
-                <Link to="/" className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-brand-500 to-brand-700 text-white">
-                  <Cpu size={16} />
+                <Link to="/" aria-label="装机管家首页">
+                  {brandAvatar ? (
+                    <UserAvatar name={displayName} src={brandAvatar} size="sm" className="ring-0" />
+                  ) : (
+                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-brand-500 to-brand-700 text-white">
+                      <Cpu size={16} />
+                    </span>
+                  )}
                 </Link>
               </div>
               <div className="min-w-0">
@@ -328,12 +352,16 @@ export default function Layout() {
           <div className="animate-slide-in absolute right-0 top-0 flex h-full w-[82%] max-w-xs flex-col bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
               <div className="flex items-center gap-2">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-brand-500 to-brand-700 text-white">
-                  <Cpu size={16} />
-                </span>
+                {brandAvatar ? (
+                  <UserAvatar name={displayName} src={brandAvatar} size="sm" className="ring-0" />
+                ) : (
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-brand-500 to-brand-700 text-white">
+                    <Cpu size={16} />
+                  </span>
+                )}
                 <div>
                   <p className="flex items-center gap-1.5 text-sm font-semibold text-slate-900">
-                    {account?.nickname || account?.username || shopName || '装机管家'}
+                    {displayName}
                     {isEngineer && <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[9px] font-medium text-amber-600">员工</span>}
                   </p>
                   <p className="text-[10px] text-slate-400">{account?.nickname && account.username ? `@${account.username} · ` : ''}{shopName || 'PC Build Manager'}</p>

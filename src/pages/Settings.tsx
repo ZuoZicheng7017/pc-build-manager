@@ -6,6 +6,7 @@ import { useApi, useDocTitle } from '../lib/hooks'
 import { formatBytes, moneyInput, parseMoney } from '../lib/format'
 import { useFeedback } from '../lib/feedback'
 import { Button, ErrorBlock, Field, Input, LoadingBlock, Modal, PageHeader, Select } from '../components/ui'
+import UserAvatar from '../components/UserAvatar'
 
 export default function SettingsPage() {
   useDocTitle('设置')
@@ -493,7 +494,7 @@ export default function SettingsPage() {
               <div className="space-y-1.5">
                 {accounts?.map((account) => (
                   <div key={account.id} className="flex flex-wrap items-center gap-2.5 rounded-xl border border-slate-100 px-3 py-2.5">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 text-[11px] font-semibold text-slate-600">{(account.nickname || account.username).slice(0, 1)}</span>
+                    <UserAvatar name={account.nickname || account.username} src={api.accounts.avatarUrl(account)} size="xs" className="bg-slate-100 text-slate-600 ring-0" />
                     <span className="min-w-0 flex-1 text-xs font-medium text-slate-700">
                       {account.nickname || account.username}
                       {account.nickname && <span className="ml-1.5 text-[10px] font-normal text-slate-400">@{account.username}</span>}
