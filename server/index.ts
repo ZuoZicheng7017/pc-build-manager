@@ -317,6 +317,7 @@ function serveSpa(req: http.IncomingMessage, res: http.ServerResponse, pathname:
 
 // ─── 员工账号（role=engineer）权限范围 ────────────────────────────────
 const ENGINEER_ALLOWED: { method: string; pattern: RegExp }[] = [
+  { method: 'GET', pattern: /^\/api\/auth\/status$/ },
   { method: 'PATCH', pattern: /^\/api\/auth\/(profile|password)$/ },
   { method: 'GET', pattern: /^\/api\/dashboard$/ },
   { method: 'GET', pattern: /^\/api\/orders$/ },

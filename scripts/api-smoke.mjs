@@ -512,6 +512,42 @@ try {
   assert.equal(r.res.status, 403)
   ok('员工账号仅能访问被指派工单')
 
+  console.log('昵称与自助资料')
+  r = await req('/api/auth/status')
+  assert.equal(r.res.status, 200)
+  assert.equal(r.body.account.username, 'xiaozuozhuangji')
+  assert.ok(r.body.account.nickname, '主账户应有默认昵称')
+  const originNickname = r.body.account.nickname
+  r = await req('/api/auth/profile', { method: 'PATCH', body: JSON.stringify({ nickname: '测试昵称' }) })
+  assert.equal(r.res.status, 200)
+  assert.equal(r.body.account.nickname, '测试昵称')
+  assert.equal(r.body.account.username, 'xiaozuozhuangji')
+  r = await req('/api/auth/status')
+  assert.equal(r.body.account.nickname, '测试昵称')
+  await req('/api/auth/profile', { method: 'PATCH', body: JSON.stringify({ nickname: originNickname }) })
+
+  r = await engReq('/api/auth/profile', { method: 'PATCH', body: JSON.stringify({ nickname: '小李师傅' }) })
+  assert.equal(r.res.status, 200)
+  assert.equal(r.body.account.nickname, '小李师傅')
+  assert.equal(r.body.account.username, 'e2e_engineer')
+  r = await engReq('/api/auth/password', { method: 'PATCH', body: JSON.stringify({ old_password: 'wrong', new_password: 'newpass123' }) })
+  assert.equal(r.res.status, 422)
+  r = await engReq('/api/auth/password', { method: 'PATCH', body: JSON.stringify({ old_password: 'engineer123', new_password: 'newpass123' }) })
+  assert.equal(r.res.status, 200)
+  r = await engReq('/api/auth/status')
+  assert.equal(r.res.status, 200, '自助改密后当前会话应保持有效')
+  const relogin = await fetch(`${BASE}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username: 'e2e_engineer', password: 'newpass123' }),
+  })
+  assert.equal(relogin.status, 200, '应可用新密码登录')
+  r = await req(`/api/accounts/${created.engineerAccount}`, { method: 'PATCH', body: JSON.stringify({ nickname: '管理员改名' }) })
+  assert.equal(r.res.status, 200)
+  assert.equal(r.body.nickname, '管理员改名')
+  assert.equal(r.body.username, 'e2e_engineer')
+  ok('昵称与用户名分离、自助改昵称/改密码、主账户管理昵称')
+
   if (process.env.SMOKE_FULL === '1') {
     const exp = await (await fetch(`${BASE}/api/export`, { headers: { Cookie: COOKIE } })).json()
     const imp = await req('/api/import', { method: 'POST', body: JSON.stringify(exp) })
