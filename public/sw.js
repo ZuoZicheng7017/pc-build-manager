@@ -1,6 +1,6 @@
 /* 装机管家 Service Worker：应用外壳离线缓存，接口与上传文件始终走网络 */
-const CACHE = 'pcbm-shell-v2'
-const SHELL = ['/', '/index.html', '/icon-260.svg', '/icon-260.png', '/favicon.svg']
+const CACHE = 'pcbm-shell-v3'
+const SHELL = ['/', '/index.html', '/icon-260.svg', '/icon-260.png', '/favicon.svg', '/bg-ambient.svg']
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

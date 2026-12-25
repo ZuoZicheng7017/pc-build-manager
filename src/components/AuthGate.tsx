@@ -12,7 +12,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
   if (publicPath) return <>{children}</>
   if (loading && !data) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-[#f5f6fa] text-sm text-slate-400">
+      <div className="flex min-h-dvh items-center justify-center text-sm text-slate-500">
         <Loader2 size={17} className="mr-2 animate-spin" /> 正在检查登录状态…
       </div>
     )

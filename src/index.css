@@ -23,7 +23,12 @@
     scroll-behavior: smooth;
   }
   body {
-    @apply bg-[#f5f6fa] text-slate-800 antialiased;
+    @apply text-slate-800 antialiased;
+    background-color: #f5f6fa;
+    background-image: url('/bg-ambient.svg');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
     font-family: var(--font-sans);
   }
   ::selection {
@@ -141,6 +146,7 @@
   }
   html, body {
     background: #fff !important;
+    background-image: none !important;
     color: #000 !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
