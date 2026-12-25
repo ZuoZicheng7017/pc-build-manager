@@ -198,7 +198,7 @@ export function Modal({
       role="dialog"
       aria-modal="true"
     >
-      <div className={cn('animate-pop flex max-h-[94dvh] w-full flex-col rounded-t-2xl bg-white shadow-2xl sm:max-h-[88vh] sm:rounded-2xl', modalSizes[size])}>
+      <div className={cn('animate-pop flex max-h-[94dvh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:max-h-[88vh] sm:rounded-2xl', modalSizes[size])}>
         <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4">
           <div className="min-w-0">
             <h2 className="text-[15px] font-semibold text-slate-900">{title}</h2>
