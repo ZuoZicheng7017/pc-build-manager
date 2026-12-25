@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { useEffect, useState, type FormEvent } from 'react'
+import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   BadgeDollarSign,
   BarChart3,
@@ -13,6 +13,7 @@ import {
   Menu,
   MoreHorizontal,
   Plus,
+  Search,
   Settings,
   Trash2,
   Truck,
@@ -56,30 +57,6 @@ function isActive(pathname: string, item: NavDef): boolean {
   return pathname === item.to || pathname.startsWith(item.to + '/')
 }
 
-function pageTitle(pathname: string): string {
-  if (pathname === '/') return '工作台'
-  if (pathname.startsWith('/orders/new')) return '新建工单'
-  if (pathname.startsWith('/orders/') && pathname.endsWith('/edit')) return '编辑工单'
-  if (pathname.startsWith('/orders/') && pathname.endsWith('/print')) return '打印验收单'
-  if (pathname.startsWith('/orders/')) return '工单详情'
-  if (pathname.startsWith('/calendar')) return '日程'
-  if (pathname.startsWith('/orders')) return '装机工单'
-  if (pathname.startsWith('/customers/')) return '客户详情'
-  if (pathname.startsWith('/customers')) return '客户'
-  if (pathname.startsWith('/staff')) return '员工'
-  if (pathname.startsWith('/parts')) return '配件'
-  if (pathname.startsWith('/purchases')) return '采购管理'
-  if (pathname.startsWith('/services')) return '服务项目'
-  if (pathname.startsWith('/prices')) return '价格表'
-  if (pathname.startsWith('/templates/new')) return '新建配置'
-  if (pathname.startsWith('/templates/')) return '编辑配置'
-  if (pathname.startsWith('/templates')) return '常用配置'
-  if (pathname.startsWith('/reports')) return '经营报表'
-  if (pathname.startsWith('/trash')) return '回收站'
-  if (pathname.startsWith('/settings')) return '设置'
-  return '装机管家'
-}
-
 function BrandMark({ size = 'sm', light = false }: { size?: 'sm' | 'md'; light?: boolean }) {
   return (
     <span className={cn(
@@ -92,13 +69,9 @@ function BrandMark({ size = 'sm', light = false }: { size?: 'sm' | 'md'; light?:
   )
 }
 
-function SidebarNav({ shopName, nav, avatarUrl, displayName, username, isEngineer, onNavigate }: {
+function SidebarNav({ shopName, nav, onNavigate }: {
   shopName: string
   nav: NavDef[]
-  avatarUrl: string
-  displayName: string
-  username: string
-  isEngineer: boolean
   onNavigate?: () => void
 }) {
   const business = nav.filter((item) => ['/', '/calendar', '/orders', '/customers'].includes(item.to))
@@ -106,31 +79,7 @@ function SidebarNav({ shopName, nav, avatarUrl, displayName, username, isEnginee
   const library = nav.filter((item) => !business.includes(item) && !system.includes(item))
   return (
     <aside className="flex h-full w-60 shrink-0 flex-col border-r border-line bg-aside 2xl:w-64">
-      {/* 个人名片 */}
-      <div className="flex items-center gap-3 border-b border-line px-4 py-4">
-        {avatarUrl ? (
-          <UserAvatar name={displayName} src={avatarUrl} size="lg" className="h-11 w-11 rounded-lg" />
-        ) : <BrandMark size="md" />}
-        <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-1.5 truncate text-[15px] font-semibold text-ink">
-            <span className="truncate">{displayName}</span>
-            {isEngineer && <span className="shrink-0 rounded-md bg-[#f0883e]/15 px-1.5 py-px text-[10px] font-semibold text-[#d16a24]">员工</span>}
-          </p>
-          <p className="truncate text-[11.5px] text-ink-3">{username ? `@${username}` : shopName || '装机管家'}</p>
-        </div>
-      </div>
-
-      <div className="px-3.5 py-3">
-        <Link
-          to="/orders/new"
-          onClick={onNavigate}
-          className="flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-brand-600 text-[13px] font-semibold text-white transition-colors hover:bg-brand-700"
-        >
-          <Plus size={15} strokeWidth={2.2} /> 新建工单
-        </Link>
-      </div>
-
-      <nav className="flex-1 overflow-y-auto px-2.5 pb-3">
+      <nav className="flex-1 overflow-y-auto px-2.5 pb-3 pt-2.5">
         <p className="flex items-center gap-1.5 px-2.5 pb-1 pt-2 text-[10.5px] font-semibold tracking-wider text-ink-3"><span className="h-2 w-[2px] bg-brand-400" />业务</p>
         {business.map((item) => <NavItem key={item.to} item={item} onNavigate={onNavigate} />)}
         {library.length > 0 && (
@@ -184,21 +133,27 @@ function NavItem({ item, onNavigate }: { item: NavDef; onNavigate?: () => void }
 
 export default function Layout() {
   const location = useLocation()
+  const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [globalQ, setGlobalQ] = useState('')
   const { data: settings, reload: reloadSettings } = useApi(() => api.settings.get(), [])
   const { data: auth, reload: reloadAuth } = useApi(() => api.auth.status(), [])
   const account = auth?.account ?? null
   const isEngineer = account?.role === 'engineer'
-  const title = pageTitle(location.pathname)
   const shopName = settings?.shop_name ?? ''
   const displayName = account?.nickname || account?.username || shopName || '我的工作室'
   const brandAvatar = api.auth.avatarUrl(account)
   const serviceMode = settings?.ui_mode === 'service'
   const roleNav = isEngineer ? NAV.filter((item) => ENGINEER_PATHS.has(item.to)) : NAV
   const nav = serviceMode ? roleNav.filter((item) => SERVICE_MODE_PATHS.has(item.to)) : roleNav
-  const topNav = nav.filter((item) => ['/', '/orders', '/customers', '/reports'].includes(item.to))
   const mobileMain = [byPath('/'), byPath('/orders'), byPath('/calendar'), byPath('/customers')]
   const mobileMore = nav.filter((item) => !mobileMain.some((main) => main.to === item.to))
+
+  const onGlobalSearch = (e: FormEvent) => {
+    e.preventDefault()
+    const q = globalQ.trim()
+    navigate(q ? `/orders?q=${encodeURIComponent(q)}` : '/orders')
+  }
 
   useEffect(() => {
     window.scrollTo({ top: 0 })
@@ -260,35 +215,35 @@ export default function Layout() {
 
   return (
     <div className="min-h-dvh">
-      {/* 全宽纯色品牌顶栏 */}
+      {/* 全宽纯色品牌顶栏：品牌 / 全局搜索 / 新建 / 账户，与左侧纯导航职责分离 */}
       <header className="fixed inset-x-0 top-0 z-50 bg-brand-600 text-white">
         <div className="flex h-12 items-center justify-between gap-3 px-4 sm:h-[52px] sm:px-5 lg:px-6 2xl:px-8 min-[2200px]:px-10">
-          <div className="flex min-w-0 items-center gap-4">
-            <Link to="/" className="flex shrink-0 items-center gap-2.5">
-              {brandAvatar ? (
-                <UserAvatar name={displayName} src={brandAvatar} size="sm" className="h-8 w-8 rounded-lg ring-1 ring-white/40" />
-              ) : <BrandMark light />}
-              <span className="truncate text-[17px] font-bold tracking-tight">装机管家</span>
-              <span className="hidden text-[11.5px] text-white/70 xl:inline">PC Build Manager</span>
-            </Link>
-            <nav className="hidden items-center gap-0.5 md:flex">
-              {topNav.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.end}
-                  className={({ isActive: active }) =>
-                    cn('rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors', active ? 'bg-white/18 text-white' : 'text-white/80 hover:bg-white/12 hover:text-white')
-                  }
-                >
-                  {item.label}
-                </NavLink>
-              ))}
-            </nav>
-          </div>
+          <Link to="/" className="flex shrink-0 items-center gap-2.5">
+            {brandAvatar ? (
+              <UserAvatar name={displayName} src={brandAvatar} size="sm" className="h-8 w-8 rounded-lg ring-1 ring-white/40" />
+            ) : <BrandMark light />}
+            <span className="truncate text-[17px] font-bold tracking-tight">装机管家</span>
+            <span className="hidden text-[11.5px] text-white/70 xl:inline">PC Build Manager</span>
+          </Link>
+
+          <form onSubmit={onGlobalSearch} role="search" className="hidden flex-1 justify-center px-4 md:flex">
+            <div className="relative w-full max-w-[440px]">
+              <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/70" />
+              <input
+                value={globalQ}
+                onChange={(e) => setGlobalQ(e.target.value)}
+                placeholder="搜索单号、客户、电话、地址…"
+                aria-label="全局搜索工单"
+                className="h-8 w-full rounded-lg border border-white/20 bg-white/15 pl-8 pr-3 text-[12.5px] text-white outline-none transition-colors placeholder:text-white/70 focus:border-white/45 focus:bg-white/22"
+              />
+            </div>
+          </form>
 
           <div className="flex shrink-0 items-center gap-2">
-            <span className="hidden text-[12px] text-white/80 lg:inline">{currentDateLabel()} · {title}</span>
+            <span className="hidden text-[12px] text-white/80 xl:inline">{currentDateLabel()}</span>
+            <Link to="/orders/new" className="hidden h-8 items-center gap-1.5 rounded-lg bg-white px-3 text-[12.5px] font-semibold text-brand-700 transition-colors hover:bg-brand-50 lg:inline-flex">
+              <Plus size={15} strokeWidth={2.2} /> 新建工单
+            </Link>
             <AccountMenu account={account} shopName={shopName} variant="full" onUpdated={reloadAuth} />
             <Link to="/orders/new" className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/18 text-white transition-colors hover:bg-white/28 lg:hidden" aria-label="新建工单">
               <Plus size={16} />
@@ -308,14 +263,7 @@ export default function Layout() {
 
       <div className="pt-12 sm:pt-[52px]">
         <div className="fixed bottom-0 left-0 top-12 z-40 hidden sm:top-[52px] lg:block">
-          <SidebarNav
-            shopName={shopName}
-            nav={nav}
-            avatarUrl={brandAvatar}
-            displayName={displayName}
-            username={account?.username || ''}
-            isEngineer={isEngineer}
-          />
+          <SidebarNav shopName={shopName} nav={nav} />
         </div>
 
         <div className="lg:pl-60 2xl:pl-64">
