@@ -659,7 +659,7 @@ export default function OrderDetail() {
 
             {signature && (
               <div className="mt-4 flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/60 p-3">
-                <img src={signature.url} alt="客户签名" className="h-14 w-32 rounded-lg border border-slate-200 bg-white object-contain" />
+                <img src={signature.url} alt="客户签名" loading="lazy" decoding="async" className="h-14 w-32 rounded-lg border border-slate-200 bg-white object-contain" />
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-medium text-slate-700">客户签名已留存</p>
                   <p className="mt-0.5 text-[10px] text-slate-400">{fmtDateTime(signature.created_at)} · 可打印在验收单</p>
@@ -679,7 +679,7 @@ export default function OrderDetail() {
                   <div key={media.id} className="group relative overflow-hidden rounded-xl bg-slate-900">
                     <button type="button" onClick={() => setPreviewIndex(index)} className="block aspect-[4/3] w-full">
                       {media.kind === 'image' ? (
-                        <img src={media.url} alt={media.caption || media.file_name} loading="lazy" className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]" />
+                        <img src={media.url} alt={media.caption || media.file_name} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]" />
                       ) : (
                         <div className="relative flex h-full w-full items-center justify-center bg-slate-800">
                           <video src={media.url} preload="metadata" muted className="absolute inset-0 h-full w-full object-cover opacity-80" />

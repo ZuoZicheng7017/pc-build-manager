@@ -215,7 +215,7 @@ export default function OrderPrint() {
           <div>
             <p className="text-slate-400">客户签字确认</p>
             {signature ? (
-              <img src={signature.url} alt="客户签名" className="mt-1 h-16 object-contain object-left" />
+              <img src={signature.url} alt="客户签名" loading="lazy" decoding="async" className="mt-1 h-16 object-contain object-left" />
             ) : (
               <div className="mt-8 border-b border-slate-400" />
             )}

@@ -236,7 +236,7 @@ export default function SettingsPage() {
             <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-dashed border-slate-200 bg-slate-50/60 p-3">
               <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white">
                 {form.shop_logo ? (
-                  <img src={`/uploads/${form.shop_logo}`} alt="店铺 Logo" className="h-full w-full object-contain" />
+                  <img src={`/uploads/${form.shop_logo}`} alt="店铺 Logo" loading="lazy" decoding="async" className="h-full w-full object-contain" />
                 ) : (
                   <ImageIcon size={20} className="text-slate-300" />
                 )}

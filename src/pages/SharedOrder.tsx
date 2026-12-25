@@ -125,7 +125,7 @@ export default function SharedOrder() {
             <div className="mt-2 grid grid-cols-2 gap-2">
               {mediaImages.map((media) => (
                 <a key={media.id} href={media.url} target="_blank" rel="noreferrer" className="group relative overflow-hidden rounded-xl bg-slate-900">
-                  <img src={media.url} alt={media.caption} loading="lazy" className="aspect-[4/3] w-full object-cover transition group-hover:scale-[1.02]" />
+                  <img src={media.url} alt={media.caption} loading="lazy" decoding="async" className="aspect-[4/3] w-full object-cover transition group-hover:scale-[1.02]" />
                   <span className="absolute bottom-1.5 left-1.5 rounded bg-slate-950/60 px-1.5 py-0.5 text-[8px] text-white">{MEDIA_CATEGORY_LABELS[media.category] ?? '现场'}</span>
                 </a>
               ))}
@@ -136,7 +136,7 @@ export default function SharedOrder() {
         {signature && (
           <section className="card p-4">
             <h2 className="text-sm font-semibold text-slate-900">客户签名</h2>
-            <img src={signature.url} alt="客户签名" className="mt-2 h-20 rounded-lg border border-slate-100 bg-white object-contain" />
+            <img src={signature.url} alt="客户签名" loading="lazy" decoding="async" className="mt-2 h-20 rounded-lg border border-slate-100 bg-white object-contain" />
           </section>
         )}
 

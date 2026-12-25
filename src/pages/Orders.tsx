@@ -25,7 +25,7 @@ export default function Orders() {
 
   useEffect(() => { setPage(1) }, [debouncedQ, status, staffId, from, to])
 
-  const { data, loading, error, reload } = useApi<OrderListResult>(
+  const { data, loading, refreshing, error, reload } = useApi<OrderListResult>(
     () => api.orders.list({
       q: debouncedQ,
       status: status === 'all' ? undefined : status,
@@ -115,7 +115,7 @@ export default function Orders() {
       )}
 
       {data && data.items.length > 0 && (
-        <div className={loading ? 'pointer-events-none opacity-60 transition' : ''}>
+        <div className={refreshing ? 'pointer-events-none opacity-60 transition' : ''}>
           <div className="space-y-2.5">
             {data.items.map((order: Order) => <OrderCard key={order.id} order={order} />)}
           </div>

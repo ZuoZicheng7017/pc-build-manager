@@ -4,24 +4,32 @@ import { errorMessage } from './api'
 export function useApi<T>(loader: () => Promise<T>, deps: DependencyList = []) {
   const [data, setData] = useState<T | null>(null)
   const [loading, setLoading] = useState(true)
+  const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [nonce, setNonce] = useState(0)
   const loaderRef = useRef(loader)
+  const loadedRef = useRef(false)
   loaderRef.current = loader
 
   useEffect(() => {
     let alive = true
-    setLoading(true)
+    // 首次加载显示 loading，后续筛选/刷新只标记 refreshing，避免整页闪烁
+    if (loadedRef.current) setRefreshing(true)
+    else setLoading(true)
     setError(null)
     loaderRef.current()
-      .then((result) => { if (alive) setData(result) })
+      .then((result) => {
+        if (!alive) return
+        loadedRef.current = true
+        setData(result)
+      })
       .catch((err) => { if (alive) setError(errorMessage(err)) })
-      .finally(() => { if (alive) setLoading(false) })
+      .finally(() => { if (alive) { setLoading(false); setRefreshing(false) } })
     return () => { alive = false }
   }, [...deps, nonce])
 
   const reload = useCallback(() => setNonce((n) => n + 1), [])
-  return { data, loading, error, reload, setData }
+  return { data, loading, refreshing, error, reload, setData }
 }
 
 export function useDebounced<T>(value: T, delay = 300): T {
