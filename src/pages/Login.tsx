@@ -61,53 +61,49 @@ export default function Login({ onSuccess }: { onSuccess: () => void }) {
   const displayName = brand?.nickname || brand?.username || '装机管家'
 
   return (
-    <div
-      className="flex min-h-dvh items-center justify-center bg-cover bg-center px-4 py-10"
-      style={{ backgroundImage: "linear-gradient(90deg, rgba(243,246,246,.52) 0%, rgba(243,246,246,.18) 52%, rgba(243,246,246,.04) 100%), url('/login-bg.jpg')" }}
-    >
-      <div className="w-full max-w-[420px]">
-        <div className="card overflow-hidden rounded-[20px] shadow-[0_24px_70px_-24px_rgba(14,61,56,.30)]">
-          <div className="border-b border-slate-100 bg-gradient-to-b from-brand-50/60 to-white px-7 pb-7 pt-9 text-center">
+    <div className="relative flex min-h-dvh items-center justify-center bg-[#f5f6f8] px-4 py-8">
+      <div className="pointer-events-none absolute inset-0 bg-cover bg-center" style={{ backgroundImage: "url('/login-bg.jpg')" }} />
+      <div className="pointer-events-none absolute inset-0 bg-[#f5f6f8]/72" />
+      <div className="relative w-full max-w-[360px]">
+        <div className="overflow-hidden rounded-md border border-[#e3e6ec] bg-white shadow-[0_6px_24px_rgba(18,24,36,0.08)]">
+          <div className="flex items-center gap-3 border-b border-[#eceff3] px-5 py-4">
             {brand?.avatarUrl ? (
-              <UserAvatar
-                name={displayName}
-                src={brand.avatarUrl}
-                size="lg"
-                className="mx-auto h-20 w-20 rounded-[20px] text-2xl ring-4 ring-white shadow-lg shadow-brand-900/10"
-              />
+              <UserAvatar name={displayName} src={brand.avatarUrl} size="lg" className="h-11 w-11 rounded" />
             ) : (
-              <span className="mx-auto flex h-20 w-20 items-center justify-center rounded-[20px] bg-gradient-to-br from-brand-400 via-brand-500 to-brand-700 text-white shadow-lg shadow-brand-700/25">
-                <Cpu size={34} strokeWidth={1.9} />
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded bg-brand-600 text-white">
+                <Cpu size={20} strokeWidth={2} />
               </span>
             )}
-            <h1 className="mt-5 text-xl font-bold tracking-tight text-slate-900">
-              {brand?.nickname || brand?.username ? `欢迎回来，${displayName}` : '装机管家'}
-            </h1>
-            <p className="mt-1.5 text-xs text-slate-500">
-              {brand?.username ? `@${brand.username} · 登录以继续管理装机业务` : '客户地址和现场照片已加密保护'}
-            </p>
-          </div>
-          <form onSubmit={submit} className="p-7">
-            <div className="mb-4 flex items-center gap-2 text-sm font-bold text-slate-900">
-              <LockKeyhole size={16} className="text-brand-600" /> 登录账户
+            <div className="min-w-0">
+              <h1 className="truncate text-[16px] font-semibold text-[#1b2230]">
+                {brand?.nickname || brand?.username ? displayName : '装机管家'}
+              </h1>
+              <p className="mt-0.5 truncate text-[11px] text-[#8d97a6]">
+                {brand?.username ? `@${brand.username} · 登录以继续` : 'PC Build Manager · 本地数据独立'}
+              </p>
             </div>
-            <div className="relative mb-3">
-              <UserRound size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+          </div>
+          <form onSubmit={submit} className="p-5">
+            <p className="mb-3 flex items-center gap-1.5 text-xs font-semibold text-[#2c3442]">
+              <LockKeyhole size={14} className="text-brand-600" /> 登录账户
+            </p>
+            <div className="relative mb-2.5">
+              <UserRound size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[#a0a9b8]" />
               <Input
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="用户名，例如：xiaozuozhuangji"
                 autoFocus
-                className="h-11 pl-10"
+                className="pl-8"
               />
             </div>
-            <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="密码" className="h-11" />
-            {error && <p className="mt-2.5 text-xs font-medium text-rose-500">{error}</p>}
-            <Button type="submit" loading={loading} size="lg" className="mt-5 w-full"><ShieldCheck size={16} /> 进入系统</Button>
-            <p className="mt-4 text-center text-[11px] leading-relaxed text-slate-400">不同账户的数据、照片和备份完全独立</p>
+            <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="密码" />
+            {error && <p className="mt-2 text-[11px] font-medium text-rose-600">{error}</p>}
+            <Button type="submit" loading={loading} size="lg" className="mt-4 w-full"><ShieldCheck size={14} /> 进入系统</Button>
+            <p className="mt-3 text-center text-[11px] text-[#a0a9b8]">不同账户的数据、照片和备份完全独立</p>
           </form>
         </div>
-        <p className="mt-5 text-center text-xs font-medium text-slate-600/80">装机管家 · PC Build Manager</p>
+        <p className="mt-4 text-center text-[11px] text-[#7b8595]">装机管家 · PC Build Manager</p>
       </div>
     </div>
   )
