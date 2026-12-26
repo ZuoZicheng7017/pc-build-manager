@@ -15,6 +15,7 @@ import type {
   PaymentKind,
   PurchaseOrder,
   PurchaseOrderItem,
+  PurchaseInvoice,
   PurchaseReturn,
   PurchaseSummary,
   AccountRole,
@@ -365,6 +366,27 @@ export const api = {
       request<PurchaseReturn>('/purchase-returns', json('POST', payload)),
     refundReturn: (id: number, amountCents: number) =>
       request<PurchaseReturn>(`/purchase-returns/${id}/refund`, json('POST', { amount_cents: amountCents })),
+  },
+
+  invoices: {
+    list: (params: { q?: string; purchase_id?: number } = {}) =>
+      request<PurchaseInvoice[]>('/purchase-invoices' + qs(params)),
+    create: (payload: {
+      invoice_no: string; purchase_id: number; invoice_type: string; amount_cents: number;
+      tax_cents?: number; issued_at?: string; note?: string;
+    }) => request<PurchaseInvoice>('/purchase-invoices', json('POST', payload)),
+    update: (id: number, payload: {
+      invoice_no: string; purchase_id: number; invoice_type: string; amount_cents: number;
+      tax_cents?: number; issued_at?: string; note?: string;
+    }) => request<PurchaseInvoice>(`/purchase-invoices/${id}`, json('PUT', payload)),
+    remove: (id: number) => request<void>(`/purchase-invoices/${id}`, { method: 'DELETE' }),
+    uploadAttachment: (id: number, file: File) =>
+      request<{ ok: boolean; attachment: string }>(`/purchase-invoices/${id}/attachment`, {
+        method: 'POST',
+        headers: { 'Content-Type': file.type || 'application/pdf' },
+        body: file,
+      }),
+    attachmentUrl: (id: number) => `/api/purchase-invoices/${id}/attachment`,
   },
 
   uploadMedia(orderId: number, file: File, caption: string, onProgress?: (percent: number) => void, category: MediaCategory = 'during'): Promise<OrderMedia> {

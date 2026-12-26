@@ -326,6 +326,20 @@ CREATE TABLE IF NOT EXISTS purchase_return_items (
   cost_cents INTEGER NOT NULL DEFAULT 0
 );
 
+CREATE TABLE IF NOT EXISTS purchase_invoices (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  invoice_no TEXT NOT NULL UNIQUE,
+  purchase_id INTEGER NOT NULL REFERENCES purchase_orders(id) ON DELETE RESTRICT,
+  supplier TEXT NOT NULL DEFAULT '',
+  invoice_type TEXT NOT NULL DEFAULT 'vat_normal',
+  amount_cents INTEGER NOT NULL DEFAULT 0,
+  tax_cents INTEGER NOT NULL DEFAULT 0,
+  issued_at TEXT NOT NULL DEFAULT '',
+  note TEXT NOT NULL DEFAULT '',
+  attachment TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS schema_migrations (
   version INTEGER PRIMARY KEY,
   applied_at TEXT NOT NULL
@@ -346,6 +360,7 @@ CREATE INDEX IF NOT EXISTS idx_stock_movements_part ON stock_movements(part_id);
 CREATE INDEX IF NOT EXISTS idx_stock_movements_order ON stock_movements(order_id);
 CREATE INDEX IF NOT EXISTS idx_purchase_items_purchase ON purchase_order_items(purchase_id);
 CREATE INDEX IF NOT EXISTS idx_purchase_orders_supplier ON purchase_orders(supplier);
+CREATE INDEX IF NOT EXISTS idx_purchase_invoices_purchase ON purchase_invoices(purchase_id);
 `)
 
 // 轻量迁移：老数据库没有 parts_source 时补列（旧单默认视为我方提供配件）

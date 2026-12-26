@@ -434,6 +434,39 @@ try {
   if (process.env.SMOKE_FULL === '1') {
     r = await req('/api/purchases', {
       method: 'POST',
+      body: JSON.stringify({ supplier: 'E2E 发票供应商', items: [{ part_id: created.part, qty: 2, cost_cents: 9000 }] }),
+    })
+    assert.equal(r.res.status, 201, JSON.stringify(r.body))
+    const invPurchase = r.body
+    r = await req('/api/purchase-invoices', {
+      method: 'POST',
+      body: JSON.stringify({ invoice_no: 'E2E-INV-001', purchase_id: invPurchase.id, invoice_type: 'vat_special', amount_cents: 12000, tax_cents: 1500 }),
+    })
+    assert.equal(r.res.status, 201, JSON.stringify(r.body))
+    const invoice = r.body
+    assert.equal(invoice.amount_cents, 12000)
+    r = await req('/api/purchase-invoices', {
+      method: 'POST',
+      body: JSON.stringify({ invoice_no: 'E2E-INV-001', purchase_id: invPurchase.id, amount_cents: 100 }),
+    })
+    assert.equal(r.res.status, 409, '重复发票号码应拒绝')
+    r = await req('/api/purchase-invoices', {
+      method: 'POST',
+      body: JSON.stringify({ invoice_no: 'E2E-INV-002', purchase_id: invPurchase.id, amount_cents: 20000 }),
+    })
+    assert.equal(r.res.status, 422, '超额开票应拒绝')
+    r = await req(`/api/purchase-invoices?purchase_id=${invPurchase.id}`)
+    assert.equal(r.body.length, 1)
+    r = await req(`/api/purchase-invoices/${invoice.id}`, { method: 'DELETE' })
+    assert.equal(r.res.status, 204)
+    r = await req(`/api/purchases/${invPurchase.id}`, { method: 'DELETE' })
+    assert.equal(r.res.status, 204)
+    ok('采购发票登记 / 重复与超额校验 / 删除')
+  }
+
+  if (process.env.SMOKE_FULL === '1') {
+    r = await req('/api/purchases', {
+      method: 'POST',
       body: JSON.stringify({ supplier: 'E2E 到货供应商', items: [{ part_id: created.part, qty: 3, cost_cents: 9000 }] }),
     })
     assert.equal(r.res.status, 201, JSON.stringify(r.body))

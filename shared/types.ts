@@ -471,6 +471,23 @@ export interface PurchaseOrder {
   item_count?: number
 }
 
+export type InvoiceType = 'vat_normal' | 'vat_special' | 'receipt'
+
+export interface PurchaseInvoice {
+  id: number
+  invoice_no: string
+  purchase_id: number
+  po_no?: string
+  supplier: string
+  invoice_type: InvoiceType
+  amount_cents: number
+  tax_cents: number
+  issued_at: string
+  note: string
+  attachment: string
+  created_at: string
+}
+
 export interface PurchaseSummary {
   suppliers: {
     supplier: string

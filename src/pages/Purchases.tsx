@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { AlertTriangle, Banknote, CheckCircle2, ClipboardList, Download, PackageCheck, Plus, ReceiptText, RotateCcw, Trash2, Truck, Wallet, XCircle } from 'lucide-react'
-import type { Part, PaymentMethod, PurchaseOrder, PurchaseOrderItem, PurchaseReturn, PurchaseSummary } from '../../shared/types'
+import { AlertTriangle, Banknote, CheckCircle2, ClipboardList, Download, ExternalLink, FileText, PackageCheck, Paperclip, Plus, ReceiptText, RotateCcw, Trash2, Truck, Upload, Wallet, XCircle } from 'lucide-react'
+import type { InvoiceType, Part, PaymentMethod, PurchaseInvoice, PurchaseOrder, PurchaseOrderItem, PurchaseReturn, PurchaseSummary } from '../../shared/types'
 import { PAYMENT_METHOD_LABELS, PAYMENT_METHODS } from '../../shared/types'
 import { api, errorMessage } from '../lib/api'
 import { useApi, useDebounced, useDocTitle } from '../lib/hooks'
@@ -39,7 +39,7 @@ export default function Purchases() {
   const debouncedQ = useDebounced(q)
 
   const { data: list, loading, error, reload } = useApi<PurchaseRow[]>(
-    () => api.purchases.list({ q: debouncedQ || undefined, status: status === 'all' || status === 'returns' ? undefined : status, supplier: supplier || undefined }),
+    () => api.purchases.list({ q: debouncedQ || undefined, status: ['all', 'returns', 'invoices'].includes(status) ? undefined : status, supplier: supplier || undefined }),
     [debouncedQ, status, supplier],
   )
   const { data: summary, reload: reloadSummary } = useApi<PurchaseSummary>(() => api.purchases.summary(), [])
@@ -48,8 +48,12 @@ export default function Purchases() {
     () => status === 'returns' ? api.purchases.returns() : Promise.resolve([]),
     [status],
   )
+  const { data: invoicesList, reload: reloadInvoices } = useApi<PurchaseInvoice[]>(
+    () => status === 'invoices' ? api.invoices.list({ q: debouncedQ || undefined }) : Promise.resolve([]),
+    [status, debouncedQ],
+  )
 
-  const refresh = () => { reload(); reloadSummary(); reloadReturns() }
+  const refresh = () => { reload(); reloadSummary(); reloadReturns(); reloadInvoices() }
 
   // 新建 / 编辑
   const [editorOpen, setEditorOpen] = useState(false)
@@ -81,6 +85,19 @@ export default function Purchases() {
   const [refundTarget, setRefundTarget] = useState<PurchaseReturn | null>(null)
   const [refundAmount, setRefundAmount] = useState('')
   const [refunding, setRefunding] = useState(false)
+
+  // 采购发票
+  const [invoiceOpen, setInvoiceOpen] = useState(false)
+  const [editingInvoice, setEditingInvoice] = useState<PurchaseInvoice | null>(null)
+  const [invoiceNo, setInvoiceNo] = useState('')
+  const [invoicePurchaseId, setInvoicePurchaseId] = useState(0)
+  const [invoiceType, setInvoiceType] = useState<InvoiceType>('vat_normal')
+  const [invoiceAmount, setInvoiceAmount] = useState('')
+  const [invoiceTax, setInvoiceTax] = useState('')
+  const [invoiceDate, setInvoiceDate] = useState('')
+  const [invoiceNote, setInvoiceNote] = useState('')
+  const [invoiceSaving, setInvoiceSaving] = useState(false)
+  const [invoiceFile, setInvoiceFile] = useState<File | null>(null)
 
   const draftTotal = useMemo(
     () => draftItems.reduce((sum, item) => sum + (Number(item.qty) || 0) * parseMoney(item.cost), 0),
@@ -308,6 +325,76 @@ export default function Purchases() {
     [summary],
   )
 
+  const openInvoice = (purchase?: PurchaseRow, invoice?: PurchaseInvoice) => {
+    setEditingInvoice(invoice ?? null)
+    setInvoiceNo(invoice?.invoice_no ?? '')
+    setInvoicePurchaseId(invoice?.purchase_id ?? purchase?.id ?? 0)
+    setInvoiceType(invoice?.invoice_type ?? 'vat_normal')
+    setInvoiceAmount(invoice ? moneyInput(invoice.amount_cents) : purchase ? moneyInput(purchase.total_cents) : '')
+    setInvoiceTax(invoice ? moneyInput(invoice.tax_cents) : '')
+    setInvoiceDate(invoice?.issued_at ?? new Date().toISOString().slice(0, 10))
+    setInvoiceNote(invoice?.note ?? '')
+    setInvoiceFile(null)
+    setInvoiceOpen(true)
+  }
+
+  const saveInvoice = async () => {
+    if (!invoiceNo.trim()) { toast('请填写发票号码', 'error'); return }
+    if (!invoicePurchaseId) { toast('请选择关联采购单', 'error'); return }
+    const amountCents = parseMoney(invoiceAmount)
+    if (amountCents <= 0) { toast('发票金额需大于 0', 'error'); return }
+    const payload = {
+      invoice_no: invoiceNo.trim(),
+      purchase_id: invoicePurchaseId,
+      invoice_type: invoiceType,
+      amount_cents: amountCents,
+      tax_cents: parseMoney(invoiceTax),
+      issued_at: invoiceDate,
+      note: invoiceNote.trim(),
+    }
+    setInvoiceSaving(true)
+    try {
+      const saved = editingInvoice
+        ? await api.invoices.update(editingInvoice.id, payload)
+        : await api.invoices.create(payload)
+      if (invoiceFile) await api.invoices.uploadAttachment(saved.id, invoiceFile)
+      toast(editingInvoice ? '发票已更新' : '发票已登记')
+      setInvoiceOpen(false)
+      refresh()
+    } catch (err) {
+      toast(errorMessage(err), 'error')
+    } finally {
+      setInvoiceSaving(false)
+    }
+  }
+
+  const removeInvoice = async (invoice: PurchaseInvoice) => {
+    const ok = await confirm({
+      title: '删除发票记录',
+      message: `确定删除发票 ${invoice.invoice_no} 及其附件吗？`,
+      confirmText: '删除',
+      danger: true,
+    })
+    if (!ok) return
+    try {
+      await api.invoices.remove(invoice.id)
+      toast('发票已删除')
+      refresh()
+    } catch (err) {
+      toast(errorMessage(err), 'error')
+    }
+  }
+
+  const uploadInvoiceFile = async (invoice: PurchaseInvoice, file: File) => {
+    try {
+      await api.invoices.uploadAttachment(invoice.id, file)
+      toast('附件已上传')
+      reloadInvoices()
+    } catch (err) {
+      toast(errorMessage(err), 'error')
+    }
+  }
+
   return (
     <div>
       <PageHeader
@@ -318,6 +405,7 @@ export default function Purchases() {
             <Button variant="secondary" onClick={exportCsv} disabled={!list?.length}>
               <Download size={15} /> 导出 CSV
             </Button>
+            <Button variant="secondary" onClick={() => openInvoice()}><FileText size={15} /> 登记发票</Button>
             <Button onClick={openCreate}><Plus size={15} /> 新建采购单</Button>
           </>
         }
@@ -375,6 +463,7 @@ export default function Purchases() {
             { key: 'arrived', label: '已到货' },
             { key: 'cancelled', label: '已取消' },
             { key: 'returns', label: `退货记录${returnsList?.length ? ` (${returnsList.length})` : ''}` },
+            { key: 'invoices', label: `发票管理${invoicesList?.length ? ` (${invoicesList.length})` : ''}` },
           ]}
         />
         {status !== 'returns' && <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line-2 pt-3">
@@ -388,7 +477,74 @@ export default function Purchases() {
         </div>}
       </div>
 
-      {status === 'returns' ? (
+      {status === 'invoices' ? (
+        invoicesList && invoicesList.length > 0 ? (
+          <div className="space-y-2.5">
+            {invoicesList.map((inv) => (
+              <div key={inv.id} className="card p-4">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-xs font-semibold text-ink">{inv.invoice_no}</span>
+                      <Badge tone={inv.invoice_type === 'vat_special' ? 'violet' : inv.invoice_type === 'receipt' ? 'slate' : 'blue'}>
+                        {inv.invoice_type === 'vat_special' ? '增值税专票' : inv.invoice_type === 'receipt' ? '收据' : '增值税普票'}
+                      </Badge>
+                      <span className="text-xs font-medium text-ink-2">{inv.supplier || '—'}</span>
+                    </div>
+                    <p className="mt-1.5 text-[11px] text-ink-3">
+                      关联采购单 {inv.po_no || `#${inv.purchase_id}`} · 开票日期 {inv.issued_at || '—'}
+                    </p>
+                    {inv.note && <p className="mt-1 text-[11px] text-ink-3">备注：{inv.note}</p>}
+                  </div>
+                  <div className="text-right">
+                    <p className="tabular text-sm font-semibold text-ink">{money(inv.amount_cents)}</p>
+                    {inv.tax_cents > 0 && <p className="tabular mt-0.5 text-[11px] text-ink-3">税额 {money(inv.tax_cents)}</p>}
+                  </div>
+                </div>
+                <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-line-2 pt-3">
+                  {inv.attachment ? (
+                    <a href={api.invoices.attachmentUrl(inv.id)} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#dbe3e8] bg-white px-3 text-xs font-medium text-brand-700 hover:bg-surface">
+                      <ExternalLink size={13} /> 查看附件
+                    </a>
+                  ) : (
+                    <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[#dbe3e8] bg-white px-3 text-xs font-medium text-ink-2 hover:bg-surface">
+                      <Upload size={13} /> 上传附件
+                      <input type="file" accept="image/*,application/pdf" className="hidden" onChange={(e) => {
+                        const file = e.target.files?.[0]
+                        if (file) void uploadInvoiceFile(inv, file)
+                        e.target.value = ''
+                      }} />
+                    </label>
+                  )}
+                  {inv.attachment && (
+                    <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-xs text-ink-3 hover:bg-surface hover:text-ink">
+                      <Paperclip size={12} /> 替换附件
+                      <input type="file" accept="image/*,application/pdf" className="hidden" onChange={(e) => {
+                        const file = e.target.files?.[0]
+                        if (file) void uploadInvoiceFile(inv, file)
+                        e.target.value = ''
+                      }} />
+                    </label>
+                  )}
+                  <Button size="sm" variant="ghost" onClick={() => openInvoice(undefined, inv)}>编辑</Button>
+                  <Button size="sm" variant="ghost" className="ml-auto text-[#c8d5dd] hover:text-rose-600" onClick={() => void removeInvoice(inv)}>
+                    <Trash2 size={13} /> 删除
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="card">
+            <EmptyState
+              icon={<FileText size={22} />}
+              title="还没有发票记录"
+              description="登记供应商开具的发票号码、金额与附件，便于对账和凭证归档。"
+              action={<Button size="sm" onClick={() => openInvoice()}><Plus size={14} /> 登记发票</Button>}
+            />
+          </div>
+        )
+      ) : status === 'returns' ? (
         returnsList && returnsList.length > 0 ? (
           <div className="space-y-2.5">
             {returnsList.map((ret) => (
@@ -490,6 +646,9 @@ export default function Purchases() {
                   )}
                   {row.status !== 'cancelled' && unpaid > 0 && (
                     <Button size="sm" variant="secondary" onClick={() => openPay(row)}><Banknote size={13} /> 记付款</Button>
+                  )}
+                  {row.status !== 'cancelled' && (
+                    <Button size="sm" variant="ghost" onClick={() => openInvoice(row)}><FileText size={13} /> 登记发票</Button>
                   )}
                   {row.status === 'ordered' && (
                     <Button size="sm" variant="ghost" className="text-ink-3 hover:text-amber-600" onClick={() => void cancelPurchase(row)}>
@@ -739,6 +898,60 @@ export default function Purchases() {
         <Field label="本次退款金额（元）" required>
           <Input value={refundAmount} onChange={(e) => setRefundAmount(e.target.value)} inputMode="decimal" className="text-right tabular" />
         </Field>
+      </Modal>
+
+      {/* 登记 / 编辑采购发票 */}
+      <Modal
+        open={invoiceOpen}
+        onClose={() => setInvoiceOpen(false)}
+        title={`${editingInvoice ? '编辑' : '登记'}采购发票`}
+        description="发票金额不能超过关联采购单总额，发票号码不可重复"
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setInvoiceOpen(false)}>取消</Button>
+            <Button onClick={() => void saveInvoice()} loading={invoiceSaving}>保存发票</Button>
+          </>
+        }
+      >
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <Field label="发票号码" required>
+            <Input value={invoiceNo} onChange={(e) => setInvoiceNo(e.target.value)} placeholder="例如：24312000000123456789" />
+          </Field>
+          <Field label="发票类型">
+            <Select value={invoiceType} onChange={(e) => setInvoiceType(e.target.value as InvoiceType)}>
+              <option value="vat_normal">增值税普通发票</option>
+              <option value="vat_special">增值税专用发票</option>
+              <option value="receipt">收据</option>
+            </Select>
+          </Field>
+          <Field label="关联采购单" required className="sm:col-span-2">
+            <Select value={invoicePurchaseId} onChange={(e) => setInvoicePurchaseId(Number(e.target.value))}>
+              <option value={0}>请选择采购单</option>
+              {(list ?? []).filter((r) => r.status !== 'cancelled').map((r) => (
+                <option key={r.id} value={r.id}>{r.po_no} · {r.supplier} · {money(r.total_cents)}</option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="发票金额（元）" required>
+            <Input value={invoiceAmount} onChange={(e) => setInvoiceAmount(e.target.value)} inputMode="decimal" className="text-right tabular" />
+          </Field>
+          <Field label="其中税额（元）">
+            <Input value={invoiceTax} onChange={(e) => setInvoiceTax(e.target.value)} inputMode="decimal" className="text-right tabular" />
+          </Field>
+          <Field label="开票日期">
+            <Input type="date" value={invoiceDate} onChange={(e) => setInvoiceDate(e.target.value)} />
+          </Field>
+          <Field label="备注">
+            <Input value={invoiceNote} onChange={(e) => setInvoiceNote(e.target.value)} placeholder="选填" />
+          </Field>
+          <Field label="发票附件" hint="支持 JPG / PNG / WebP / GIF 或 PDF，最大 5MB" className="sm:col-span-2">
+            <label className="flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-[#dbe3e8] bg-white px-3 text-xs text-ink-2 hover:bg-surface">
+              <Upload size={14} />
+              <span className="truncate">{invoiceFile ? invoiceFile.name : '选择发票图片或 PDF 文件…'}</span>
+              <input type="file" accept="image/*,application/pdf" className="hidden" onChange={(e) => setInvoiceFile(e.target.files?.[0] ?? null)} />
+            </label>
+          </Field>
+        </div>
       </Modal>
     </div>
   )
