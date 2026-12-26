@@ -342,7 +342,7 @@ function serveFile(req: http.IncomingMessage, res: http.ServerResponse, file: st
   createReadStream(file).pipe(res)
 }
 
-function serveUploads(req: http.IncomingMessage, res: http.ServerResponse, pathname: string): void {
+function serveUploads(req: http.IncomingMessage, res: http.ServerResponse, pathname: string, shared: boolean): void {
   const rel = decodeURIComponent(pathname.replace(/^\/uploads\/?/, ''))
   if (!rel) { sendJson(res, { error: '文件不存在' }, 404); return }
   let file: string
@@ -352,7 +352,13 @@ function serveUploads(req: http.IncomingMessage, res: http.ServerResponse, pathn
     sendJson(res, { error: '非法的文件路径' }, 400)
     return
   }
-  serveFile(req, res, file, 'public, max-age=31536000, immutable', "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'")
+  // 媒体受登录态或分享 token 授权，禁止代理/公共缓存；分享链接撤销或次数用尽后立即失效
+  res.setHeader('Vary', 'Cookie')
+  serveFile(
+    req, res, file,
+    shared ? 'private, no-store' : 'private, max-age=3600',
+    "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'",
+  )
 }
 
 const APP_CSP = [
@@ -388,7 +394,10 @@ function serveSpa(req: http.IncomingMessage, res: http.ServerResponse, pathname:
     file = path.join(distDir, 'index.html')
   }
   const isHtml = file.endsWith('.html')
-  serveFile(req, res, file, isHtml ? 'no-cache' : 'public, max-age=31536000, immutable', isHtml ? APP_CSP : undefined)
+  // 只有带内容哈希的 /assets/* 可以长缓存；根目录图标、登录背景等无哈希文件短缓存，便于更新立即生效
+  const isHashed = pathname.startsWith('/assets/')
+  const cache = isHtml ? 'no-cache' : isHashed ? 'public, max-age=31536000, immutable' : 'public, max-age=3600'
+  serveFile(req, res, file, cache, isHtml ? APP_CSP : undefined)
 }
 
 // ─── 员工账号（role=engineer）权限范围 ────────────────────────────────
@@ -522,7 +531,7 @@ const server = http.createServer(async (req, res) => {
         sendJson(res, { error: '无权访问该媒体文件' }, 403)
         return
       }
-      serveUploads(req, res, pathname)
+      serveUploads(req, res, pathname, Boolean(shared))
       return
     }
 
