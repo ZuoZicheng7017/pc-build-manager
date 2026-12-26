@@ -1,10 +1,14 @@
 import { db, getSettingsMap, nowIso, writeSetting } from './db'
+import { listAccounts, tenantFor } from './accounts'
+import { runWithTenant } from './context'
+import { logger } from './logger'
 
-export type NotifyEvent = 'created' | 'appointment' | 'completed' | 'payment' | 'test'
+export type NotifyEvent = 'created' | 'appointment' | 'completed' | 'payment' | 'reminder' | 'test'
 
 export interface NotifyConfig {
   enabled: boolean
-  events: Record<'created' | 'appointment' | 'completed' | 'payment', boolean>
+  events: Record<'created' | 'appointment' | 'completed' | 'payment' | 'reminder', boolean>
+  reminder_lead_minutes: number
   wecom_webhook: string
   custom_webhook: string
   mp_app_id: string
@@ -22,7 +26,9 @@ export function getNotifyConfig(): NotifyConfig {
       appointment: m.notify_event_appointment !== '0',
       completed: m.notify_event_completed !== '0',
       payment: m.notify_event_payment !== '0',
+      reminder: m.notify_event_reminder === '1',
     },
+    reminder_lead_minutes: Math.min(1440, Math.max(5, Number(m.notify_reminder_lead_minutes) || 60)),
     wecom_webhook: m.notify_wecom_webhook || '',
     custom_webhook: m.notify_custom_webhook || '',
     mp_app_id: m.notify_mp_app_id || '',
@@ -45,6 +51,10 @@ export function saveNotifyConfig(input: Partial<Omit<NotifyConfig, 'events'>> & 
   for (const key of strings) {
     const value = input[key]
     if (typeof value === 'string') writeSetting(`notify_${key}`, value.trim())
+  }
+  if (input.reminder_lead_minutes !== undefined) {
+    const minutes = Math.min(1440, Math.max(5, Math.round(Number(input.reminder_lead_minutes) || 60)))
+    writeSetting('notify_reminder_lead_minutes', String(minutes))
   }
   return getNotifyConfig()
 }
@@ -145,6 +155,7 @@ export function notifyOrderEvent(event: Exclude<NotifyEvent, 'test'>, payload: {
     appointment: '上门预约提醒',
     completed: '工单已验收完成',
     payment: '收款已登记',
+    reminder: '上门预约即将开始',
   }
   const title = titles[event]
   const content = `工单：${payload.orderNo}\n客户：${payload.customer}\n${payload.detail}`
@@ -181,4 +192,85 @@ export async function sendTestNotify(): Promise<{ channels: number; errors: stri
   }))
   if (!jobs.length) return { channels: 0, errors: ['尚未配置任何推送通道'] }
   return { channels: jobs.length, errors }
+}
+
+function parseAppointment(value: string): number {
+  let s = value.trim().replace('T', ' ')
+  if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(s)) s += ':00'
+  else if (/^\d{4}-\d{2}-\d{2}$/.test(s)) s += ' 00:00:00'
+  return Date.parse(s.replace(' ', 'T'))
+}
+
+interface UpcomingAppointment {
+  id: number
+  order_no: string
+  appointment_at: string
+  customer_name: string
+  address: string
+  reminder_sent: boolean
+}
+
+function upcomingAppointments(leadMinutes: number): UpcomingAppointment[] {
+  const rows = db.prepare(`
+    SELECT o.id, o.order_no, o.appointment_at, o.address, c.name AS customer_name
+    FROM orders o JOIN customers c ON c.id = o.customer_id
+    WHERE o.deleted_at = '' AND o.appointment_at <> '' AND o.status NOT IN ('cancelled', 'completed')
+    ORDER BY o.appointment_at
+  `).all() as Omit<UpcomingAppointment, 'reminder_sent'>[]
+  const now = Date.now()
+  const window = leadMinutes * 60_000
+  const sentRows = db.prepare('SELECT order_id, appointment_at FROM appointment_reminders').all() as
+    { order_id: number; appointment_at: string }[]
+  const sentMap = new Map(sentRows.map((r) => [r.order_id, r.appointment_at]))
+  return rows.filter((row) => {
+    const at = parseAppointment(row.appointment_at)
+    return !Number.isNaN(at) && at > now && at <= now + window
+  }).map((row) => ({ ...row, reminder_sent: sentMap.get(row.id) === row.appointment_at }))
+}
+
+/** 扫描当前账户即将开始的预约，按「工单 + 预约时间」去重发送定时提醒 */
+export function runAppointmentReminderSweep(): { scanned: number; sent: number } {
+  const cfg = getNotifyConfig()
+  if (!cfg.enabled || !cfg.events.reminder) return { scanned: 0, sent: 0 }
+  const upcoming = upcomingAppointments(cfg.reminder_lead_minutes)
+  let sent = 0
+  for (const row of upcoming) {
+    if (row.reminder_sent) continue
+    notifyOrderEvent('reminder', {
+      orderNo: row.order_no,
+      customer: row.customer_name,
+      detail: `预约时间：${row.appointment_at}${row.address ? `\n上门地址：${row.address}` : ''}`,
+    })
+    db.prepare(`
+      INSERT INTO appointment_reminders (order_id, appointment_at, sent_at) VALUES (?, ?, ?)
+      ON CONFLICT(order_id) DO UPDATE SET appointment_at = excluded.appointment_at, sent_at = excluded.sent_at
+    `).run(row.id, row.appointment_at, nowIso())
+    sent++
+  }
+  return { scanned: upcoming.length, sent }
+}
+
+export function listUpcomingReminders(): { lead_minutes: number; enabled: boolean; items: UpcomingAppointment[] } {
+  const cfg = getNotifyConfig()
+  return {
+    lead_minutes: cfg.reminder_lead_minutes,
+    enabled: cfg.enabled && cfg.events.reminder,
+    items: upcomingAppointments(cfg.reminder_lead_minutes),
+  }
+}
+
+/** 每 5 分钟扫描一次所有活跃账户，避免页面未打开时漏发预约提醒 */
+export function startReminderLoop(): void {
+  const tick = () => {
+    for (const account of listAccounts()) {
+      if (account.status !== 'active' || account.role === 'engineer') continue
+      try {
+        runWithTenant(tenantFor(account), () => runAppointmentReminderSweep())
+      } catch (err) {
+        logger.error('[notify] 预约提醒扫描失败', { account: account.username, error: err instanceof Error ? err.message : String(err) })
+      }
+    }
+  }
+  setTimeout(tick, 20_000).unref()
+  setInterval(tick, 5 * 60 * 1000).unref()
 }

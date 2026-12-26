@@ -395,6 +395,12 @@ export const api = {
     config: () => request<NotifyConfig>('/notify/config'),
     update: (payload: Partial<NotifyConfig>) => request<NotifyConfig>('/notify/config', json('PUT', payload)),
     logs: () => request<PushLog[]>('/notify/logs'),
+    reminders: () => request<{
+      lead_minutes: number
+      enabled: boolean
+      items: { id: number; order_no: string; appointment_at: string; customer_name: string; address: string; reminder_sent: boolean }[]
+    }>('/notify/reminders'),
+    runReminders: () => request<{ scanned: number; sent: number }>('/notify/reminders/run', { method: 'POST' }),
     test: () => request<{ channels: number; errors: string[] }>('/notify/test', { method: 'POST' }),
   },
 

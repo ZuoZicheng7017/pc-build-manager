@@ -46,11 +46,13 @@ export default function SettingsPage() {
   const [saving, setSaving] = useState(false)
   const [notifyForm, setNotifyForm] = useState<NotifyConfig>({
     enabled: false,
-    events: { created: true, appointment: true, completed: true, payment: true },
+    events: { created: true, appointment: true, completed: true, payment: true, reminder: false },
+    reminder_lead_minutes: 60,
     wecom_webhook: '', custom_webhook: '', mp_app_id: '', mp_app_secret: '', mp_template_id: '', mp_openids: '',
   })
   const [notifySaving, setNotifySaving] = useState(false)
   const [notifyTesting, setNotifyTesting] = useState(false)
+  const [reminderRunning, setReminderRunning] = useState(false)
   const [backingUp, setBackingUp] = useState(false)
   const [logoBusy, setLogoBusy] = useState(false)
   const [importing, setImporting] = useState(false)
@@ -519,6 +521,7 @@ export default function SettingsPage() {
                 {([
                   ['created', '新建工单'], ['appointment', '预约提醒'],
                   ['completed', '验收完成'], ['payment', '收款登记'],
+                  ['reminder', '定时预约提醒'],
                 ] as const).map(([key, label]) => (
                   <label key={key} className="inline-flex items-center gap-1.5">
                     <input
@@ -532,6 +535,36 @@ export default function SettingsPage() {
                 ))}
               </div>
             </div>
+            {notifyForm.events.reminder && (
+              <div className="mt-3 flex flex-wrap items-center gap-2 rounded-md bg-surface px-3.5 py-2.5 text-[11px] text-ink-2">
+                <span className="font-medium text-ink">定时预约提醒</span>
+                <span className="text-ink-3">每 5 分钟扫描一次，提前</span>
+                <input
+                  type="number"
+                  min={5}
+                  max={1440}
+                  value={notifyForm.reminder_lead_minutes}
+                  onChange={(e) => setNotifyForm({ ...notifyForm, reminder_lead_minutes: Number(e.target.value) || 60 })}
+                  className="input-base w-20 px-2 py-1 text-center tabular"
+                />
+                <span className="text-ink-3">分钟推送即将上门的预约（同一预约只提醒一次，修改时间后重新提醒）</span>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  loading={reminderRunning}
+                  onClick={async () => {
+                    setReminderRunning(true)
+                    try {
+                      const r = await api.notify.runReminders()
+                      toast(`扫描 ${r.scanned} 条待提醒预约，本次发送 ${r.sent} 条`)
+                      reloadPushLogs()
+                    } catch (err) { toast(errorMessage(err), 'error') } finally { setReminderRunning(false) }
+                  }}
+                >
+                  立即检查
+                </Button>
+              </div>
+            )}
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <Button size="sm" onClick={() => void saveNotify()} loading={notifySaving}>保存推送设置</Button>
               <Button size="sm" variant="secondary" onClick={() => void testNotify()} loading={notifyTesting}><Send size={13} /> 发送测试消息</Button>

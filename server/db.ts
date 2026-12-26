@@ -350,6 +350,12 @@ CREATE TABLE IF NOT EXISTS push_logs (
   created_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS appointment_reminders (
+  order_id INTEGER PRIMARY KEY,
+  appointment_at TEXT NOT NULL,
+  sent_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS schema_migrations (
   version INTEGER PRIMARY KEY,
   applied_at TEXT NOT NULL

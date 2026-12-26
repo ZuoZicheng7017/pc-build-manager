@@ -492,7 +492,8 @@ export interface PurchaseInvoice {
 
 export interface NotifyConfig {
   enabled: boolean
-  events: { created: boolean; appointment: boolean; completed: boolean; payment: boolean }
+  events: { created: boolean; appointment: boolean; completed: boolean; payment: boolean; reminder: boolean }
+  reminder_lead_minutes: number
   wecom_webhook: string
   custom_webhook: string
   mp_app_id: string

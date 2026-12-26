@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { HttpError, queryInt, readJson, sendJson, validate, type Router } from '../http'
-import { getNotifyConfig, listPushLogs, saveNotifyConfig, sendTestNotify } from '../notify'
+import { getNotifyConfig, listPushLogs, listUpcomingReminders, runAppointmentReminderSweep, saveNotifyConfig, sendTestNotify } from '../notify'
 
 const configSchema = z.object({
   enabled: z.boolean().optional(),
@@ -9,7 +9,9 @@ const configSchema = z.object({
     appointment: z.boolean().optional(),
     completed: z.boolean().optional(),
     payment: z.boolean().optional(),
+    reminder: z.boolean().optional(),
   }).optional(),
+  reminder_lead_minutes: z.coerce.number().int().min(5).max(1440).optional(),
   wecom_webhook: z.string().trim().max(500).optional(),
   custom_webhook: z.string().trim().max(500).optional(),
   mp_app_id: z.string().trim().max(100).optional(),
@@ -42,6 +44,12 @@ export function registerNotifyRoutes(router: Router): void {
   })
   router.get('/api/notify/logs', (ctx) => {
     sendJson(ctx.res, listPushLogs(queryInt(ctx.url, 'limit', 50, 1, 200)))
+  })
+  router.get('/api/notify/reminders', (ctx) => {
+    sendJson(ctx.res, listUpcomingReminders())
+  })
+  router.post('/api/notify/reminders/run', (ctx) => {
+    sendJson(ctx.res, runAppointmentReminderSweep())
   })
   router.post('/api/notify/test', async (ctx) => {
     sendJson(ctx.res, await sendTestNotify())

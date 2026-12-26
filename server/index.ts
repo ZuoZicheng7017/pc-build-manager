@@ -18,6 +18,7 @@ import { registerReportRoutes } from './routes/reports'
 import { registerPurchaseRoutes } from './routes/purchases'
 import { registerInvoiceRoutes } from './routes/invoices'
 import { registerNotifyRoutes } from './routes/notify'
+import { startReminderLoop } from './notify'
 import { startAutoBackupLoop } from './backup'
 import {
   avatarFileFor, avatarUploadDir, changeOwnPassword, clearSessionCookie, createAccount, createSession, deleteAccount, deleteLoginAttempt,
@@ -621,6 +622,7 @@ server.listen(PORT, HOST, () => {
   if (fs.existsSync(distDir)) console.log(`  前端静态资源  →  ${distDir}\n`)
   else console.log(`  开发模式请另开终端运行 pnpm dev:web（http://localhost:5173）\n`)
   startAutoBackupLoop()
+  startReminderLoop()
 })
 
 async function shutdown(): Promise<void> {
