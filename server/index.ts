@@ -17,6 +17,7 @@ import { registerServiceRoutes } from './routes/services'
 import { registerReportRoutes } from './routes/reports'
 import { registerPurchaseRoutes } from './routes/purchases'
 import { registerInvoiceRoutes } from './routes/invoices'
+import { registerNotifyRoutes } from './routes/notify'
 import { startAutoBackupLoop } from './backup'
 import {
   avatarFileFor, avatarUploadDir, changeOwnPassword, clearSessionCookie, createAccount, createSession, deleteAccount, deleteLoginAttempt,
@@ -293,6 +294,7 @@ registerServiceRoutes(router)
 registerReportRoutes(router)
 registerPurchaseRoutes(router)
 registerInvoiceRoutes(router)
+registerNotifyRoutes(router)
 registerTemplateRoutes(router)
 registerSettingsRoutes(router)
 

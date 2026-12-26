@@ -27,6 +27,7 @@ import { getSettingsMap } from '../db'
 import { buildAcceptancePdf, buildQuotePdf } from '../pdf'
 import { buildAcceptanceDocx } from '../word'
 import { hasFfmpeg, queueVideoTranscode } from '../video'
+import { notifyOrderEvent } from '../notify'
 import { registerShare, unregisterShare, recordShareView, shareAccount, getAccount, storageAccountId, tenantFor } from '../accounts'
 import { currentTenant, runWithTenant } from '../context'
 import { ZipArchive } from 'archiver'
@@ -458,12 +459,20 @@ function deleteMedia(ctx: Ctx): void {
   sendNoContent(ctx.res)
 }
 
+function pushOrderNotice(event: 'created' | 'appointment' | 'completed' | 'payment', orderId: number, detail: string): void {
+  try {
+    const d = getOrderDetail(orderId)
+    notifyOrderEvent(event, { orderNo: d.order_no, customer: String(d.customer_name || '—'), detail })
+  } catch { /* 推送失败不影响主业务 */ }
+}
+
 export function registerOrderRoutes(router: Router): void {
   router.get('/api/orders', listOrders)
   router.post('/api/orders', async (ctx) => {
     const body = validate(orderSchema, await readJson(ctx.req))
     const order = createOrder(body)
     sendJson(ctx.res, order, 201)
+    pushOrderNotice('created', order.id, `预约：${body.appointment_at || '待定'}\n金额：¥${(order.total_cents / 100).toFixed(2)}`)
   })
   router.get('/api/orders/:id', (ctx) => {
     sendJson(ctx.res, getOrderDetail(Number(ctx.params.id)))
@@ -504,7 +513,10 @@ export function registerOrderRoutes(router: Router): void {
       status: z.enum(ORDER_STATUSES as [OrderStatus, ...OrderStatus[]]),
       note: z.string().max(500).optional(),
     }), await readJson(ctx.req))
-    sendJson(ctx.res, changeStatus(Number(ctx.params.id), body.status, body.note ?? ''))
+    const changed = changeStatus(Number(ctx.params.id), body.status, body.note ?? '')
+    sendJson(ctx.res, changed)
+    if (body.status === 'completed') pushOrderNotice('completed', changed.id, `验收完成${body.note ? `\n备注：${body.note}` : ''}`)
+    else if (body.status === 'scheduled') pushOrderNotice('appointment', changed.id, `状态更新为已预约，预约时间：${changed.appointment_at || '待定'}`)
   })
   router.patch('/api/orders/:id/checklist', async (ctx) => {
     const body = validate(z.object({ checklist: checklistSchema }), await readJson(ctx.req))
@@ -519,13 +531,15 @@ export function registerOrderRoutes(router: Router): void {
   })
   router.post('/api/orders/:id/payments', async (ctx) => {
     const body = validate(paymentSchema, await readJson(ctx.req))
-    sendJson(ctx.res, addPayment(Number(ctx.params.id), {
+    const payment = addPayment(Number(ctx.params.id), {
       kind: body.kind as PaymentKind,
       amount_cents: body.amount_cents,
       method: body.method,
       note: body.note,
       paid_at: body.paid_at,
-    }), 201)
+    })
+    sendJson(ctx.res, payment, 201)
+    pushOrderNotice('payment', Number(ctx.params.id), `本次收款：¥${(body.amount_cents / 100).toFixed(2)}（${body.kind}）`)
   })
   router.delete('/api/payments/:id', (ctx) => {
     sendJson(ctx.res, deletePayment(Number(ctx.params.id)))

@@ -9,6 +9,8 @@ import type {
   OrderListResult,
   OrderMedia,
   MediaCategory,
+  NotifyConfig,
+  PushLog,
   OrderStatus,
   Part,
   PartPrice,
@@ -387,6 +389,13 @@ export const api = {
         body: file,
       }),
     attachmentUrl: (id: number) => `/api/purchase-invoices/${id}/attachment`,
+  },
+
+  notify: {
+    config: () => request<NotifyConfig>('/notify/config'),
+    update: (payload: Partial<NotifyConfig>) => request<NotifyConfig>('/notify/config', json('PUT', payload)),
+    logs: () => request<PushLog[]>('/notify/logs'),
+    test: () => request<{ channels: number; errors: string[] }>('/notify/test', { method: 'POST' }),
   },
 
   uploadMedia(orderId: number, file: File, caption: string, onProgress?: (percent: number) => void, category: MediaCategory = 'during'): Promise<OrderMedia> {

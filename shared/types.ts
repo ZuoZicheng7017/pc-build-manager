@@ -490,6 +490,27 @@ export interface PurchaseInvoice {
   created_at: string
 }
 
+export interface NotifyConfig {
+  enabled: boolean
+  events: { created: boolean; appointment: boolean; completed: boolean; payment: boolean }
+  wecom_webhook: string
+  custom_webhook: string
+  mp_app_id: string
+  mp_app_secret: string
+  mp_template_id: string
+  mp_openids: string
+}
+
+export interface PushLog {
+  id: number
+  channel: string
+  event: string
+  title: string
+  status: 'ok' | 'error'
+  response: string
+  created_at: string
+}
+
 export interface PurchaseSummary {
   suppliers: {
     supplier: string

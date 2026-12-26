@@ -340,6 +340,16 @@ CREATE TABLE IF NOT EXISTS purchase_invoices (
   created_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS push_logs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  channel TEXT NOT NULL,
+  event TEXT NOT NULL,
+  title TEXT NOT NULL,
+  status TEXT NOT NULL,
+  response TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS schema_migrations (
   version INTEGER PRIMARY KEY,
   applied_at TEXT NOT NULL

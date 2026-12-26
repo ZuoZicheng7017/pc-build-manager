@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Bell, Database, Download, FileJson, FileUp, HardDrive, Image as ImageIcon, Info, LayoutDashboard, MapPin, Monitor, RefreshCw, Save, ShieldCheck, Store, Upload, UserPlus, Users } from 'lucide-react'
-import type { Account, AccountRole, SessionDevice, Settings, Staff } from '../../shared/types'
+import { Bell, Database, Download, FileJson, FileUp, HardDrive, Image as ImageIcon, Info, LayoutDashboard, MapPin, Monitor, RefreshCw, Save, Send, ShieldCheck, Store, Upload, UserPlus, Users } from 'lucide-react'
+import type { Account, AccountRole, NotifyConfig, PushLog, SessionDevice, Settings, Staff } from '../../shared/types'
 import { api, errorMessage, type SystemInfo } from '../lib/api'
 import { useApi, useDocTitle } from '../lib/hooks'
 import { fmtShortDateTime, formatBytes, moneyInput, parseMoney } from '../lib/format'
@@ -16,6 +16,8 @@ export default function SettingsPage() {
   const { data: info, loading: infoLoading, reload: reloadInfo } = useApi<SystemInfo>(() => api.settings.systemInfo(), [])
   const { data: auth, reload: reloadAuth } = useApi(() => api.auth.status(), [])
   const { data: sessions, reload: reloadSessions } = useApi<SessionDevice[]>(() => api.auth.sessions(), [])
+  const { data: notifyCfg, reload: reloadNotify } = useApi<NotifyConfig>(() => api.notify.config(), [])
+  const { data: pushLogs, reload: reloadPushLogs } = useApi<PushLog[]>(() => api.notify.logs(), [])
   const { data: accounts, reload: reloadAccounts } = useApi<Account[]>(
     () => (auth?.account?.is_admin ? api.accounts.list() : Promise.resolve([])),
     [auth?.account?.is_admin],
@@ -42,6 +44,13 @@ export default function SettingsPage() {
     map_provider: 'tencent' as Settings['map_provider'], map_key: '',
   })
   const [saving, setSaving] = useState(false)
+  const [notifyForm, setNotifyForm] = useState<NotifyConfig>({
+    enabled: false,
+    events: { created: true, appointment: true, completed: true, payment: true },
+    wecom_webhook: '', custom_webhook: '', mp_app_id: '', mp_app_secret: '', mp_template_id: '', mp_openids: '',
+  })
+  const [notifySaving, setNotifySaving] = useState(false)
+  const [notifyTesting, setNotifyTesting] = useState(false)
   const [backingUp, setBackingUp] = useState(false)
   const [logoBusy, setLogoBusy] = useState(false)
   const [importing, setImporting] = useState(false)
@@ -155,6 +164,38 @@ export default function SettingsPage() {
       map_key: settings.map_key || '',
     })
   }, [settings])
+
+  useEffect(() => {
+    if (notifyCfg) setNotifyForm(notifyCfg)
+  }, [notifyCfg])
+
+  const saveNotify = async () => {
+    setNotifySaving(true)
+    try {
+      await api.notify.update(notifyForm)
+      toast('推送设置已保存')
+      reloadNotify()
+    } catch (err) {
+      toast(errorMessage(err), 'error')
+    } finally {
+      setNotifySaving(false)
+    }
+  }
+
+  const testNotify = async () => {
+    setNotifyTesting(true)
+    try {
+      const result = await api.notify.test()
+      if (result.channels === 0) toast('请先配置至少一个推送通道', 'error')
+      else if (result.errors.length) toast(`已发送 ${result.channels} 个通道，失败：${result.errors.join('；')}`, 'error')
+      else toast(`测试消息已发送至 ${result.channels} 个通道`)
+      reloadPushLogs()
+    } catch (err) {
+      toast(errorMessage(err), 'error')
+    } finally {
+      setNotifyTesting(false)
+    }
+  }
 
   const save = async () => {
     setSaving(true)
@@ -438,6 +479,81 @@ export default function SettingsPage() {
                 <Input value={form.map_key} onChange={(e) => setForm({ ...form, map_key: e.target.value })} placeholder="由对应地图开放平台自行申请" />
               </Field>
             </div>
+          </section>
+
+          <section className="card p-4 sm:p-4">
+            <div className="mb-4 flex items-center gap-2">
+              <span className="flex h-8 w-8 items-center justify-center rounded-md bg-[#7b6cf6]/12 text-[#6354e3]"><Send size={16} /></span>
+              <div>
+                <h2 className="text-sm font-semibold text-ink">消息推送</h2>
+                <p className="text-[11px] text-ink-3">企业微信群机器人 / 微信公众号模板消息 / 自定义 Webhook，凭证仅保存在本机</p>
+              </div>
+            </div>
+            <label className="flex items-start gap-2.5 rounded-md bg-surface px-3.5 py-3 text-xs text-ink-2">
+              <input type="checkbox" checked={notifyForm.enabled} onChange={(e) => setNotifyForm({ ...notifyForm, enabled: e.target.checked })} className="mt-0.5 h-3.5 w-3.5 rounded-md accent-brand-600" />
+              <span>启用消息推送<span className="mt-0.5 block text-[10px] text-ink-3">推送失败只写日志，不影响开单与收款</span></span>
+            </label>
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <Field label="企业微信群机器人 Webhook" className="sm:col-span-2">
+                <Input value={notifyForm.wecom_webhook} onChange={(e) => setNotifyForm({ ...notifyForm, wecom_webhook: e.target.value })} placeholder="https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=…" />
+              </Field>
+              <Field label="自定义 Webhook（Server酱 / 钉钉 / Bark 等）" className="sm:col-span-2">
+                <Input value={notifyForm.custom_webhook} onChange={(e) => setNotifyForm({ ...notifyForm, custom_webhook: e.target.value })} placeholder="https://…" />
+              </Field>
+              <Field label="公众号 AppID" hint="需已认证服务号并开通模板消息">
+                <Input value={notifyForm.mp_app_id} onChange={(e) => setNotifyForm({ ...notifyForm, mp_app_id: e.target.value })} />
+              </Field>
+              <Field label="公众号 AppSecret">
+                <Input type="password" value={notifyForm.mp_app_secret} onChange={(e) => setNotifyForm({ ...notifyForm, mp_app_secret: e.target.value })} />
+              </Field>
+              <Field label="模板 ID">
+                <Input value={notifyForm.mp_template_id} onChange={(e) => setNotifyForm({ ...notifyForm, mp_template_id: e.target.value })} />
+              </Field>
+              <Field label="接收 OpenID（多个用逗号分隔）">
+                <Input value={notifyForm.mp_openids} onChange={(e) => setNotifyForm({ ...notifyForm, mp_openids: e.target.value })} placeholder="oXXXX, oYYYY" />
+              </Field>
+            </div>
+            <div className="mt-3 border-t border-line-2 pt-3">
+              <p className="label-base">触发事件</p>
+              <div className="mt-1.5 flex flex-wrap gap-3 text-xs text-ink-2">
+                {([
+                  ['created', '新建工单'], ['appointment', '预约提醒'],
+                  ['completed', '验收完成'], ['payment', '收款登记'],
+                ] as const).map(([key, label]) => (
+                  <label key={key} className="inline-flex items-center gap-1.5">
+                    <input
+                      type="checkbox"
+                      checked={notifyForm.events[key]}
+                      onChange={(e) => setNotifyForm({ ...notifyForm, events: { ...notifyForm.events, [key]: e.target.checked } })}
+                      className="h-3.5 w-3.5 rounded-md accent-brand-600"
+                    />
+                    {label}
+                  </label>
+                ))}
+              </div>
+            </div>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <Button size="sm" onClick={() => void saveNotify()} loading={notifySaving}>保存推送设置</Button>
+              <Button size="sm" variant="secondary" onClick={() => void testNotify()} loading={notifyTesting}><Send size={13} /> 发送测试消息</Button>
+            </div>
+            {pushLogs && pushLogs.length > 0 && (
+              <div className="mt-3 border-t border-line-2 pt-3">
+                <div className="flex items-center justify-between">
+                  <p className="text-[11.5px] font-semibold text-ink">最近推送记录</p>
+                  <button type="button" onClick={reloadPushLogs} className="text-[11px] text-brand-600 hover:text-brand-700">刷新</button>
+                </div>
+                <div className="mt-1.5 space-y-1">
+                  {pushLogs.slice(0, 6).map((log) => (
+                    <div key={log.id} className="flex flex-wrap items-center gap-2 rounded-md bg-surface px-2.5 py-1.5 text-[10.5px]">
+                      <span className={log.status === 'ok' ? 'text-emerald-600' : 'text-rose-600'}>{log.status === 'ok' ? '成功' : '失败'}</span>
+                      <span className="font-medium text-ink-2">{log.channel}</span>
+                      <span className="text-ink-3">{log.title}</span>
+                      <span className="ml-auto text-ink-3 tabular">{log.created_at.replace('T', ' ').slice(0, 16)}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </section>
 
           <section className="card p-4 sm:p-4">
