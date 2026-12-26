@@ -42,6 +42,12 @@ control.exec(`
     view_count INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL
   );
+  CREATE TABLE IF NOT EXISTS login_attempts (
+    key TEXT PRIMARY KEY,
+    count INTEGER NOT NULL,
+    reset_at INTEGER NOT NULL,
+    locked_until INTEGER NOT NULL
+  );
 `)
 const shareCols = control.prepare('PRAGMA table_info(shares)').all() as { name: string }[]
 if (!shareCols.some((column) => column.name === 'expires_at')) {
@@ -481,6 +487,35 @@ export function shareAccount(token: string): { accountId: number; orderId: numbe
 /** 分享页每次打开计数，用于访问次数限制 */
 export function recordShareView(token: string): void {
   control.prepare('UPDATE shares SET view_count = view_count + 1 WHERE token = ?').run(token)
+}
+
+export interface LoginAttempt {
+  count: number
+  resetAt: number
+  lockedUntil: number
+}
+
+/** 登录失败与登录页品牌探测限流持久化到控制库，重启服务后依然有效 */
+export function getLoginAttempt(key: string): LoginAttempt | undefined {
+  const row = control.prepare('SELECT count, reset_at, locked_until FROM login_attempts WHERE key = ?').get(key) as
+    | { count: number; reset_at: number; locked_until: number }
+    | undefined
+  return row ? { count: row.count, resetAt: row.reset_at, lockedUntil: row.locked_until } : undefined
+}
+
+export function saveLoginAttempt(key: string, attempt: LoginAttempt): void {
+  control.prepare(`
+    INSERT INTO login_attempts (key, count, reset_at, locked_until) VALUES (?, ?, ?, ?)
+    ON CONFLICT(key) DO UPDATE SET count = excluded.count, reset_at = excluded.reset_at, locked_until = excluded.locked_until
+  `).run(key, attempt.count, attempt.resetAt, attempt.lockedUntil)
+}
+
+export function deleteLoginAttempt(key: string): void {
+  control.prepare('DELETE FROM login_attempts WHERE key = ?').run(key)
+}
+
+export function sweepLoginAttempts(now: number): void {
+  control.prepare('DELETE FROM login_attempts WHERE locked_until <= ? AND reset_at <= ?').run(now, now)
 }
 
 export interface ShareExportRow {

@@ -18,10 +18,10 @@ import { registerReportRoutes } from './routes/reports'
 import { registerPurchaseRoutes } from './routes/purchases'
 import { startAutoBackupLoop } from './backup'
 import {
-  avatarFileFor, avatarUploadDir, changeOwnPassword, clearSessionCookie, createAccount, createSession, deleteAccount, ensureOwnerAccount,
-  getAccount, getAccountByUsername, getLastLoginAccount, listAccounts, logout, mediaAccountForPath, removeAccountAvatar,
-  renameAccount, sessionAccount, sessionToken, setAccountAvatar, setAccountNickname, setAccountPassword, setAccountStatus,
-  setSessionCookie, touchLastLogin,
+  avatarFileFor, avatarUploadDir, changeOwnPassword, clearSessionCookie, createAccount, createSession, deleteAccount, deleteLoginAttempt,
+  ensureOwnerAccount, getAccount, getAccountByUsername, getLastLoginAccount, getLoginAttempt, listAccounts, logout, mediaAccountForPath,
+  removeAccountAvatar, renameAccount, saveLoginAttempt, sessionAccount, sessionToken, setAccountAvatar, setAccountNickname,
+  setAccountPassword, setAccountStatus, setSessionCookie, sweepLoginAttempts, touchLastLogin,
   shareAccount, shareGrantsMedia, storageAccountId, tenantFor, verifyPassword,
 } from './accounts'
 import { runWithTenant } from './context'
@@ -33,21 +33,34 @@ const HOST = process.env.HOST || '127.0.0.1'
 const startedAt = Date.now()
 const distDir = path.join(process.cwd(), 'dist')
 
-// 登录失败限流：同一来源 IP + 用户名，连续失败 8 次锁定 5 分钟
+// 登录失败限流：同一来源 IP + 用户名，连续失败 8 次锁定 5 分钟（持久化，重启不清零）
 const LOGIN_MAX_FAILURES = 8
 const LOGIN_WINDOW_MS = 5 * 60 * 1000
 const LOGIN_LOCK_MS = 5 * 60 * 1000
-const loginAttempts = new Map<string, { count: number; resetAt: number; lockedUntil: number }>()
+// 登录页品牌探测限流：防止通过用户名实时头像/昵称接口批量枚举账户
+const BRAND_PROBE_MAX = 120
+const BRAND_PROBE_WINDOW_MS = 60 * 1000
 
 function loginKey(req: http.IncomingMessage, username: string): string {
   const ip = req.socket.remoteAddress || 'unknown'
   return `${ip}:${username.trim().toLowerCase()}`
 }
 
-function sweepLoginAttempts(now: number): void {
-  for (const [key, item] of loginAttempts) {
-    if (item.lockedUntil <= now && item.resetAt <= now) loginAttempts.delete(key)
+function brandProbeAllowed(req: http.IncomingMessage, res: http.ServerResponse): boolean {
+  const now = Date.now()
+  sweepLoginAttempts(now)
+  const key = `probe:${req.socket.remoteAddress || 'unknown'}`
+  const attempt = getLoginAttempt(key)
+  const active = attempt && attempt.resetAt > now
+    ? attempt
+    : { count: 0, resetAt: now + BRAND_PROBE_WINDOW_MS, lockedUntil: 0 }
+  if (active.count >= BRAND_PROBE_MAX) {
+    sendJson(res, { error: '请求过于频繁，请稍后再试' }, 429)
+    return false
   }
+  active.count += 1
+  saveLoginAttempt(key, active)
+  return true
 }
 
 const AVATAR_EXT: Record<string, string> = {
@@ -83,7 +96,7 @@ router.post('/api/auth/login', async (ctx) => {
   const now = Date.now()
   sweepLoginAttempts(now)
   const key = loginKey(ctx.req, username)
-  const attempt = loginAttempts.get(key)
+  const attempt = getLoginAttempt(key)
   if (attempt && attempt.lockedUntil > now) {
     const waitMin = Math.ceil((attempt.lockedUntil - now) / 60000)
     sendJson(ctx.res, { error: `登录失败次数过多，请 ${waitMin} 分钟后再试` }, 429)
@@ -97,17 +110,18 @@ router.post('/api/auth/login', async (ctx) => {
       active.lockedUntil = now + LOGIN_LOCK_MS
       active.resetAt = active.lockedUntil
     }
-    loginAttempts.set(key, active)
+    saveLoginAttempt(key, active)
     sendJson(ctx.res, { error: '用户名或密码不正确' }, 401)
     return
   }
-  loginAttempts.delete(key)
+  deleteLoginAttempt(key)
   touchLastLogin(account.id)
   setSessionCookie(ctx.res, createSession(account.id))
   sendJson(ctx.res, { ok: true, account })
 })
 /** 登录页品牌信息：未输入用户名时展示最近登录账户，输入后按用户名展示对应头像与昵称 */
 router.get('/api/auth/login-brand', (ctx) => {
+  if (!brandProbeAllowed(ctx.req, ctx.res)) return
   const username = String(ctx.url.searchParams.get('username') ?? '').trim()
   const account = username ? getAccountByUsername(username) : getLastLoginAccount()
   const active = account?.status === 'active' ? account : undefined
@@ -121,6 +135,7 @@ router.get('/api/auth/login-brand', (ctx) => {
   })
 })
 router.get('/api/auth/login-avatar', (ctx) => {
+  if (!brandProbeAllowed(ctx.req, ctx.res)) return
   const username = String(ctx.url.searchParams.get('u') ?? '').trim()
   const account = username ? getAccountByUsername(username) : getLastLoginAccount()
   serveAccountAvatar(ctx.res, account?.status === 'active' ? account : undefined)
