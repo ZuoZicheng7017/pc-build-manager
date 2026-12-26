@@ -192,13 +192,27 @@ function listMovements(ctx: Ctx): void {
   sendJson(ctx.res, rows)
 }
 
+function assertPartDeletable(id: number): void {
+  const orderUsed = (db.prepare('SELECT COUNT(*) AS c FROM order_items WHERE part_id = ?').get(id) as { c: number }).c
+  if (orderUsed > 0) throw new HttpError(409, `该配件已被 ${orderUsed} 条工单明细引用，无法彻底删除；可先恢复或彻底删除相关工单`)
+  const purchaseUsed = (db.prepare('SELECT COUNT(*) AS c FROM purchase_order_items WHERE part_id = ?').get(id) as { c: number }).c
+  const returnUsed = (db.prepare('SELECT COUNT(*) AS c FROM purchase_return_items WHERE part_id = ?').get(id) as { c: number }).c
+  if (purchaseUsed > 0 || returnUsed > 0) {
+    throw new HttpError(409, `该配件已被采购单 / 退货单引用，无法彻底删除；可先删除相关采购单`)
+  }
+}
+
 function deletePart(ctx: Ctx): void {
   const id = Number(ctx.params.id)
   getPart(id)
   if (queryStr(ctx.url, 'hard') === '1') {
-    const used = db.prepare('SELECT COUNT(*) AS c FROM order_items WHERE part_id = ?').get(id) as { c: number }
-    if (used.c > 0) throw new HttpError(409, `该配件已被 ${used.c} 条工单明细引用，无法彻底删除；可先恢复或彻底删除相关工单`)
-    db.prepare('DELETE FROM parts WHERE id = ?').run(id)
+    assertPartDeletable(id)
+    try {
+      db.prepare('DELETE FROM parts WHERE id = ?').run(id)
+    } catch (err) {
+      if (String(err).includes('FOREIGN KEY')) throw new HttpError(409, '该配件仍被业务单据引用，无法彻底删除')
+      throw err
+    }
   } else {
     db.prepare('UPDATE parts SET deleted_at = ?, updated_at = ? WHERE id = ?').run(nowIso(), nowIso(), id)
   }
@@ -217,9 +231,13 @@ function purgePart(ctx: Ctx): void {
   const id = Number(ctx.params.id)
   const row = db.prepare("SELECT id FROM parts WHERE id = ? AND deleted_at <> ''").get(id)
   if (!row) throw new HttpError(404, '回收站里没有这个配件')
-  const used = db.prepare('SELECT COUNT(*) AS c FROM order_items WHERE part_id = ?').get(id) as { c: number }
-  if (used.c > 0) throw new HttpError(409, '该配件仍被工单引用，无法彻底删除')
-  db.prepare('DELETE FROM parts WHERE id = ?').run(id)
+  assertPartDeletable(id)
+  try {
+    db.prepare('DELETE FROM parts WHERE id = ?').run(id)
+  } catch (err) {
+    if (String(err).includes('FOREIGN KEY')) throw new HttpError(409, '该配件仍被业务单据引用，无法彻底删除')
+    throw err
+  }
   sendNoContent(ctx.res)
 }
 
