@@ -658,6 +658,83 @@ try {
   assert.equal(r.res.status, 200)
   ok('头像上传/读取/删除、魔数校验、员工权限与动态 PWA 图标')
 
+  // 定时预约提醒配置与扫描（不配置外部通道时只返回扫描结果）
+  r = await req('/api/notify/config', {
+    method: 'PUT',
+    body: JSON.stringify({ events: { reminder: true }, reminder_lead_minutes: 90 }),
+  })
+  assert.equal(r.res.status, 200)
+  assert.equal(r.body.events.reminder, true)
+  assert.equal(r.body.reminder_lead_minutes, 90)
+  r = await req('/api/notify/reminders')
+  assert.equal(r.res.status, 200)
+  assert.equal(r.body.lead_minutes, 90)
+  r = await req('/api/notify/reminders/run', { method: 'POST' })
+  assert.equal(r.res.status, 200)
+  assert.equal(typeof r.body.scanned, 'number')
+  await req('/api/notify/config', { method: 'PUT', body: JSON.stringify({ events: { reminder: false }, reminder_lead_minutes: 60 }) })
+  ok('定时预约提醒配置、待提醒列表与去重扫描')
+
+  // 发票本地一致性校验与验真状态
+  const verifyPart = (await req('/api/parts', {
+    method: 'POST',
+    body: JSON.stringify({ name: 'E2E 验真配件', category: '其他', cost_cents: 5000, sale_cents: 8000, stock: 0 }),
+  })).body
+  const verifyPurchase = (await req('/api/purchases', {
+    method: 'POST',
+    body: JSON.stringify({ supplier: 'E2E 验真供应商', items: [{ part_id: verifyPart.id, qty: 1, cost_cents: 5000 }] }),
+  })).body
+  const verifyInvoice = (await req('/api/purchase-invoices', {
+    method: 'POST',
+    body: JSON.stringify({ invoice_no: `E2E-V${Date.now().toString().slice(-10)}`, purchase_id: verifyPurchase.id, amount_cents: 5000, tax_cents: 650 }),
+  })).body
+  r = await req(`/api/purchase-invoices/${verifyInvoice.id}/verify`, { method: 'POST' })
+  assert.equal(r.res.status, 200)
+  assert.equal(r.body.verify_status, 'unverified', '未配置外部查验服务时应为本地校验通过')
+  assert.ok(r.body.verify_message.includes('本地校验通过'))
+  await req(`/api/purchase-invoices/${verifyInvoice.id}`, { method: 'DELETE' })
+  await req(`/api/purchases/${verifyPurchase.id}`, { method: 'DELETE' })
+  await req(`/api/parts/${verifyPart.id}?hard=1`, { method: 'DELETE' })
+  ok('采购发票本地一致性校验与验真状态')
+
+  // SSE 多端实时同步：监听端收到其他客户端写入的变更事件
+  const sseAbort = new AbortController()
+  try {
+    const sse = await fetch(`${BASE}/api/events?clientId=SMOKE-LISTENER`, {
+      headers: { Cookie: COOKIE },
+      signal: sseAbort.signal,
+    })
+    assert.equal(sse.status, 200)
+    assert.match(sse.headers.get('content-type') || '', /text\/event-stream/)
+    const reader = sse.body.getReader()
+    const decoder = new TextDecoder()
+    let buffer = ''
+    const readUntil = async (marker) => {
+      const deadline = Date.now() + 6000
+      while (Date.now() < deadline) {
+        if (buffer.includes(marker)) return buffer
+        const { value, done } = await reader.read()
+        if (done) break
+        buffer += decoder.decode(value, { stream: true })
+      }
+      throw new Error(`未收到 SSE 事件：${marker}`)
+    }
+    await readUntil('event: hello')
+    const ping = await req('/api/parts', {
+      method: 'POST',
+      headers: { 'X-Client-Id': 'SMOKE-WRITER' },
+      body: JSON.stringify({ name: 'E2E SSE 配件', category: '其他', cost_cents: 1000, sale_cents: 2000 }),
+    })
+    assert.equal(ping.res.status, 201)
+    const chunk = await readUntil('event: change')
+    assert.match(chunk, /"scope":"parts"/)
+    assert.match(chunk, /"origin":"SMOKE-WRITER"/)
+    await req(`/api/parts/${ping.body.id}?hard=1`, { method: 'DELETE' })
+    ok('SSE 多端实时变更广播与来源标识')
+  } finally {
+    sseAbort.abort()
+  }
+
   if (process.env.SMOKE_FULL === '1') {
     const exp = await (await fetch(`${BASE}/api/export`, { headers: { Cookie: COOKIE } })).json()
     const imp = await req('/api/import', { method: 'POST', body: JSON.stringify(exp) })

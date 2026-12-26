@@ -120,7 +120,9 @@ async function updateInvoice(ctx: Ctx): Promise<void> {
 }
 
 function localInvoiceCheck(row: PurchaseInvoice): string {
-  if (!/^[A-Za-z0-9]{8,20}$/.test(row.invoice_no)) return '发票号码格式不正确（应为 8–20 位数字或字母）'
+  if (!/^[A-Za-z0-9]{8,20}$/.test(row.invoice_no.replace(/[\s-]+/g, ''))) {
+    return '发票号码格式不正确（应为 8–20 位数字或字母）'
+  }
   if (row.amount_cents <= 0) return '发票金额需大于 0'
   if (row.tax_cents > row.amount_cents) return '税额不能大于价税合计金额'
   if (row.invoice_type !== 'receipt' && row.tax_cents >= row.amount_cents) return '增值税发票税额需小于价税合计金额'
