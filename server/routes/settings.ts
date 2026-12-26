@@ -26,6 +26,8 @@ const settingsSchema = z.object({
   desktop_notify_enabled: z.boolean().optional(),
   quote_template: z.enum(['classic', 'minimal', 'detailed']).optional(),
   quote_note: z.string().trim().max(2000).optional(),
+  map_provider: z.enum(['tencent', 'amap', 'baidu', 'tianditu']).optional(),
+  map_key: z.string().trim().max(200).optional(),
 })
 
 const EXPORT_TABLES = [
@@ -59,6 +61,8 @@ function currentSettings(): Settings {
     desktop_notify_enabled: m.desktop_notify_enabled === '1',
     quote_template: template,
     quote_note: m.quote_note || '',
+    map_provider: m.map_provider === 'amap' || m.map_provider === 'baidu' || m.map_provider === 'tianditu' ? m.map_provider : 'tencent',
+    map_key: m.map_key || '',
   }
 }
 

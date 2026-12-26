@@ -14,7 +14,7 @@ import {
   TrendingUp,
   Wallet,
 } from 'lucide-react'
-import type { Customer, CustomerAddress } from '../../shared/types'
+import type { Customer, CustomerAddress, Settings } from '../../shared/types'
 import { CUSTOMER_LEVEL_LABELS } from '../../shared/types'
 import { api, errorMessage, type CustomerDetailData } from '../lib/api'
 import { useApi, useDocTitle } from '../lib/hooks'
@@ -24,6 +24,8 @@ import { Avatar, Button, EmptyState, ErrorBlock, Field, Input, LoadingBlock, Mod
 import { CustomerLevelBadge, ServiceBadge, StatusBadge } from '../components/badges'
 import { OrderCard } from '../components/OrderCard'
 import { CustomerFormModal } from '../components/CustomerForm'
+import { MapTools } from '../components/MapPicker'
+import { mapProviderOf, mapRouteUrl } from '../lib/map'
 
 export default function CustomerDetail() {
   const { id } = useParams()
@@ -31,6 +33,7 @@ export default function CustomerDetail() {
   const navigate = useNavigate()
   const { toast, confirm } = useFeedback()
   const { data, loading, error, reload } = useApi<CustomerDetailData>(() => api.customers.get(customerId), [customerId])
+  const { data: settings } = useApi<Settings>(() => api.settings.get(), [])
   const [editOpen, setEditOpen] = useState(false)
   const [addressOpen, setAddressOpen] = useState(false)
   const [editingAddress, setEditingAddress] = useState<CustomerAddress | null>(null)
@@ -200,7 +203,7 @@ export default function CustomerDetail() {
                           <p className="mt-1 text-xs font-medium leading-relaxed text-ink-2">{address.address}</p>
                           <div className="mt-1.5 flex flex-wrap gap-3 text-[10px]">
                             <button type="button" onClick={() => copy(address.address, '地址')} className="text-brand-600">复制</button>
-                            <a href={`https://uri.amap.com/search?keyword=${encodeURIComponent(address.address)}`} target="_blank" rel="noreferrer" className="text-brand-600">高德地图</a>
+                            <a href={mapRouteUrl(settings?.shop_address || '', address.address, mapProviderOf(settings))} target="_blank" rel="noreferrer" className="text-brand-600">路线规划</a>
                             {address.is_default !== 1 && <button type="button" onClick={() => makeDefaultAddress(address)} className="text-ink-3 hover:text-brand-600">设为默认</button>}
                             <button type="button" onClick={() => openAddress(address)} className="text-ink-3 hover:text-brand-600">编辑</button>
                             <button type="button" onClick={() => removeAddress(address)} className="text-[#c8d5dd] hover:text-rose-500">删除</button>
@@ -283,6 +286,7 @@ export default function CustomerDetail() {
           <Field label="联系电话"><Input value={addressForm.phone} onChange={(e) => setAddressForm({ ...addressForm, phone: e.target.value })} inputMode="tel" /></Field>
           <Field label="地址" required className="sm:col-span-2"><Input value={addressForm.address} onChange={(e) => setAddressForm({ ...addressForm, address: e.target.value })} placeholder="小区、楼栋、单元、门牌号" autoFocus /></Field>
           <Field label="现场联系人" className="sm:col-span-2"><Input value={addressForm.contact_name} onChange={(e) => setAddressForm({ ...addressForm, contact_name: e.target.value })} placeholder="默认客户本人" /></Field>
+          <div className="sm:col-span-2"><MapTools address={addressForm.address} settings={settings} onPicked={(addr) => setAddressForm({ ...addressForm, address: addr })} compact /></div>
         </div>
       </Modal>
 

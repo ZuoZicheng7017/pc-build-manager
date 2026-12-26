@@ -4,6 +4,7 @@ import { CUSTOMER_LEVELS, CUSTOMER_LEVEL_LABELS, CUSTOMER_SOURCES } from '../../
 import { api, errorMessage, type CustomerPayload } from '../lib/api'
 import { useFeedback } from '../lib/feedback'
 import { Button, Field, Input, Modal, Select, Textarea } from './ui'
+import { MapTools } from './MapPicker'
 
 const empty: CustomerPayload = {
   name: '', phone: '', wechat: '', address: '', district: '', source: '转介绍', level: 'normal', tags: '', notes: '',
@@ -84,6 +85,7 @@ export function CustomerFormModal({
         <Field label="默认地址" className="sm:col-span-2">
           <Textarea rows={2} value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} placeholder="小区 / 楼栋 / 单元 / 门牌号" />
         </Field>
+        <div className="sm:col-span-2"><MapTools address={form.address || ''} onPicked={(addr) => setForm({ ...form, address: addr })} compact /></div>
         <Field label="区域"><Input value={form.district} onChange={(e) => setForm({ ...form, district: e.target.value })} placeholder="西湖区" /></Field>
         <Field label="客户等级">
           <Select value={form.level} onChange={(e) => setForm({ ...form, level: e.target.value as Customer['level'] })}>

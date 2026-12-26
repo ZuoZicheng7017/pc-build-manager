@@ -31,6 +31,7 @@ import { useApi, useDocTitle } from '../lib/hooks'
 import { defaultAppointment, moneyInput, money, parseMoney, toDateTimeInput } from '../lib/format'
 import { useFeedback } from '../lib/feedback'
 import { CustomerSelect } from '../components/CustomerSelect'
+import { MapTools } from '../components/MapPicker'
 import {
   Button,
   Field,
@@ -575,16 +576,14 @@ export default function OrderForm() {
                 <Textarea rows={2} value={address} onChange={(e) => setAddress(e.target.value)} placeholder="小区、楼栋、单元、门牌号，越详细越好" />
               </Field>
             </FormGrid>
-            {address && (
-              <div className="mt-2 flex items-center gap-3 text-[11px] text-ink-3">
+            <div className="mt-2 flex flex-wrap items-center gap-3 text-[11px] text-ink-3">
+              {address && (
                 <button type="button" className="inline-flex items-center gap-1 text-brand-600 hover:text-brand-700" onClick={() => { navigator.clipboard.writeText(address); toast('地址已复制') }}>
                   <Copy size={12} /> 复制地址
                 </button>
-                <a className="inline-flex items-center gap-1 text-brand-600 hover:text-brand-700" href={`https://uri.amap.com/search?keyword=${encodeURIComponent(address)}`} target="_blank" rel="noreferrer">
-                  <MapPin size={12} /> 高德地图
-                </a>
-              </div>
-            )}
+              )}
+              <MapTools address={address} settings={settings} onPicked={(addr) => setAddress(addr)} compact />
+            </div>
           </section>
 
           <section className="card p-4 sm:p-4">

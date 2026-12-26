@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { Bell, Database, Download, FileJson, FileUp, HardDrive, Image as ImageIcon, Info, LayoutDashboard, Monitor, RefreshCw, Save, ShieldCheck, Store, Upload, UserPlus, Users } from 'lucide-react'
+import { Bell, Database, Download, FileJson, FileUp, HardDrive, Image as ImageIcon, Info, LayoutDashboard, MapPin, Monitor, RefreshCw, Save, ShieldCheck, Store, Upload, UserPlus, Users } from 'lucide-react'
 import type { Account, AccountRole, SessionDevice, Settings, Staff } from '../../shared/types'
 import { api, errorMessage, type SystemInfo } from '../lib/api'
 import { useApi, useDocTitle } from '../lib/hooks'
 import { fmtShortDateTime, formatBytes, moneyInput, parseMoney } from '../lib/format'
 import { useFeedback } from '../lib/feedback'
 import { Button, ErrorBlock, Field, Input, LoadingBlock, Modal, PageHeader, Select } from '../components/ui'
+import { MAP_PROVIDERS } from '../lib/map'
 import UserAvatar from '../components/UserAvatar'
 
 export default function SettingsPage() {
@@ -38,6 +39,7 @@ export default function SettingsPage() {
     auto_backup_enabled: true, auto_backup_retention: '7', ui_mode: 'full' as 'full' | 'service',
     shop_logo: '', quote_template: 'classic' as Settings['quote_template'], quote_note: '',
     desktop_notify_enabled: false,
+    map_provider: 'tencent' as Settings['map_provider'], map_key: '',
   })
   const [saving, setSaving] = useState(false)
   const [backingUp, setBackingUp] = useState(false)
@@ -149,6 +151,8 @@ export default function SettingsPage() {
       quote_template: settings.quote_template || 'classic',
       quote_note: settings.quote_note || '',
       desktop_notify_enabled: !!settings.desktop_notify_enabled,
+      map_provider: settings.map_provider || 'tencent',
+      map_key: settings.map_key || '',
     })
   }, [settings])
 
@@ -168,6 +172,8 @@ export default function SettingsPage() {
         quote_template: form.quote_template,
         quote_note: form.quote_note,
         desktop_notify_enabled: form.desktop_notify_enabled,
+        map_provider: form.map_provider,
+        map_key: form.map_key,
       })
       toast('设置已保存')
       window.dispatchEvent(new Event('settings-updated'))
@@ -412,6 +418,26 @@ export default function SettingsPage() {
               </button>
             </div>
             <p className="mt-2 text-[10px] text-ink-3">保存后立即生效；隐藏的页面仍可通过直接链接访问，不会删除数据。</p>
+          </section>
+
+          <section className="card p-4 sm:p-4">
+            <div className="mb-4 flex items-center gap-2">
+              <span className="flex h-8 w-8 items-center justify-center rounded-md bg-brand-50 text-brand-600"><MapPin size={16} /></span>
+              <div>
+                <h2 className="text-sm font-semibold text-ink">地图服务</h2>
+                <p className="text-[11px] text-ink-3">仅支持腾讯 / 高德 / 百度 / 天地图，系统不内嵌任何 Key</p>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <Field label="地图服务商" hint={MAP_PROVIDERS.find((p) => p.key === form.map_provider)?.hint}>
+                <Select value={form.map_provider} onChange={(e) => setForm({ ...form, map_provider: e.target.value as Settings['map_provider'] })}>
+                  {MAP_PROVIDERS.map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}
+                </Select>
+              </Field>
+              <Field label="自备 Key / AK / Token" hint="留空时仅使用外部地图搜索与路线规划链接，不启用页内选点">
+                <Input value={form.map_key} onChange={(e) => setForm({ ...form, map_key: e.target.value })} placeholder="由对应地图开放平台自行申请" />
+              </Field>
+            </div>
           </section>
 
           <section className="card p-4 sm:p-4">

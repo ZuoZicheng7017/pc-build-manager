@@ -28,7 +28,7 @@ import {
   Video,
   Wallet,
 } from 'lucide-react'
-import type { ChecklistItem, MediaCategory, OrderDetail as OrderDetailType, OrderMedia, OrderStatus, PaymentKind } from '../../shared/types'
+import type { ChecklistItem, MediaCategory, OrderDetail as OrderDetailType, OrderMedia, OrderStatus, PaymentKind, Settings } from '../../shared/types'
 import {
   DEFAULT_CHECKLIST,
   MEDIA_CATEGORIES,
@@ -45,6 +45,7 @@ import { useApi, useDocTitle } from '../lib/hooks'
 import { fmtDateTime, formatBytes, money, moneyInput, parseMoney, relativeTime, fmtTime, fmtDate } from '../lib/format'
 import { prepareImage } from '../lib/media'
 import { useFeedback } from '../lib/feedback'
+import { mapProviderOf, mapRouteUrl } from '../lib/map'
 import { Avatar, Badge, Button, EmptyState, ErrorBlock, Field, Input, LoadingBlock, Modal, PageHeader, ProgressBar, Select } from '../components/ui'
 import { CustomerLevelBadge, PartsSourceBadge, PaymentBadge, ServiceBadge, StatusBadge } from '../components/badges'
 import { FollowUpCard } from '../components/FollowUpCard'
@@ -65,6 +66,7 @@ export default function OrderDetail() {
   const navigate = useNavigate()
   const { toast, confirm } = useFeedback()
   const { data: order, loading, error, reload, setData } = useApi<OrderDetailType>(() => api.orders.get(orderId), [orderId])
+  const { data: settings } = useApi<Settings>(() => api.settings.get(), [])
   useDocTitle(order ? `工单 ${order.order_no}` : '工单详情')
 
   const [previewIndex, setPreviewIndex] = useState<number | null>(null)
@@ -351,7 +353,7 @@ export default function OrderDetail() {
   const paid = order.paid_cents
   const owed = Math.max(0, order.total_cents - paid)
   const profit = order.total_cents - order.cost_cents
-  const mapHref = `https://uri.amap.com/search?keyword=${encodeURIComponent(order.address || '')}`
+  const mapHref = mapRouteUrl(settings?.shop_address || '', order.address || '', mapProviderOf(settings))
 
   return (
     <div>

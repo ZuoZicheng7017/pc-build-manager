@@ -411,6 +411,8 @@ export interface Settings {
   desktop_notify_enabled: boolean
   quote_template: QuoteTemplate
   quote_note: string
+  map_provider: 'tencent' | 'amap' | 'baidu' | 'tianditu'
+  map_key: string
 }
 
 export type PurchaseStatus = 'ordered' | 'partial' | 'arrived' | 'cancelled'
