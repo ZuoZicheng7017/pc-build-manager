@@ -326,11 +326,10 @@ export function Tabs<T extends string>({
               type="button"
               onClick={() => onChange(item.key)}
               className={cn(
-                'relative inline-flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-[12.5px] font-semibold transition-colors',
+                'inline-flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-[12.5px] font-semibold transition-colors',
                 active ? 'bg-white text-brand-700 shadow-[0_1px_2px_rgba(16,32,41,0.06)]' : 'text-ink-2 hover:text-ink',
               )}
             >
-              {active && <span className="absolute inset-x-2 bottom-0 h-[2px] bg-brand-600" />}
               {item.label}
               {item.count !== undefined && (
                 <span className={cn('rounded-md px-1.5 text-[10.5px] tabular', active ? 'bg-brand-50 text-brand-700' : 'bg-[#dbe4ea] text-ink-3')}>
@@ -357,8 +356,7 @@ export function PageHeader({
 }) {
   return (
     <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex min-w-0 items-start gap-3">
-        <span className="mt-1 h-[24px] w-[3px] shrink-0 rounded-md bg-brand-600" />
+      <div className="flex min-w-0 items-start">
         <div className="min-w-0">
           {eyebrow && <p className="mb-0.5 text-[11.5px] font-semibold text-brand-600">{eyebrow}</p>}
           <h1 className="text-[22px] font-bold tracking-tight text-ink">{title}</h1>
@@ -389,8 +387,7 @@ export function CardSection({
   return (
     <section className={cn('card overflow-hidden', className)}>
       <div className="flex items-center justify-between gap-3 border-b border-line-2 bg-surface px-4 py-3">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <span className="h-4 w-[3px] shrink-0 rounded-md bg-brand-600" />
+        <div className="flex min-w-0 items-center">
           <div className="min-w-0">
             <h2 className="text-[15px] font-bold text-ink">{title}</h2>
             {description && <p className="mt-0.5 text-[11.5px] text-ink-3">{description}</p>}
@@ -426,13 +423,13 @@ export function SectionTitle({
 }
 
 const statTones = {
-  brand: { icon: 'bg-brand-50 text-brand-600', bar: '#1199c4' },
-  emerald: { icon: 'bg-[#27c24c]/12 text-[#1c9639]', bar: '#27c24c' },
-  amber: { icon: 'bg-[#f0883e]/14 text-[#d16a24]', bar: '#f0883e' },
-  rose: { icon: 'bg-[#f05050]/12 text-[#d43838]', bar: '#f05050' },
-  blue: { icon: 'bg-[#2bb8e6]/12 text-[#0d7a9e]', bar: '#2bb8e6' },
-  violet: { icon: 'bg-[#7b6cf6]/12 text-[#6354e3]', bar: '#7b6cf6' },
-}
+  brand: 'bg-brand-50 text-brand-600',
+  emerald: 'bg-brand-50 text-brand-600',
+  amber: 'bg-brand-50 text-brand-600',
+  rose: 'bg-brand-50 text-brand-600',
+  blue: 'bg-brand-50 text-brand-600',
+  violet: 'bg-brand-50 text-brand-600',
+} as const
 
 export function StatCard({
   label,
@@ -449,21 +446,17 @@ export function StatCard({
   tone?: keyof typeof statTones
   onClick?: () => void
 }) {
-  const t = statTones[tone]
   const content = (
-    <>
-      <span className="absolute inset-x-0 top-0 h-[3px]" style={{ backgroundColor: t.bar }} />
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p className="text-[12.5px] font-semibold text-ink-2">{label}</p>
-          <p className="tabular mt-1 text-[25px] font-bold leading-tight tracking-tight text-ink">{value}</p>
-          {hint && <p className="mt-1 text-[11.5px] text-ink-3">{hint}</p>}
-        </div>
-        <span className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-lg', t.icon)}>{icon}</span>
+    <div className="flex items-start justify-between gap-2">
+      <div className="min-w-0">
+        <p className="text-[12.5px] font-semibold text-ink-2">{label}</p>
+        <p className="tabular mt-1 text-[25px] font-bold leading-tight tracking-tight text-ink">{value}</p>
+        {hint && <p className="mt-1 text-[11.5px] text-ink-3">{hint}</p>}
       </div>
-    </>
+      <span className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl', statTones[tone])}>{icon}</span>
+    </div>
   )
-  const cls = 'card relative flex w-full flex-col overflow-hidden p-4 transition-[transform,box-shadow] duration-200 hover:-translate-y-px hover:shadow-[var(--shadow-2)]'
+  const cls = 'card relative flex w-full flex-col p-4 transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-px hover:border-brand-200 hover:shadow-[var(--shadow-2)]'
   if (onClick) {
     return (
       <button type="button" onClick={onClick} className={cn(cls, 'text-left')}>
@@ -626,10 +619,10 @@ export function Pagination({
 
 export function ProgressBar({ value, total, className, tone = 'brand' }: { value: number; total: number; className?: string; tone?: 'brand' | 'emerald' | 'amber' }) {
   const percent = total > 0 ? Math.min(100, Math.round((value / total) * 100)) : 0
-  const colors = { brand: 'bg-brand-600', emerald: 'bg-emerald-500', amber: 'bg-amber-500' }
+  const colors = { brand: 'bg-brand-500', emerald: 'bg-brand-400', amber: 'bg-brand-300' }
   return (
-    <div className={cn('h-1 w-full overflow-hidden bg-[#eff3f6]', className)}>
-      <div className={cn('h-full transition-all duration-300', colors[tone])} style={{ width: `${percent}%` }} />
+    <div className={cn('h-1.5 w-full overflow-hidden rounded-full bg-[#eff3f6]', className)}>
+      <div className={cn('h-full rounded-full transition-all duration-300', colors[tone])} style={{ width: `${percent}%` }} />
     </div>
   )
 }

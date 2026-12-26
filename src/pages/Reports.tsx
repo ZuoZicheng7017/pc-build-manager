@@ -116,7 +116,7 @@ export default function Reports() {
                     <div key={label} className="flex items-center gap-2 text-[11px]">
                       <span className="w-8 text-ink-3">{label}</span>
                       <div className="h-4 flex-1 overflow-hidden rounded-md bg-[#eff3f6]">
-                        <div className="h-full rounded-md bg-brand-400" style={{ width: `${totalWeekday ? (count / Math.max(1, ...data.weekdays.map((w) => w.count))) * 100 : 0}%` }} />
+                        <div className="h-full rounded-md bg-brand-500" style={{ width: `${totalWeekday ? (count / Math.max(1, ...data.weekdays.map((w) => w.count))) * 100 : 0}%` }} />
                       </div>
                       <span className="tabular w-8 text-right text-ink-3">{count}</span>
                     </div>
@@ -130,8 +130,8 @@ export default function Reports() {
                 {data.hours.length === 0 ? <p className="w-full py-8 text-center text-xs text-ink-3">暂无数据</p> : data.hours.map((item) => (
                   <div key={item.hour} className="group flex h-full flex-1 flex-col items-center justify-end">
                     <span className="tabular mb-0.5 text-[9px] font-semibold text-ink-2 opacity-0 transition-opacity group-hover:opacity-100">{item.count}</span>
-                    <div className="flex w-full flex-1 items-end rounded-t bg-[#eff3f6]">
-                      <div className="w-full rounded-t bg-[#7b6cf6] transition-colors group-hover:bg-[#6354e3]" style={{ height: `${Math.max(6, (item.count / maxHour) * 100)}%` }} title={`${item.hour}:00 · ${item.count} 单`} />
+                    <div className="flex w-full flex-1 items-end rounded-t-md bg-[#eff3f6]">
+                      <div className="w-full rounded-t-md bg-brand-500 transition-colors group-hover:bg-brand-600" style={{ height: `${Math.max(6, (item.count / maxHour) * 100)}%` }} title={`${item.hour}:00 · ${item.count} 单`} />
                     </div>
                     <span className="mt-1 text-[9px] text-ink-3">{item.hour}</span>
                   </div>

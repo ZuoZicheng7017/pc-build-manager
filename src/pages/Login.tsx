@@ -66,7 +66,6 @@ export default function Login({ onSuccess }: { onSuccess: () => void }) {
       <div className="pointer-events-none absolute inset-0 bg-[#eef2f5]/60" />
       <div className="relative w-full max-w-[390px]">
         <div className="overflow-hidden rounded-xl border border-line bg-white shadow-[var(--shadow-2)]">
-          <div className="h-[3px] bg-brand-600" />
           <div className="flex items-center gap-3 border-b border-[#eff3f6] px-5 py-4">
             {brand?.avatarUrl ? (
               <UserAvatar name={displayName} src={brand.avatarUrl} size="lg" className="h-11 w-11 rounded-lg" />

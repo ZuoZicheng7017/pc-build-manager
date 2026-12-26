@@ -91,13 +91,7 @@
   .soft-panel {
     @apply rounded-xl border border-line bg-surface;
   }
-  /* 纯色强调条：给面板一个利落的色彩锚点，不增加厚度 */
-  .accent-top {
-    @apply relative overflow-hidden before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:bg-brand-600;
-  }
-  .accent-left {
-    @apply relative overflow-hidden before:absolute before:bottom-0 before:left-0 before:top-0 before:w-[3px] before:bg-brand-600;
-  }
+  /* 卡片层次依靠留白、细边框与长尾阴影建立，不使用装饰性彩条 */
   .input-base {
     @apply h-9 w-full rounded-lg border border-[#dbe3e8] bg-white px-3 text-[13.5px] text-ink outline-none transition-colors
       placeholder:text-ink-3 focus:border-brand-500 focus:ring-[3px] focus:ring-brand-50 disabled:bg-surface disabled:text-ink-3;

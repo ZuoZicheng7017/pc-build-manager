@@ -103,7 +103,7 @@ export default function Dashboard() {
             ) : (
               <div className="divide-y divide-[#eff3f6]">
                 {todaySchedule.map((order) => (
-                  <Link key={order.id} to={`/orders/${order.id}`} className="group relative flex items-center gap-3 px-4 py-3 transition-colors hover:bg-brand-50/40 before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:origin-top before:scale-y-0 before:bg-brand-600 before:transition-transform before:duration-300 hover:before:scale-y-100">
+                  <Link key={order.id} to={`/orders/${order.id}`} className="group flex items-center gap-3 px-4 py-3 transition-colors hover:bg-brand-50/50">
                     <span className="tabular shrink-0 rounded-md bg-brand-50 px-2 py-0.5 text-[12.5px] font-semibold text-brand-700">{fmtTime(order.appointment_at)}</span>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5">
@@ -227,7 +227,7 @@ export default function Dashboard() {
               )}
             </CardSection>
 
-            <section className="card accent-left flex flex-col p-4">
+            <section className="card flex flex-col p-4">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <PackageOpen size={14} className="text-brand-600" />
@@ -261,18 +261,15 @@ export default function Dashboard() {
               <p className="py-4 text-center text-xs text-[#93a2ac]">没有待办</p>
             ) : (
               <div className="space-y-0.5">
-                {reminders.slice(0, showAllReminders ? reminders.length : 5).map((reminder) => {
-                  const dots = { blue: 'bg-blue-500', amber: 'bg-amber-500', red: 'bg-rose-500', violet: 'bg-violet-500' }
-                  return (
-                    <Link key={reminder.id} to={`/orders/${reminder.order_id}`} className="flex items-start gap-2 rounded-md px-1.5 py-1.5 transition-colors hover:bg-brand-50/70">
-                      <span className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${dots[reminder.tone]}`} />
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-xs font-medium text-[#1f2a30]">{reminder.title}</p>
-                        <p className="mt-0.5 truncate text-[11px] text-[#93a2ac]">{reminder.detail}</p>
-                      </div>
-                    </Link>
-                  )
-                })}
+                {reminders.slice(0, showAllReminders ? reminders.length : 5).map((reminder) => (
+                  <Link key={reminder.id} to={`/orders/${reminder.order_id}`} className="flex items-start gap-2 rounded-md px-1.5 py-1.5 transition-colors hover:bg-brand-50/70">
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-400" />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-xs font-medium text-[#1f2a30]">{reminder.title}</p>
+                      <p className="mt-0.5 truncate text-[11px] text-[#93a2ac]">{reminder.detail}</p>
+                    </div>
+                  </Link>
+                ))}
                 {reminders.length > 5 && (
                   <button
                     type="button"
@@ -298,13 +295,13 @@ export default function Dashboard() {
                   <div key={status}>
                     <div className="mb-1 flex items-center justify-between text-[11px]">
                       <span className="flex items-center gap-1.5 text-[#50606a]">
-                        <span className={`h-1.5 w-1.5 rounded-full ${ORDER_STATUS_META[status].dot}`} />
+                        <span className={`h-1.5 w-1.5 rounded-full ${status === 'cancelled' ? 'bg-[#c8d5dd]' : 'bg-brand-400'}`} />
                         {ORDER_STATUS_META[status].label}
                       </span>
                       <span className="tabular text-[#93a2ac]">{count}</span>
                     </div>
-                    <div className="h-1 bg-[#eff3f6]">
-                      <div className={`h-full ${ORDER_STATUS_META[status].dot}`} style={{ width: `${(count / total) * 100}%` }} />
+                    <div className="h-1.5 rounded-full bg-[#eff3f6]">
+                      <div className={`h-full rounded-full ${status === 'cancelled' ? 'bg-[#c8d5dd]' : 'bg-brand-500'}`} style={{ width: `${(count / total) * 100}%` }} />
                     </div>
                   </div>
                 )

@@ -16,19 +16,12 @@ export function OrderCard({
   onToggle?: () => void
 }) {
   const done = order.status === 'completed'
-  const barColor: Record<string, string> = {
-    pending: '#f0883e', scheduled: '#1199c4', en_route: '#2bb8e6', working: '#7b6cf6',
-    completed: '#27c24c', cancelled: '#c8d5dd', after_sales: '#f05050',
-  }
   const dateTone = order.priority === 'urgent'
-    ? 'border-[#f05050]/25 bg-[#f05050]/10 text-[#d43838]'
-    : done ? 'border-[#27c24c]/25 bg-[#27c24c]/10 text-[#1c9639]'
-      : order.status === 'cancelled' ? 'border-line bg-surface text-ink-3'
-        : 'border-brand-100 bg-brand-50 text-brand-700'
+    ? 'border-rose-200 bg-rose-50 text-rose-700'
+    : 'border-line bg-surface text-brand-700'
   return (
     <div
-      className={`group card relative border-l-[3px] p-4 transition-[transform,box-shadow] duration-200 hover:-translate-y-px hover:shadow-[var(--shadow-2)] ${selected ? 'border-brand-400 bg-brand-50/40' : ''}`}
-      style={{ borderLeftColor: barColor[order.status] ?? '#1199c4' }}
+      className={`group card relative p-4 transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-px hover:border-brand-200 hover:shadow-[var(--shadow-2)] ${selected ? 'border-brand-400 bg-brand-50/40' : ''}`}
     >
       <Link to={`/orders/${order.id}`} className="absolute inset-0 z-10 rounded-xl" aria-label={`查看工单 ${order.order_no}`} />
       <div className="flex items-start gap-3">

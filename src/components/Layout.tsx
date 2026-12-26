@@ -85,17 +85,17 @@ function SidebarNav({ shopName, nav, onNavigate }: {
   return (
     <aside className="flex h-full w-60 shrink-0 flex-col border-r border-line bg-aside 2xl:w-64">
       <nav className="flex-1 overflow-y-auto px-2.5 pb-3 pt-2.5">
-        <p className="flex items-center gap-1.5 px-2.5 pb-1 pt-2 text-[10.5px] font-semibold tracking-wider text-ink-3"><span className="h-2 w-[2px] bg-brand-400" />业务</p>
+        <p className="px-2.5 pb-1.5 pt-2 text-[10.5px] font-semibold tracking-wider text-ink-3">业务</p>
         {business.map((item) => <NavItem key={item.to} item={item} onNavigate={onNavigate} />)}
         {library.length > 0 && (
           <>
-            <p className="flex items-center gap-1.5 px-2.5 pb-1 pt-4 text-[10.5px] font-semibold tracking-wider text-ink-3"><span className="h-2 w-[2px] bg-[#7b6cf6]" />资料库</p>
+            <p className="mt-2 border-t border-line px-2.5 pb-1.5 pt-4 text-[10.5px] font-semibold tracking-wider text-ink-3">资料库</p>
             {library.map((item) => <NavItem key={item.to} item={item} onNavigate={onNavigate} />)}
           </>
         )}
         {system.length > 0 && (
           <>
-            <p className="flex items-center gap-1.5 px-2.5 pb-1 pt-4 text-[10.5px] font-semibold tracking-wider text-ink-3"><span className="h-2 w-[2px] bg-[#f0883e]" />系统</p>
+            <p className="mt-2 border-t border-line px-2.5 pb-1.5 pt-4 text-[10.5px] font-semibold tracking-wider text-ink-3">系统</p>
             {system.map((item) => <NavItem key={item.to} item={item} onNavigate={onNavigate} />)}
           </>
         )}
@@ -120,14 +120,13 @@ function NavItem({ item, onNavigate }: { item: NavDef; onNavigate?: () => void }
       onClick={onNavigate}
       className={({ isActive: active }) =>
         cn(
-          'relative mb-0.5 flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-[13.5px] transition-colors',
-          active ? 'bg-brand-50 font-semibold text-brand-700' : 'text-ink-2 hover:bg-white hover:text-ink',
+          'mb-0.5 flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-[13.5px] transition-colors',
+          active ? 'bg-brand-50 font-semibold text-brand-700 ring-1 ring-inset ring-brand-100' : 'text-ink-2 hover:bg-white hover:text-ink',
         )
       }
     >
       {({ isActive: active }) => (
         <>
-          {active && <span className="absolute bottom-1 left-0 top-1 w-[3px] rounded-r bg-brand-600" />}
           <Icon size={16} className={active ? 'text-brand-600' : 'text-ink-3'} strokeWidth={active ? 2.1 : 1.8} />
           {item.label}
         </>

@@ -112,7 +112,7 @@ export default function Services() {
       <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <StatCard label="在售服务" value={activeCount} hint={`共 ${data?.length ?? 0} 项`} icon={<Wrench size={17} />} tone="brand" />
         <StatCard label="平均服务费" value={money(average)} hint="可按实际调整" icon={<BadgeDollarSign size={17} />} tone="emerald" />
-        <div className="card accent-left flex items-start gap-2.5 p-4">
+        <div className="card flex items-start gap-2.5 p-4">
           <Wrench size={15} className="mt-0.5 shrink-0 text-brand-600" />
           <div>
             <p className="text-[13px] font-semibold text-ink">开单自动带出</p>
