@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { AlertTriangle, Banknote, CheckCircle2, ClipboardList, Download, PackageCheck, Plus, ReceiptText, Trash2, Truck, Wallet, XCircle } from 'lucide-react'
-import type { Part, PaymentMethod, PurchaseOrder, PurchaseOrderItem, PurchaseSummary } from '../../shared/types'
+import { AlertTriangle, Banknote, CheckCircle2, ClipboardList, Download, PackageCheck, Plus, ReceiptText, RotateCcw, Trash2, Truck, Wallet, XCircle } from 'lucide-react'
+import type { Part, PaymentMethod, PurchaseOrder, PurchaseOrderItem, PurchaseReturn, PurchaseSummary } from '../../shared/types'
 import { PAYMENT_METHOD_LABELS, PAYMENT_METHODS } from '../../shared/types'
 import { api, errorMessage } from '../lib/api'
 import { useApi, useDebounced, useDocTitle } from '../lib/hooks'
@@ -10,18 +10,20 @@ import { useFeedback } from '../lib/feedback'
 import { Badge, Button, EmptyState, ErrorBlock, Field, Input, ListSkeleton, Modal, PageHeader, SearchInput, Select, StatCard, Tabs, Textarea } from '../components/ui'
 import { PaymentBadge } from '../components/badges'
 
-type PurchaseRow = PurchaseOrder & { part_summary?: string; item_count?: number }
+type PurchaseRow = PurchaseOrder & { part_summary?: string; item_count?: number; ordered_qty?: number; received_qty?: number }
 
 type DraftItem = { part_id: number; qty: string; cost: string; note: string }
 
 const STATUS_LABEL: Record<PurchaseOrder['status'], string> = {
   ordered: '待到货',
+  partial: '部分到货',
   arrived: '已到货',
   cancelled: '已取消',
 }
 
-const STATUS_TONE: Record<PurchaseOrder['status'], 'blue' | 'green' | 'slate'> = {
+const STATUS_TONE: Record<PurchaseOrder['status'], 'blue' | 'amber' | 'green' | 'slate'> = {
   ordered: 'blue',
+  partial: 'amber',
   arrived: 'green',
   cancelled: 'slate',
 }
@@ -37,13 +39,17 @@ export default function Purchases() {
   const debouncedQ = useDebounced(q)
 
   const { data: list, loading, error, reload } = useApi<PurchaseRow[]>(
-    () => api.purchases.list({ q: debouncedQ || undefined, status: status === 'all' ? undefined : status, supplier: supplier || undefined }),
+    () => api.purchases.list({ q: debouncedQ || undefined, status: status === 'all' || status === 'returns' ? undefined : status, supplier: supplier || undefined }),
     [debouncedQ, status, supplier],
   )
   const { data: summary, reload: reloadSummary } = useApi<PurchaseSummary>(() => api.purchases.summary(), [])
   const { data: parts } = useApi<Part[]>(() => api.parts.list(), [])
+  const { data: returnsList, reload: reloadReturns } = useApi<PurchaseReturn[]>(
+    () => status === 'returns' ? api.purchases.returns() : Promise.resolve([]),
+    [status],
+  )
 
-  const refresh = () => { reload(); reloadSummary() }
+  const refresh = () => { reload(); reloadSummary(); reloadReturns() }
 
   // 新建 / 编辑
   const [editorOpen, setEditorOpen] = useState(false)
@@ -66,6 +72,15 @@ export default function Purchases() {
   const [payMethod, setPayMethod] = useState<PaymentMethod>('wechat')
   const [payNote, setPayNote] = useState('')
   const [paying, setPaying] = useState(false)
+
+  // 采购退货与退款
+  const [returnTarget, setReturnTarget] = useState<PurchaseOrder | null>(null)
+  const [returnQty, setReturnQty] = useState<Record<number, string>>({})
+  const [returnReason, setReturnReason] = useState('')
+  const [returning, setReturning] = useState(false)
+  const [refundTarget, setRefundTarget] = useState<PurchaseReturn | null>(null)
+  const [refundAmount, setRefundAmount] = useState('')
+  const [refunding, setRefunding] = useState(false)
 
   const draftTotal = useMemo(
     () => draftItems.reduce((sum, item) => sum + (Number(item.qty) || 0) * parseMoney(item.cost), 0),
@@ -140,7 +155,7 @@ export default function Purchases() {
       setArriveTarget(detail)
       const map: Record<number, string> = {}
       for (const item of detail.items ?? []) {
-        if (item.id) map[item.id] = String(item.qty)
+        if (item.id) map[item.id] = String(Math.max(0, item.qty - item.received_qty))
       }
       setArriveQty(map)
       setUpdateCost(false)
@@ -158,13 +173,65 @@ export default function Purchases() {
         received_qty: Math.max(0, Math.floor(Number(arriveQty[item.id as number]) || 0)),
       }))
       const result = await api.purchases.arrive(arriveTarget.id, { items, update_cost: updateCost })
-      toast(`已确认到货并入库${result.updated_costs ? `，同步更新 ${result.updated_costs} 个配件成本` : ''}`)
+      toast(`本次入库 ${result.received_now ?? 0} 件${result.status === 'arrived' ? '，采购单已全部到货' : '，其余到货后可继续入库'}${result.updated_costs ? `；同步更新 ${result.updated_costs} 个配件成本` : ''}`)
       setArriveTarget(null)
       refresh()
     } catch (err) {
       toast(errorMessage(err), 'error')
     } finally {
       setArriving(false)
+    }
+  }
+
+  const openReturn = async (row: PurchaseRow) => {
+    try {
+      const detail = await api.purchases.get(row.id)
+      setReturnTarget(detail)
+      setReturnQty({})
+      setReturnReason('')
+    } catch (err) {
+      toast(errorMessage(err), 'error')
+    }
+  }
+
+  const submitReturn = async () => {
+    if (!returnTarget) return
+    const items = (returnTarget.items ?? [])
+      .map((item) => ({ purchase_item_id: item.id as number, qty: Math.max(0, Math.floor(Number(returnQty[item.id as number]) || 0)) }))
+      .filter((item) => item.qty > 0)
+    if (items.length === 0) { toast('请填写至少一项退货数量', 'error'); return }
+    setReturning(true)
+    try {
+      const created = await api.purchases.createReturn({ purchase_id: returnTarget.id, reason: returnReason.trim(), items })
+      toast(`退货单 ${created.return_no} 已创建，库存已扣减，退款 ${money(created.refund_cents)}`)
+      setReturnTarget(null)
+      refresh()
+    } catch (err) {
+      toast(errorMessage(err), 'error')
+    } finally {
+      setReturning(false)
+    }
+  }
+
+  const openRefund = (row: PurchaseReturn) => {
+    setRefundTarget(row)
+    setRefundAmount(moneyInput(Math.max(0, row.refund_cents - row.refunded_cents)))
+  }
+
+  const submitRefund = async () => {
+    if (!refundTarget) return
+    const amount = parseMoney(refundAmount)
+    if (amount <= 0) { toast('请输入退款金额', 'error'); return }
+    setRefunding(true)
+    try {
+      await api.purchases.refundReturn(refundTarget.id, amount)
+      toast('供应商退款已登记')
+      setRefundTarget(null)
+      refresh()
+    } catch (err) {
+      toast(errorMessage(err), 'error')
+    } finally {
+      setRefunding(false)
     }
   }
 
@@ -304,11 +371,13 @@ export default function Purchases() {
           items={[
             { key: 'all', label: '全部' },
             { key: 'ordered', label: '待到货' },
+            { key: 'partial', label: '部分到货' },
             { key: 'arrived', label: '已到货' },
             { key: 'cancelled', label: '已取消' },
+            { key: 'returns', label: `退货记录${returnsList?.length ? ` (${returnsList.length})` : ''}` },
           ]}
         />
-        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line-2 pt-3">
+        {status !== 'returns' && <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line-2 pt-3">
           <SearchInput value={q} onChange={setQ} placeholder="搜索采购单号、供应商、备注…" className="w-full sm:max-w-xs" />
           {supplier && (
             <button type="button" onClick={() => setSupplier('')} className="rounded-full bg-brand-50 px-2.5 py-1 text-[11px] font-medium text-brand-700 hover:bg-brand-100">
@@ -316,9 +385,51 @@ export default function Purchases() {
             </button>
           )}
           {list && <span className="ml-auto text-[11px] text-ink-3">共 {list.length} 张采购单</span>}
-        </div>
+        </div>}
       </div>
 
+      {status === 'returns' ? (
+        returnsList && returnsList.length > 0 ? (
+          <div className="space-y-2.5">
+            {returnsList.map((ret) => (
+              <div key={ret.id} className="card p-4">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-xs font-semibold text-ink">{ret.return_no}</span>
+                      <Badge tone={ret.refunded_cents >= ret.refund_cents ? 'green' : 'amber'}>
+                        {ret.refunded_cents >= ret.refund_cents ? '退款已结清' : '待退款'}
+                      </Badge>
+                      <span className="text-xs font-medium text-ink-2">{ret.supplier}</span>
+                    </div>
+                    <p className="mt-1.5 text-[11px] text-ink-3">
+                      关联采购单 {ret.po_no || `#${ret.purchase_id}`} · 创建 {ret.created_at.replace('T', ' ').slice(0, 16)}
+                    </p>
+                    {ret.reason && <p className="mt-1 text-[11px] text-ink-3">原因：{ret.reason}</p>}
+                  </div>
+                  <div className="text-right">
+                    <p className="tabular text-sm font-semibold text-ink">应退 {money(ret.refund_cents)}</p>
+                    <p className="tabular mt-0.5 text-[11px] text-ink-3">已退 {money(ret.refunded_cents)}</p>
+                  </div>
+                </div>
+                {ret.refunded_cents < ret.refund_cents && (
+                  <div className="mt-3 flex justify-end border-t border-line-2 pt-3">
+                    <Button size="sm" variant="secondary" onClick={() => openRefund(ret)}><Banknote size={13} /> 登记供应商退款</Button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="card">
+            <EmptyState
+              icon={<RotateCcw size={22} />}
+              title="还没有采购退货记录"
+              description="对已入库的采购单创建退货单，系统会自动扣减库存并生成出库流水。"
+            />
+          </div>
+        )
+      ) : <>
       {error && <ErrorBlock message={error} onRetry={reload} />}
       {loading && !list && !error && <ListSkeleton rows={4} />}
 
@@ -360,12 +471,22 @@ export default function Purchases() {
                     <p className="tabular mt-0.5 text-[11px] text-ink-3">已付 {money(row.paid_cents)}{unpaid > 0 ? ` · 欠 ${money(unpaid)}` : ''}</p>
                   </div>
                 </div>
+                {(row.status === 'partial' || (row.received_qty ?? 0) > 0) && (
+                  <p className="mt-1 text-[11px] font-medium text-brand-700">
+                    到货进度：{row.received_qty ?? 0} / {row.ordered_qty ?? 0} 件
+                  </p>
+                )}
                 <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-line-2 pt-3">
+                  {(row.status === 'ordered' || row.status === 'partial') && (
+                    <Button size="sm" variant="secondary" onClick={() => void openArrive(row)}>
+                      <PackageCheck size={13} /> {row.status === 'partial' ? '继续到货' : '确认到货'}
+                    </Button>
+                  )}
                   {row.status === 'ordered' && (
-                    <>
-                      <Button size="sm" variant="secondary" onClick={() => void openArrive(row)}><PackageCheck size={13} /> 确认到货</Button>
-                      <Button size="sm" variant="ghost" onClick={() => void openEdit(row)}>编辑</Button>
-                    </>
+                    <Button size="sm" variant="ghost" onClick={() => void openEdit(row)}>编辑</Button>
+                  )}
+                  {(row.status === 'partial' || row.status === 'arrived') && (
+                    <Button size="sm" variant="ghost" onClick={() => void openReturn(row)}><RotateCcw size={13} /> 退货</Button>
                   )}
                   {row.status !== 'cancelled' && unpaid > 0 && (
                     <Button size="sm" variant="secondary" onClick={() => openPay(row)}><Banknote size={13} /> 记付款</Button>
@@ -375,18 +496,20 @@ export default function Purchases() {
                       <XCircle size={13} /> 取消
                     </Button>
                   )}
-                  {row.status !== 'arrived' && row.paid_cents === 0 && (
+                  {row.status === 'ordered' && row.paid_cents === 0 && (
                     <Button size="sm" variant="ghost" className="ml-auto text-[#c8d5dd] hover:text-rose-600" onClick={() => void removePurchase(row)}>
                       <Trash2 size={13} /> 删除
                     </Button>
                   )}
                   {row.status === 'arrived' && <span className="ml-auto inline-flex items-center gap-1 text-[10px] text-emerald-500"><CheckCircle2 size={12} /> 已入库</span>}
+                  {row.status === 'partial' && <span className="ml-auto inline-flex items-center gap-1 text-[10px] text-[#d16a24]"><PackageCheck size={12} /> 部分入库</span>}
                 </div>
               </div>
             )
           })}
         </div>
       )}
+      </>}
 
       {/* 新建 / 编辑采购单 */}
       <Modal
@@ -485,8 +608,8 @@ export default function Purchases() {
       <Modal
         open={!!arriveTarget}
         onClose={() => setArriveTarget(null)}
-        title={`确认到货 ${arriveTarget?.po_no ?? ''}`}
-        description="确认后按实收数量增加配件库存，并记录入库流水"
+        title={`${arriveTarget?.status === 'partial' ? '继续到货' : '确认到货'} ${arriveTarget?.po_no ?? ''}`}
+        description="填写本次实收数量，支持分次到货；每次入库都会增加库存并写入流水"
         footer={
           <>
             <Button variant="secondary" onClick={() => setArriveTarget(null)}>取消</Button>
@@ -495,25 +618,29 @@ export default function Purchases() {
         }
       >
         <div className="space-y-2">
-          {arriveTarget?.items?.map((item) => (
-            <div key={item.id} className="flex items-center gap-3 rounded-md border border-line-2 px-3 py-2.5">
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-medium text-ink">{item.part_name || `配件 #${item.part_id}`}</p>
-                <p className="tabular mt-0.5 text-[10px] text-ink-3">订购 {item.qty} · 单价 {money(item.cost_cents)}</p>
+          {arriveTarget?.items?.map((item) => {
+            const remain = Math.max(0, item.qty - item.received_qty)
+            return (
+              <div key={item.id} className={`flex items-center gap-3 rounded-md border border-line-2 px-3 py-2.5 ${remain === 0 ? 'opacity-50' : ''}`}>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-xs font-medium text-ink">{item.part_name || `配件 #${item.part_id}`}</p>
+                  <p className="tabular mt-0.5 text-[10px] text-ink-3">订购 {item.qty} · 已收 {item.received_qty} · 待收 {remain} · 单价 {money(item.cost_cents)}</p>
+                </div>
+                <label className="flex items-center gap-1.5 text-[11px] text-ink-3">
+                  本次
+                  <Input
+                    type="number"
+                    min={0}
+                    max={remain}
+                    disabled={remain === 0}
+                    className="h-8 w-20 py-0 text-right text-xs tabular"
+                    value={arriveQty[item.id as number] ?? ''}
+                    onChange={(e) => setArriveQty({ ...arriveQty, [item.id as number]: e.target.value })}
+                  />
+                </label>
               </div>
-              <label className="flex items-center gap-1.5 text-[11px] text-ink-3">
-                实收
-                <Input
-                  type="number"
-                  min={0}
-                  max={item.qty}
-                  className="h-8 w-20 py-0 text-right text-xs tabular"
-                  value={arriveQty[item.id as number] ?? ''}
-                  onChange={(e) => setArriveQty({ ...arriveQty, [item.id as number]: e.target.value })}
-                />
-              </label>
-            </div>
-          ))}
+            )
+          })}
         </div>
         <label className="mt-3 flex items-start gap-2 rounded-md bg-surface px-3.5 py-3 text-[11px] text-ink-2">
           <input type="checkbox" checked={updateCost} onChange={(e) => setUpdateCost(e.target.checked)} className="mt-0.5 h-3.5 w-3.5 rounded-md accent-brand-600" />
@@ -550,6 +677,68 @@ export default function Purchases() {
             <Textarea value={payNote} onChange={(e) => setPayNote(e.target.value)} rows={2} placeholder="选填，例如转账流水号" />
           </Field>
         </div>
+      </Modal>
+
+      {/* 采购退货 */}
+      <Modal
+        open={!!returnTarget}
+        onClose={() => setReturnTarget(null)}
+        title={`采购退货 ${returnTarget?.po_no ?? ''}`}
+        description="按已入库数量退货，自动扣减库存并生成出库流水与供应商退款单"
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setReturnTarget(null)}>取消</Button>
+            <Button onClick={() => void submitReturn()} loading={returning}><RotateCcw size={14} /> 确认退货</Button>
+          </>
+        }
+      >
+        <div className="space-y-2">
+          {(returnTarget?.items ?? []).map((item) => {
+            const available = item.received_qty - (item.returned_qty ?? 0)
+            return (
+              <div key={item.id} className={`flex items-center gap-3 rounded-md border border-line-2 px-3 py-2.5 ${available <= 0 ? 'opacity-50' : ''}`}>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-xs font-medium text-ink">{item.part_name || `配件 #${item.part_id}`}</p>
+                  <p className="tabular mt-0.5 text-[10px] text-ink-3">已入库 {item.received_qty} · 已退 {item.returned_qty ?? 0} · 可退 {available} · 采购价 {money(item.cost_cents)}</p>
+                </div>
+                <label className="flex items-center gap-1.5 text-[11px] text-ink-3">
+                  退货
+                  <Input
+                    type="number"
+                    min={0}
+                    max={available}
+                    disabled={available <= 0}
+                    className="h-8 w-20 py-0 text-right text-xs tabular"
+                    value={returnQty[item.id as number] ?? ''}
+                    onChange={(e) => setReturnQty({ ...returnQty, [item.id as number]: e.target.value })}
+                  />
+                </label>
+              </div>
+            )
+          })}
+        </div>
+        <Field label="退货原因" className="mt-3">
+          <Input value={returnReason} onChange={(e) => setReturnReason(e.target.value)} placeholder="选填，例如：质量问题、型号发错" />
+        </Field>
+      </Modal>
+
+      {/* 登记供应商退款 */}
+      <Modal
+        open={!!refundTarget}
+        onClose={() => setRefundTarget(null)}
+        title={`登记退款 ${refundTarget?.return_no ?? ''}`}
+        description={refundTarget ? `应退 ${money(refundTarget.refund_cents)}，已退 ${money(refundTarget.refunded_cents)}，支持分次登记` : undefined}
+        size="sm"
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setRefundTarget(null)}>取消</Button>
+            <Button onClick={() => void submitRefund()} loading={refunding}><Banknote size={14} /> 确认登记</Button>
+          </>
+        }
+      >
+        <Field label="本次退款金额（元）" required>
+          <Input value={refundAmount} onChange={(e) => setRefundAmount(e.target.value)} inputMode="decimal" className="text-right tabular" />
+        </Field>
       </Modal>
     </div>
   )

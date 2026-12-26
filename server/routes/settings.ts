@@ -32,7 +32,7 @@ const EXPORT_TABLES = [
   'staff', 'customers', 'customer_addresses', 'parts', 'part_prices', 'stock_movements',
   'templates', 'template_items', 'service_items', 'orders', 'order_items', 'order_services',
   'order_payments', 'order_media', 'order_logs', 'purchase_orders', 'purchase_order_items',
-  'purchase_payments', 'settings',
+  'purchase_payments', 'purchase_returns', 'purchase_return_items', 'settings',
 ]
 
 const LOGO_EXT: Record<string, string> = {

@@ -306,6 +306,26 @@ CREATE TABLE IF NOT EXISTS purchase_payments (
   created_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS purchase_returns (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  return_no TEXT NOT NULL UNIQUE,
+  purchase_id INTEGER NOT NULL REFERENCES purchase_orders(id) ON DELETE CASCADE,
+  supplier TEXT NOT NULL DEFAULT '',
+  reason TEXT NOT NULL DEFAULT '',
+  refund_cents INTEGER NOT NULL DEFAULT 0,
+  refunded_cents INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS purchase_return_items (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  return_id INTEGER NOT NULL REFERENCES purchase_returns(id) ON DELETE CASCADE,
+  purchase_item_id INTEGER NOT NULL REFERENCES purchase_order_items(id) ON DELETE RESTRICT,
+  part_id INTEGER NOT NULL REFERENCES parts(id) ON DELETE RESTRICT,
+  qty INTEGER NOT NULL DEFAULT 1,
+  cost_cents INTEGER NOT NULL DEFAULT 0
+);
+
 CREATE TABLE IF NOT EXISTS schema_migrations (
   version INTEGER PRIMARY KEY,
   applied_at TEXT NOT NULL
@@ -351,6 +371,7 @@ ensureColumn('customers', 'deleted_at', "TEXT NOT NULL DEFAULT ''")
 ensureColumn('parts', 'deleted_at', "TEXT NOT NULL DEFAULT ''")
 ensureColumn('order_media', 'transcode_status', "TEXT NOT NULL DEFAULT 'done'")
 ensureColumn('order_media', 'transcode_error', "TEXT NOT NULL DEFAULT ''")
+ensureColumn('purchase_order_items', 'returned_qty', 'INTEGER NOT NULL DEFAULT 0')
 // 未删除工单视图：列表、报表、提醒都只看 active_orders；回收站直接查 orders
 db.exec("DROP VIEW IF EXISTS active_orders")
 db.exec("CREATE VIEW active_orders AS SELECT * FROM orders WHERE deleted_at = ''")

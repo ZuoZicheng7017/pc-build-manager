@@ -444,14 +444,39 @@ try {
       body: JSON.stringify({ items: [{ id: purchase.items[0].id, received_qty: 2 }], update_cost: true }),
     })
     assert.equal(r.res.status, 200, JSON.stringify(r.body))
-    assert.equal(r.body.status, 'arrived')
+    assert.equal(r.body.status, 'partial')
+    assert.equal(r.body.received_now, 2)
     assert.equal(r.body.updated_costs, 1)
     const afterStock = (await req(`/api/parts/${created.part}`)).body.stock
     assert.equal(afterStock, beforeStock + 2)
+    r = await req(`/api/purchases/${purchase.id}/arrive`, {
+      method: 'POST',
+      body: JSON.stringify({ items: [{ id: purchase.items[0].id, received_qty: 1 }] }),
+    })
+    assert.equal(r.res.status, 200, JSON.stringify(r.body))
+    assert.equal(r.body.status, 'arrived')
+    assert.equal(r.body.received_now, 1)
+    assert.equal((await req(`/api/parts/${created.part}`)).body.stock, beforeStock + 3)
+    r = await req('/api/purchase-returns', {
+      method: 'POST',
+      body: JSON.stringify({ purchase_id: purchase.id, reason: 'E2E 退货', items: [{ purchase_item_id: purchase.items[0].id, qty: 1 }] }),
+    })
+    assert.equal(r.res.status, 201, JSON.stringify(r.body))
+    const ret = r.body
+    assert.equal(ret.refund_cents, 9000)
+    assert.equal((await req(`/api/parts/${created.part}`)).body.stock, beforeStock + 2)
+    r = await req('/api/purchase-returns', {
+      method: 'POST',
+      body: JSON.stringify({ purchase_id: purchase.id, items: [{ purchase_item_id: purchase.items[0].id, qty: 99 }] }),
+    })
+    assert.equal(r.res.status, 422, '超量退货应被拒绝')
+    r = await req(`/api/purchase-returns/${ret.id}/refund`, { method: 'POST', body: JSON.stringify({ amount_cents: 9000 }) })
+    assert.equal(r.res.status, 200)
+    assert.equal(r.body.refunded_cents, 9000)
     r = await req(`/api/purchases/${purchase.id}/pay`, { method: 'POST', body: JSON.stringify({ amount_cents: 10000, method: 'wechat' }) })
     assert.equal(r.res.status, 201)
     assert.equal(r.body.payment_status, 'partial')
-    ok('采购到货入库 + 同步成本 + 付款对账（SMOKE_FULL）')
+    ok('采购分次到货 / 退货扣库存 / 供应商退款 / 付款对账（SMOKE_FULL）')
 
     const logo = await fetch(`${BASE}/api/settings/logo`, {
       method: 'POST',

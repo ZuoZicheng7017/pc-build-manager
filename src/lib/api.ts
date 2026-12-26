@@ -15,6 +15,7 @@ import type {
   PaymentKind,
   PurchaseOrder,
   PurchaseOrderItem,
+  PurchaseReturn,
   PurchaseSummary,
   AccountRole,
   ReportData,
@@ -339,11 +340,16 @@ export const api = {
     update: (id: number, payload: { supplier?: string; expected_at?: string; note?: string; items?: PurchaseOrderItem[] }) =>
       request<PurchaseOrder>(`/purchases/${id}`, json('PUT', payload)),
     arrive: (id: number, payload: { items?: { id: number; received_qty: number }[]; update_cost?: boolean }) =>
-      request<PurchaseOrder & { updated_costs?: number }>(`/purchases/${id}/arrive`, json('POST', payload)),
+      request<PurchaseOrder & { updated_costs?: number; received_now?: number }>(`/purchases/${id}/arrive`, json('POST', payload)),
     pay: (id: number, payload: { amount_cents: number; method?: string; note?: string; paid_at?: string }) =>
       request<PurchaseOrder>(`/purchases/${id}/pay`, json('POST', payload)),
     cancel: (id: number) => request<PurchaseOrder>(`/purchases/${id}/cancel`, { method: 'POST' }),
     remove: (id: number) => request<void>(`/purchases/${id}`, { method: 'DELETE' }),
+    returns: (purchaseId?: number) => request<PurchaseReturn[]>(`/purchase-returns${purchaseId ? `?purchase_id=${purchaseId}` : ''}`),
+    createReturn: (payload: { purchase_id: number; reason?: string; items: { purchase_item_id: number; qty: number }[] }) =>
+      request<PurchaseReturn>('/purchase-returns', json('POST', payload)),
+    refundReturn: (id: number, amountCents: number) =>
+      request<PurchaseReturn>(`/purchase-returns/${id}/refund`, json('POST', { amount_cents: amountCents })),
   },
 
   uploadMedia(orderId: number, file: File, caption: string, onProgress?: (percent: number) => void, category: MediaCategory = 'during'): Promise<OrderMedia> {

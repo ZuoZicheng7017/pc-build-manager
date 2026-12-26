@@ -413,7 +413,7 @@ export interface Settings {
   quote_note: string
 }
 
-export type PurchaseStatus = 'ordered' | 'arrived' | 'cancelled'
+export type PurchaseStatus = 'ordered' | 'partial' | 'arrived' | 'cancelled'
 
 export interface PurchaseOrderItem {
   id?: number
@@ -425,7 +425,32 @@ export interface PurchaseOrderItem {
   qty: number
   cost_cents: number
   received_qty: number
+  returned_qty?: number
   note: string
+}
+
+export interface PurchaseReturnItem {
+  id?: number
+  return_id?: number
+  purchase_item_id: number
+  part_id: number
+  part_name?: string
+  part_spec?: string
+  qty: number
+  cost_cents: number
+}
+
+export interface PurchaseReturn {
+  id: number
+  return_no: string
+  purchase_id: number
+  po_no?: string
+  supplier: string
+  reason: string
+  refund_cents: number
+  refunded_cents: number
+  created_at: string
+  items?: PurchaseReturnItem[]
 }
 
 export interface PurchaseOrder {
