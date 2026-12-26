@@ -28,6 +28,7 @@ import { buildAcceptancePdf, buildQuotePdf } from '../pdf'
 import { buildAcceptanceDocx } from '../word'
 import { hasFfmpeg, queueVideoTranscode } from '../video'
 import { notifyOrderEvent } from '../notify'
+import { logger } from '../logger'
 import { registerShare, unregisterShare, recordShareView, shareAccount, getAccount, storageAccountId, tenantFor } from '../accounts'
 import { currentTenant, runWithTenant } from '../context'
 import { ZipArchive } from 'archiver'
@@ -299,7 +300,7 @@ function downloadMedia(ctx: Ctx): void {
     'Cache-Control': 'no-store',
   })
   const archive = new ZipArchive({ zlib: { level: 6 } })
-  archive.on('error', (err) => { console.error('[media zip]', err); ctx.res.end() })
+  archive.on('error', (err) => { logger.error('[media zip]', { error: err.message }); ctx.res.end() })
   archive.pipe(ctx.res)
   media.forEach((item, index) => {
     const safeName = item.file_name.replace(/[\\/:*?"<>|]/g, '_')

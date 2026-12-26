@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { ZodError, type ZodType } from 'zod'
+import { logger } from './logger'
 
 export class HttpError extends Error {
   status: number
@@ -115,7 +116,7 @@ export function handleError(err: unknown, res: ServerResponse): void {
     sendJson(res, { error: '表单校验未通过', details: err.issues }, 422)
     return
   }
-  console.error('[server error]', err)
+  logger.error('[server error]', { error: err instanceof Error ? err.stack || err.message : String(err) })
   // 内部异常细节只写服务端日志，不回传客户端
   sendJson(res, { error: '服务器内部错误' }, 500)
 }

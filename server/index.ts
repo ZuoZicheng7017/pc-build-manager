@@ -28,6 +28,7 @@ import {
 } from './accounts'
 import { runWithTenant } from './context'
 import { resolveUpload, sniffMediaMime } from './helpers'
+import { logDir, logLevel, logger, startLogRotation } from './logger'
 import type { Account } from '../shared/types'
 
 const PORT = Number(process.env.PORT || 8787)
@@ -510,7 +511,7 @@ const server = http.createServer(async (req, res) => {
 
   res.on('finish', () => {
     if (!pathname.startsWith('/assets') && !pathname.startsWith('/uploads')) {
-      console.log(`${req.method} ${pathname} ${res.statusCode} ${Date.now() - started}ms`)
+      logger.info(`${req.method} ${pathname} ${res.statusCode} ${Date.now() - started}ms`)
     }
   })
 
@@ -615,6 +616,8 @@ server.listen(PORT, HOST, () => {
     console.log('  账户登录      →  已启用（每账户独立数据）')
   }
   console.log(`  数据目录      →  ${process.env.DATA_DIR || path.join(process.cwd(), 'data')}`)
+  console.log(`  运行日志      →  ${logDir()}（级别 ${logLevel()}，保留 ${process.env.LOG_RETENTION_DAYS || 14} 天）`)
+  startLogRotation()
   if (fs.existsSync(distDir)) console.log(`  前端静态资源  →  ${distDir}\n`)
   else console.log(`  开发模式请另开终端运行 pnpm dev:web（http://localhost:5173）\n`)
   startAutoBackupLoop()

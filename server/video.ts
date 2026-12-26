@@ -5,6 +5,7 @@ import { db, nowIso } from './db'
 import type { Tenant } from './context'
 import { runWithTenant } from './context'
 import { removeUpload, resolveUpload } from './helpers'
+import { logger } from './logger'
 
 function binary(): string {
   const configured = process.env.FFMPEG_PATH
@@ -106,7 +107,7 @@ export function queueVideoTranscode(job: VideoTranscodeJob): void {
       })
     } catch (err) {
       const message = err instanceof Error ? err.message : '转码失败'
-      console.error('[video transcode]', err)
+      logger.error('[video transcode]', { error: err instanceof Error ? err.message : String(err) })
       try { removeUpload(job.convertedStored) } catch { /* ignore */ }
       runWithTenant(job.tenant, () => {
         db.prepare("UPDATE order_media SET transcode_status = 'failed', transcode_error = ? WHERE id = ?")
@@ -124,7 +125,7 @@ async function drainQueue(): Promise<void> {
   running = true
   while (queue.length > 0) {
     const task = queue.shift()!
-    try { await task() } catch (err) { console.error('[video queue]', err) }
+    try { await task() } catch (err) { logger.error('[video queue]', { error: err instanceof Error ? err.message : String(err) }) }
   }
   running = false
 }

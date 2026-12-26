@@ -3,6 +3,7 @@ import path from 'node:path'
 import { UPLOAD_DIR } from './db'
 import { currentTenant } from './context'
 import { HttpError } from './http'
+import { logger } from './logger'
 
 export function resolveUpload(storedName: string): string {
   const root = path.resolve(UPLOAD_DIR)
@@ -17,7 +18,7 @@ export function removeUpload(storedName: string): void {
   try {
     fs.unlinkSync(resolveUpload(storedName))
   } catch (err) {
-    if ((err as NodeJS.ErrnoException).code !== 'ENOENT') console.warn('[media] 删除文件失败', storedName, err)
+    if ((err as NodeJS.ErrnoException).code !== 'ENOENT') logger.warn('[media] 删除文件失败', { storedName, error: String(err) })
   }
 }
 

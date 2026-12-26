@@ -5,6 +5,7 @@ import { DATA_DIR, UPLOAD_DIR, db, getSettingsMap, nowIso, writeSetting } from '
 import { currentTenant } from './context'
 import { checkpointAccounts, listAccounts, tenantFor } from './accounts'
 import { runWithTenant } from './context'
+import { logger } from './logger'
 
 export const BACKUP_DIR = process.env.BACKUP_DIR || path.join(path.dirname(DATA_DIR), 'backups')
 
@@ -85,7 +86,7 @@ export async function runAutoBackup(reason = '每日自动备份'): Promise<Back
     try { fs.unlinkSync(path.join(autoDir, old.f)) } catch { /* ignore */ }
   }
   writeSetting('last_auto_backup_at', result.created_at)
-  console.log(`[backup] ${reason}：${result.name}（${Math.round(result.size / 1024)} KB）`)
+  logger.info(`[backup] ${reason}：${result.name}（${Math.round(result.size / 1024)} KB）`)
   return result
 }
 
@@ -97,7 +98,7 @@ async function backupIfDue(): Promise<void> {
     if (last && Date.now() - last < 24 * 60 * 60 * 1000) return
     await runAutoBackup('每日自动备份')
   } catch (err) {
-    console.error('[backup] 自动备份失败', err)
+    logger.error('[backup] 自动备份失败', { error: err instanceof Error ? err.message : String(err) })
   }
 }
 
@@ -107,7 +108,7 @@ async function backupAllAccounts(): Promise<void> {
     try {
       await runWithTenant(tenantFor(account), () => backupIfDue())
     } catch (err) {
-      console.error(`[backup] 账户 ${account.username} 自动备份失败`, err)
+      logger.error(`[backup] 账户 ${account.username} 自动备份失败`, { error: err instanceof Error ? err.message : String(err) })
     }
   }
 }

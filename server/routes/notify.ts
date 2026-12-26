@@ -32,7 +32,7 @@ export function registerNotifyRoutes(router: Router): void {
   router.put('/api/notify/config', async (ctx) => {
     const body = validate(configSchema, await readJson(ctx.req))
     for (const key of ['wecom_webhook', 'custom_webhook'] as const) {
-      const url = body[key]
+      const url = body[key] ?? ''
       const localHttp = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(url)
       if (url && (!isHttpUrl(url) || (!url.startsWith('https://') && !localHttp))) {
         throw new HttpError(422, `${key === 'wecom_webhook' ? '企业微信机器人' : '自定义 Webhook'}地址格式不正确（需 https://，本地调试可用 http://127.0.0.1）`)
