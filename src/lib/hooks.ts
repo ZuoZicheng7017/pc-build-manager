@@ -30,11 +30,15 @@ export function useApi<T>(loader: () => Promise<T>, deps: DependencyList = []) {
 
   const reload = useCallback(() => setNonce((n) => n + 1), [])
 
-  // 离线写操作成功同步后，刷新当前页面数据
+  // 离线写操作同步或多端数据变更后，刷新当前页面数据
   useEffect(() => {
     const onSync = () => reload()
     window.addEventListener('offline-sync', onSync)
-    return () => window.removeEventListener('offline-sync', onSync)
+    window.addEventListener('api-reload', onSync)
+    return () => {
+      window.removeEventListener('offline-sync', onSync)
+      window.removeEventListener('api-reload', onSync)
+    }
   }, [reload])
 
   return { data, loading, refreshing, error, reload, setData }

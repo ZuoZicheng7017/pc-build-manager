@@ -14,6 +14,7 @@ import {
   Menu,
   MoreHorizontal,
   Plus,
+  Radio,
   Search,
   Settings,
   Trash2,
@@ -25,6 +26,7 @@ import {
 import { api } from '../lib/api'
 import { useApi } from '../lib/hooks'
 import { flushOfflineQueue, offlineQueue } from '../lib/offline'
+import { onlineClients, startSync, stopSync } from '../lib/sync'
 import { useFeedback } from '../lib/feedback'
 import { currentDateLabel } from '../lib/format'
 import { checkReminders } from '../lib/notify'
@@ -141,6 +143,7 @@ export default function Layout() {
   const [globalQ, setGlobalQ] = useState('')
   const [online, setOnline] = useState(() => navigator.onLine)
   const [pending, setPending] = useState(() => offlineQueue().length)
+  const [onlineDevices, setOnlineDevices] = useState(() => onlineClients())
   const [syncing, setSyncing] = useState(false)
   const { toast } = useFeedback()
   const { data: settings, reload: reloadSettings } = useApi(() => api.settings.get(), [])
@@ -216,6 +219,17 @@ export default function Layout() {
     }
     // 仅在挂载时注册一次监听
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  useEffect(() => {
+    startSync()
+    const onOnline = () => setOnlineDevices(onlineClients())
+    onOnline()
+    window.addEventListener('sync-online', onOnline)
+    return () => {
+      window.removeEventListener('sync-online', onOnline)
+      stopSync()
+    }
   }, [])
 
   useEffect(() => {
@@ -316,6 +330,11 @@ export default function Layout() {
 
           <div className="flex shrink-0 items-center gap-2">
             <span className="hidden text-[12px] text-white/80 xl:inline">{currentDateLabel()}</span>
+            {onlineDevices > 1 && (
+              <span className="hidden h-8 items-center gap-1 rounded-lg bg-white/12 px-2.5 text-[11px] font-medium text-white/90 2xl:inline-flex" title="同一账户下有多个标签页或设备在线，数据变更将实时同步">
+                <Radio size={12} /> {onlineDevices} 端在线
+              </span>
+            )}
             {(!online || pending > 0) && (
               <button
                 type="button"

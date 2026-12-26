@@ -5,7 +5,8 @@ import os from 'node:os'
 import path from 'node:path'
 import { createReadStream } from 'node:fs'
 import { db } from './db'
-import { HttpError, Router, handleError, readJson, sendJson, type Ctx } from './http'
+import { HttpError, Router, handleError, queryStr, readJson, sendJson, type Ctx } from './http'
+import { addEventClient, emitDataChange, onlineClientCount, startEventHeartbeat } from './events'
 import { registerOrderRoutes } from './routes/orders'
 import { registerCustomerRoutes } from './routes/customers'
 import { registerStaffRoutes } from './routes/staff'
@@ -300,6 +301,23 @@ registerNotifyRoutes(router)
 registerTemplateRoutes(router)
 registerSettingsRoutes(router)
 
+router.get('/api/events', (ctx) => {
+  const account = sessionAccount(ctx.req)
+  if (!account) { sendJson(ctx.res, { error: '请先登录', authRequired: true }, 401); return }
+  const ownerId = storageAccountId(account)
+  const clientId = (queryStr(ctx.url, 'clientId') || String(ctx.req.headers['x-client-id'] || '')).slice(0, 64)
+  ctx.res.writeHead(200, {
+    'Content-Type': 'text/event-stream; charset=utf-8',
+    'Cache-Control': 'no-cache, no-transform',
+    Connection: 'keep-alive',
+    'X-Accel-Buffering': 'no',
+  })
+  ctx.res.flushHeaders()
+  const remove = addEventClient({ res: ctx.res, clientId, accountId: ownerId })
+  ctx.res.write(`event: hello\ndata: ${JSON.stringify({ online: onlineClientCount(ownerId) })}\n\n`)
+  ctx.req.on('close', remove)
+})
+
 const MIME: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -541,6 +559,14 @@ const server = http.createServer(async (req, res) => {
     const matched = router.match(req.method || 'GET', pathname)
     if (matched) {
       const ctx: Ctx = { req, res, url, params: matched.params }
+      if (account && req.method !== 'GET' && req.method !== 'HEAD' && pathname.startsWith('/api/') && !pathname.startsWith('/api/auth/')) {
+        const ownerId = storageAccountId(account)
+        const scope = pathname.split('/')[2] || 'api'
+        const origin = queryStr(url, 'clientId') || String(req.headers['x-client-id'] || '')
+        res.on('finish', () => {
+          if (res.statusCode < 400) emitDataChange(ownerId, scope, origin)
+        })
+      }
       if (account) {
         await runWithTenant(tenantFor(account), () => matched.handler(ctx))
       } else {
@@ -623,6 +649,7 @@ server.listen(PORT, HOST, () => {
   else console.log(`  开发模式请另开终端运行 pnpm dev:web（http://localhost:5173）\n`)
   startAutoBackupLoop()
   startReminderLoop()
+  startEventHeartbeat()
 })
 
 async function shutdown(): Promise<void> {

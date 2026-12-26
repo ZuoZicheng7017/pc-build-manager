@@ -31,6 +31,7 @@ import type {
   TemplateItem,
 } from '../../shared/types'
 import { OfflineQueuedError, canQueue, enqueueMutation, isNetworkFailure } from './offline'
+import { syncClientId } from './sync'
 
 const BASE = '/api'
 
@@ -46,6 +47,7 @@ export class ApiError extends Error {
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const headers = new Headers(init?.headers)
+  headers.set('X-Client-Id', syncClientId())
   if (init?.body && !(init.body instanceof Blob)) headers.set('Content-Type', 'application/json')
   let res: Response
   try {
@@ -413,6 +415,7 @@ export const api = {
       xhr.open('POST', `${BASE}/orders/${orderId}/media?kind=${kind}&caption=${encodeURIComponent(caption)}&category=${encodeURIComponent(category)}`)
       xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream')
       xhr.setRequestHeader('X-File-Name', encodeURIComponent(file.name))
+      xhr.setRequestHeader('X-Client-Id', syncClientId())
       xhr.upload.onprogress = (e) => {
         if (e.lengthComputable) onProgress?.(Math.round((e.loaded / e.total) * 100))
       }
