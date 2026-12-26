@@ -63,7 +63,25 @@ function currentSettings(): Settings {
 }
 
 function getSettings(ctx: Ctx): void {
-  sendJson(ctx.res, currentSettings())
+  const data = currentSettings()
+  if (currentTenant()?.staffScope) {
+    // 员工账号只需界面展示与开单默认值，不暴露自动备份等系统级配置
+    sendJson(ctx.res, {
+      shop_name: data.shop_name,
+      shop_phone: data.shop_phone,
+      shop_address: data.shop_address,
+      shop_logo: data.shop_logo,
+      default_travel_fee_cents: data.default_travel_fee_cents,
+      default_warranty_months: data.default_warranty_months,
+      default_labor_fee_cents: data.default_labor_fee_cents,
+      ui_mode: data.ui_mode,
+      desktop_notify_enabled: data.desktop_notify_enabled,
+      quote_template: data.quote_template,
+      quote_note: data.quote_note,
+    })
+    return
+  }
+  sendJson(ctx.res, data)
 }
 
 function updateSettings(ctx: Ctx): Promise<void> | void {

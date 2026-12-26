@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { db, nowIso } from '../db'
+import { currentTenant } from '../context'
 import { HttpError, readJson, sendJson, sendNoContent, validate, type Ctx, type Router } from '../http'
 import type { Staff } from '../../shared/types'
 
@@ -21,6 +22,16 @@ function getStaff(id: number): Staff {
 }
 
 function listStaff(ctx: Ctx): void {
+  // 员工账号仅用于工单筛选与指派，不返回提成比例、联系方式与内部备注
+  if (currentTenant()?.staffScope) {
+    const rows = db.prepare(`
+      SELECT s.id, s.name, s.color, s.status
+      FROM staff s
+      ORDER BY CASE s.status WHEN 'active' THEN 0 ELSE 1 END, s.id
+    `).all()
+    sendJson(ctx.res, rows)
+    return
+  }
   const rows = db.prepare(`
     SELECT s.*,
       (SELECT COUNT(*) FROM active_orders o WHERE o.staff_id = s.id) AS order_count,
