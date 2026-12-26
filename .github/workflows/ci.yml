@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: 安装 Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: 安装依赖
+        run: pnpm install --frozen-lockfile
+
+      - name: 类型检查
+        run: pnpm typecheck
+
+      - name: 生产构建
+        run: pnpm build
+
+      - name: 启动服务并运行接口冒烟
+        env:
+          PORT: 8787
+          HOST: 127.0.0.1
+          APP_PASSWORD: ci-test-pass
+          DATA_DIR: ./data
+          BACKUP_DIR: ./backups
+        run: |
+          node --import tsx server/index.ts > /tmp/pcbm-server.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:8787/api/health > /dev/null; then break; fi
+            sleep 1
+          done
+          curl -sf http://127.0.0.1:8787/api/health
+          node scripts/api-smoke.mjs
+
+      - name: 服务日志（失败时）
+        if: failure()
+        run: cat /tmp/pcbm-server.log || true
