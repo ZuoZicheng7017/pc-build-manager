@@ -207,11 +207,14 @@ function useDialogFocus(open: boolean, onClose: () => void, panelRef: React.RefO
         first.focus()
       }
     }
+    const onOfflineQueued = () => closeRef.current()
     document.addEventListener('keydown', onKey, true)
+    window.addEventListener('offline-queued', onOfflineQueued)
     return () => {
       window.clearTimeout(timer)
       document.body.style.overflow = previousOverflow
       document.removeEventListener('keydown', onKey, true)
+      window.removeEventListener('offline-queued', onOfflineQueued)
       if (previousFocus?.isConnected) previousFocus.focus()
     }
   }, [open, panelRef])

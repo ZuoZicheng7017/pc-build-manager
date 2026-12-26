@@ -27,6 +27,7 @@ import type {
   Staff,
   TemplateItem,
 } from '../../shared/types'
+import { OfflineQueuedError, canQueue, enqueueMutation, isNetworkFailure } from './offline'
 
 const BASE = '/api'
 
@@ -43,7 +44,17 @@ export class ApiError extends Error {
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const headers = new Headers(init?.headers)
   if (init?.body && !(init.body instanceof Blob)) headers.set('Content-Type', 'application/json')
-  const res = await fetch(BASE + path, { ...init, headers })
+  let res: Response
+  try {
+    res = await fetch(BASE + path, { ...init, headers })
+  } catch (err) {
+    const method = (init?.method || 'GET').toUpperCase()
+    if (isNetworkFailure(err) && canQueue(method, path, init)) {
+      enqueueMutation(method, path, { ...init, headers })
+      throw new OfflineQueuedError()
+    }
+    throw err
+  }
   if (!res.ok) {
     let body: { error?: string; details?: unknown } | null = null
     try { body = await res.json() } catch { /* ignore */ }

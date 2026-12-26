@@ -5,6 +5,7 @@ import {
   BarChart3,
   Boxes,
   CalendarDays,
+  CloudOff,
   ClipboardList,
   Cpu,
   Database,
@@ -23,6 +24,8 @@ import {
 } from 'lucide-react'
 import { api } from '../lib/api'
 import { useApi } from '../lib/hooks'
+import { flushOfflineQueue, offlineQueue } from '../lib/offline'
+import { useFeedback } from '../lib/feedback'
 import { currentDateLabel } from '../lib/format'
 import { checkReminders } from '../lib/notify'
 import { applyBrandIcon } from '../lib/branding'
@@ -136,6 +139,10 @@ export default function Layout() {
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
   const [globalQ, setGlobalQ] = useState('')
+  const [online, setOnline] = useState(() => navigator.onLine)
+  const [pending, setPending] = useState(() => offlineQueue().length)
+  const [syncing, setSyncing] = useState(false)
+  const { toast } = useFeedback()
   const { data: settings, reload: reloadSettings } = useApi(() => api.settings.get(), [])
   const { data: auth, reload: reloadAuth } = useApi(() => api.auth.status(), [])
   const account = auth?.account ?? null
@@ -175,6 +182,41 @@ export default function Layout() {
   useEffect(() => {
     applyBrandIcon(brandAvatar, displayName)
   }, [brandAvatar, displayName])
+
+  // 离线队列：联网后自动重放，并在顶栏展示待同步状态
+  const syncNow = async () => {
+    if (syncing || !navigator.onLine) return
+    setSyncing(true)
+    try { await flushOfflineQueue() } finally { setSyncing(false) }
+  }
+  useEffect(() => {
+    const updateQueue = () => setPending(offlineQueue().length)
+    const onOnline = () => { setOnline(true); void syncNow() }
+    const onOffline = () => setOnline(false)
+    const onSync = (e: Event) => {
+      const detail = (e as CustomEvent<{ synced: number; failed: number }>).detail
+      updateQueue()
+      if (detail?.synced) {
+        toast(`已同步 ${detail.synced} 项离线操作${detail.failed ? `，${detail.failed} 项失败已丢弃` : ''}`)
+        reloadSettings()
+        reloadAuth()
+        window.dispatchEvent(new Event('settings-updated'))
+      }
+    }
+    window.addEventListener('online', onOnline)
+    window.addEventListener('offline', onOffline)
+    window.addEventListener('offline-queue-change', updateQueue)
+    window.addEventListener('offline-sync', onSync)
+    if (navigator.onLine) void syncNow()
+    return () => {
+      window.removeEventListener('online', onOnline)
+      window.removeEventListener('offline', onOffline)
+      window.removeEventListener('offline-queue-change', updateQueue)
+      window.removeEventListener('offline-sync', onSync)
+    }
+    // 仅在挂载时注册一次监听
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   useEffect(() => {
     if (!menuOpen) return
@@ -274,6 +316,17 @@ export default function Layout() {
 
           <div className="flex shrink-0 items-center gap-2">
             <span className="hidden text-[12px] text-white/80 xl:inline">{currentDateLabel()}</span>
+            {(!online || pending > 0) && (
+              <button
+                type="button"
+                onClick={() => void syncNow()}
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-white/18 px-2.5 text-[11.5px] font-medium text-white transition-colors hover:bg-white/28"
+                title={online ? '点击立即同步离线操作' : '当前离线，操作将在联网后自动同步'}
+              >
+                <CloudOff size={13} />
+                {online ? `${syncing ? '同步中' : '待同步'} ${pending}` : `离线${pending ? ` · ${pending} 项` : ''}`}
+              </button>
+            )}
             <Link to="/orders/new" className="hidden h-8 items-center gap-1.5 rounded-lg bg-white px-3 text-[12.5px] font-semibold text-brand-700 transition-colors hover:bg-brand-50 lg:inline-flex">
               <Plus size={15} strokeWidth={2.2} /> 新建工单
             </Link>
