@@ -1,6 +1,7 @@
 import {
   useEffect,
   useId,
+  useRef,
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
   type ReactNode,
@@ -161,6 +162,61 @@ const modalSizes = {
   xl: 'sm:max-w-4xl',
 }
 
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+
+/** 弹窗焦点管理：打开时聚焦首个可交互元素，Tab 锁定在弹窗内，关闭后恢复原焦点 */
+function useDialogFocus(open: boolean, onClose: () => void, panelRef: React.RefObject<HTMLDivElement | null>) {
+  const closeRef = useRef(onClose)
+  closeRef.current = onClose
+
+  useEffect(() => {
+    if (!open) return
+    const previousFocus = document.activeElement as HTMLElement | null
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    const focusables = () => Array.from(panelRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])
+      .filter((el) => el.offsetParent !== null || el === document.activeElement)
+    const timer = window.setTimeout(() => {
+      const first = focusables()[0]
+      if (first) first.focus()
+      else panelRef.current?.focus()
+    }, 0)
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation()
+        closeRef.current()
+        return
+      }
+      if (e.key !== 'Tab') return
+      const items = focusables()
+      if (items.length === 0) {
+        e.preventDefault()
+        panelRef.current?.focus()
+        return
+      }
+      const first = items[0]
+      const last = items[items.length - 1]
+      const active = document.activeElement as HTMLElement | null
+      if (e.shiftKey && (active === first || !panelRef.current?.contains(active))) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && (active === last || !panelRef.current?.contains(active))) {
+        e.preventDefault()
+        first.focus()
+      }
+    }
+    document.addEventListener('keydown', onKey, true)
+    return () => {
+      window.clearTimeout(timer)
+      document.body.style.overflow = previousOverflow
+      document.removeEventListener('keydown', onKey, true)
+      if (previousFocus?.isConnected) previousFocus.focus()
+    }
+  }, [open, panelRef])
+}
+
 export function Modal({
   open,
   onClose,
@@ -178,17 +234,8 @@ export function Modal({
   footer?: ReactNode
   size?: keyof typeof modalSizes
 }) {
-  useEffect(() => {
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
-    const previous = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    window.addEventListener('keydown', onKey)
-    return () => {
-      document.body.style.overflow = previous
-      window.removeEventListener('keydown', onKey)
-    }
-  }, [open, onClose])
+  const panelRef = useRef<HTMLDivElement | null>(null)
+  useDialogFocus(open, onClose, panelRef)
 
   if (!open) return null
   return createPortal(
@@ -198,7 +245,7 @@ export function Modal({
       role="dialog"
       aria-modal="true"
     >
-      <div className={cn('animate-pop flex max-h-[94dvh] w-full flex-col overflow-hidden rounded-xl border border-line bg-white shadow-[var(--shadow-2)] sm:max-h-[90vh]', modalSizes[size])}>
+      <div ref={panelRef} tabIndex={-1} className={cn('animate-pop flex max-h-[94dvh] w-full flex-col overflow-hidden rounded-xl border border-line bg-white shadow-[var(--shadow-2)] outline-none sm:max-h-[90vh]', modalSizes[size])}>
         <div className="flex items-start justify-between gap-3 border-b border-[#eff3f6] px-5 py-3.5">
           <div className="min-w-0">
             <h2 className="text-[15px] font-semibold text-[#1f2a30]">{title}</h2>
@@ -231,22 +278,13 @@ export function Drawer({
   children: ReactNode
   footer?: ReactNode
 }) {
-  useEffect(() => {
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
-    const previous = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    window.addEventListener('keydown', onKey)
-    return () => {
-      document.body.style.overflow = previous
-      window.removeEventListener('keydown', onKey)
-    }
-  }, [open, onClose])
+  const panelRef = useRef<HTMLDivElement | null>(null)
+  useDialogFocus(open, onClose, panelRef)
 
   if (!open) return null
   return createPortal(
     <div className="fixed inset-0 z-[100] bg-[#0f2a35]/35" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
-      <div className="animate-slide-in absolute right-0 top-0 flex h-full w-full max-w-md flex-col border-l border-line bg-white shadow-[var(--shadow-2)]">
+      <div ref={panelRef} tabIndex={-1} role="dialog" aria-modal="true" className="animate-slide-in absolute right-0 top-0 flex h-full w-full max-w-md flex-col border-l border-line bg-white shadow-[var(--shadow-2)] outline-none">
         <div className="flex items-start justify-between gap-3 border-b border-[#eff3f6] px-5 py-3.5">
           <div>
             <h2 className="text-[15px] font-semibold text-[#1f2a30]">{title}</h2>
@@ -528,11 +566,13 @@ export function SearchInput({
   onChange,
   placeholder = '搜索…',
   className,
+  shortcut = false,
 }: {
   value: string
   onChange: (value: string) => void
   placeholder?: string
   className?: string
+  shortcut?: boolean
 }) {
   return (
     <div className={cn('relative', className)}>
@@ -541,6 +581,7 @@ export function SearchInput({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
+        data-global-search={shortcut ? 'true' : undefined}
         className="input-base pl-8 pr-7"
       />
       {value && (

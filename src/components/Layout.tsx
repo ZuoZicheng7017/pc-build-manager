@@ -187,6 +187,33 @@ export default function Layout() {
     }
   }, [menuOpen])
 
+  // 全局快捷键：Ctrl/Cmd+K 聚焦搜索，N 新建工单（输入态与弹窗内不触发）
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        const visible = Array.from(document.querySelectorAll<HTMLInputElement>('[data-global-search]'))
+          .find((el) => !el.disabled && el.getClientRects().length > 0)
+        if (visible) {
+          visible.focus()
+          visible.select()
+        } else {
+          navigate('/orders')
+        }
+        return
+      }
+      const target = e.target as HTMLElement | null
+      const typing = !!target && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
+      if (typing || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('[role="dialog"]')) return
+      if (e.key.toLowerCase() === 'n' && !location.pathname.startsWith('/orders/new')) {
+        e.preventDefault()
+        navigate('/orders/new')
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [navigate, location.pathname])
+
   useEffect(() => {
     if (!settings?.desktop_notify_enabled) return
     let cancelled = false
@@ -237,8 +264,10 @@ export default function Layout() {
                   onChange={(e) => setGlobalQ(e.target.value)}
                   placeholder="搜索单号、客户、电话、地址…"
                   aria-label="全局搜索工单"
+                  data-global-search="true"
                   className="h-8 w-full rounded-lg border border-white/20 bg-white/15 pl-8 pr-3 text-[12.5px] text-white outline-none transition-colors placeholder:text-white/70 focus:border-white/45 focus:bg-white/22"
                 />
+                <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border border-white/25 bg-white/10 px-1 text-[9px] text-white/75 xl:block">⌘K</kbd>
               </div>
             </form>
           )}

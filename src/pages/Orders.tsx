@@ -173,7 +173,7 @@ export default function Orders() {
 
         <div className="mt-3 border-t border-[#eff3f6] pt-3">
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-12">
-            <SearchInput value={q} onChange={setQ} placeholder="搜索单号、客户、电话、地址…" className="sm:col-span-5" />
+            <SearchInput value={q} onChange={setQ} placeholder="搜索单号、客户、电话、地址…" className="sm:col-span-5" shortcut />
             <Select value={staffId} onChange={(e) => setStaffId(Number(e.target.value))} className="text-xs sm:col-span-3">
               <option value={0}>全部员工</option>
               {staff?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
