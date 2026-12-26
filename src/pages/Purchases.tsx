@@ -467,13 +467,20 @@ export default function Purchases() {
           ]}
         />
         {status !== 'returns' && <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line-2 pt-3">
-          <SearchInput value={q} onChange={setQ} placeholder="搜索采购单号、供应商、备注…" className="w-full sm:max-w-xs" />
+          <SearchInput
+            value={q}
+            onChange={setQ}
+            placeholder={status === 'invoices' ? '搜索发票号码、供应商、采购单号…' : '搜索采购单号、供应商、备注…'}
+            className="w-full sm:max-w-xs"
+          />
           {supplier && (
             <button type="button" onClick={() => setSupplier('')} className="rounded-full bg-brand-50 px-2.5 py-1 text-[11px] font-medium text-brand-700 hover:bg-brand-100">
               供应商：{supplier} ×
             </button>
           )}
-          {list && <span className="ml-auto text-[11px] text-ink-3">共 {list.length} 张采购单</span>}
+          {status === 'invoices'
+            ? <span className="ml-auto text-[11px] text-ink-3">共 {invoicesList?.length ?? 0} 张发票</span>
+            : list && <span className="ml-auto text-[11px] text-ink-3">共 {list.length} 张采购单</span>}
         </div>}
       </div>
 
