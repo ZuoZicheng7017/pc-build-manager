@@ -673,6 +673,16 @@ export function calcOrderTotal(input: {
   return { total: Math.max(0, total), cost: partsCost, profit: Math.max(0, total) - partsCost }
 }
 
+/** 登录设备（会话）信息，令牌以不可逆摘要形式展示，不回传原始会话令牌 */
+export interface SessionDevice {
+  id: string
+  label: string
+  ip: string
+  created_at: string
+  last_seen_at: string
+  current: boolean
+}
+
 export function paymentStatusOf(total: number, paid: number): PaymentStatus {
   if (paid <= 0) return 'unpaid'
   if (paid >= total && total > 0) return 'paid'

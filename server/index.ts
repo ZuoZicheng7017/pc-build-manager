@@ -19,8 +19,8 @@ import { registerPurchaseRoutes } from './routes/purchases'
 import { startAutoBackupLoop } from './backup'
 import {
   avatarFileFor, avatarUploadDir, changeOwnPassword, clearSessionCookie, createAccount, createSession, deleteAccount, deleteLoginAttempt,
-  ensureOwnerAccount, getAccount, getAccountByUsername, getLastLoginAccount, getLoginAttempt, listAccounts, logout, mediaAccountForPath,
-  removeAccountAvatar, renameAccount, saveLoginAttempt, sessionAccount, sessionToken, setAccountAvatar, setAccountNickname,
+  ensureOwnerAccount, getAccount, getAccountByUsername, getLastLoginAccount, getLoginAttempt, listAccounts, listSessions, logout, mediaAccountForPath,
+  removeAccountAvatar, renameAccount, revokeOtherSessions, revokeSession, saveLoginAttempt, sessionAccount, sessionToken, sessionTokenOf, setAccountAvatar, setAccountNickname,
   setAccountPassword, setAccountStatus, setSessionCookie, sweepLoginAttempts, touchLastLogin,
   shareAccount, shareGrantsMedia, storageAccountId, tenantFor, verifyPassword,
 } from './accounts'
@@ -116,7 +116,7 @@ router.post('/api/auth/login', async (ctx) => {
   }
   deleteLoginAttempt(key)
   touchLastLogin(account.id)
-  setSessionCookie(ctx.res, createSession(account.id))
+  setSessionCookie(ctx.res, createSession(account.id, ctx.req))
   sendJson(ctx.res, { ok: true, account })
 })
 /** 登录页品牌信息：未输入用户名时展示最近登录账户，输入后按用户名展示对应头像与昵称 */
@@ -166,6 +166,24 @@ router.patch('/api/auth/password', async (ctx) => {
   } catch (err) {
     sendJson(ctx.res, { error: err instanceof Error ? err.message : '修改失败' }, 422)
   }
+})
+router.get('/api/auth/sessions', (ctx) => {
+  const current = sessionAccount(ctx.req)
+  if (!current) { sendJson(ctx.res, { error: '请先登录' }, 401); return }
+  sendJson(ctx.res, listSessions(current.id, sessionTokenOf(ctx.req)))
+})
+router.post('/api/auth/sessions/revoke-others', (ctx) => {
+  const current = sessionAccount(ctx.req)
+  if (!current) { sendJson(ctx.res, { error: '请先登录' }, 401); return }
+  const revoked = revokeOtherSessions(current.id, sessionTokenOf(ctx.req))
+  sendJson(ctx.res, { ok: true, revoked })
+})
+router.post('/api/auth/sessions/:id/revoke', (ctx) => {
+  const current = sessionAccount(ctx.req)
+  if (!current) { sendJson(ctx.res, { error: '请先登录' }, 401); return }
+  const ok = revokeSession(current.id, sessionTokenOf(ctx.req), ctx.params.id)
+  if (!ok) { sendJson(ctx.res, { error: '设备会话不存在或为当前设备' }, 404); return }
+  sendJson(ctx.res, { ok: true })
 })
 router.get('/api/auth/avatar', (ctx) => {
   serveAccountAvatar(ctx.res, sessionAccount(ctx.req))
@@ -422,6 +440,8 @@ const ENGINEER_ALLOWED: { method: string; pattern: RegExp }[] = [
   { method: 'POST', pattern: /^\/api\/auth\/avatar$/ },
   { method: 'DELETE', pattern: /^\/api\/auth\/avatar$/ },
   { method: 'PATCH', pattern: /^\/api\/auth\/(profile|password)$/ },
+  { method: 'GET', pattern: /^\/api\/auth\/sessions$/ },
+  { method: 'POST', pattern: /^\/api\/auth\/sessions(\/revoke-others|\/[a-f0-9]+\/revoke)$/ },
   { method: 'GET', pattern: /^\/api\/dashboard$/ },
   { method: 'GET', pattern: /^\/api\/orders$/ },
   { method: 'POST', pattern: /^\/api\/orders$/ },

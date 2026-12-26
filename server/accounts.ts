@@ -5,7 +5,7 @@ import path from 'node:path'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { DATA_DIR, UPLOAD_DIR, createAccountDatabase, getDefaultDb } from './db'
 import type { Tenant } from './context'
-import { DEFAULT_SERVICE_ITEMS, type Account, type AccountRole } from '../shared/types'
+import { DEFAULT_SERVICE_ITEMS, type Account, type AccountRole, type SessionDevice } from '../shared/types'
 
 const CONTROL_DB = path.join(DATA_DIR, 'accounts.db')
 fs.mkdirSync(DATA_DIR, { recursive: true })
@@ -33,6 +33,7 @@ control.exec(`
     expires_at TEXT NOT NULL,
     created_at TEXT NOT NULL
   );
+  CREATE INDEX IF NOT EXISTS idx_sessions_account ON sessions(account_id);
   CREATE TABLE IF NOT EXISTS shares (
     token TEXT PRIMARY KEY,
     account_id INTEGER NOT NULL,
@@ -74,6 +75,16 @@ if (!accountCols.some((column) => column.name === 'staff_id')) {
 }
 if (!accountCols.some((column) => column.name === 'last_login_at')) {
   control.exec("ALTER TABLE accounts ADD COLUMN last_login_at TEXT NOT NULL DEFAULT ''")
+}
+const sessionCols = control.prepare('PRAGMA table_info(sessions)').all() as { name: string }[]
+for (const [name, definition] of [
+  ['user_agent', "TEXT NOT NULL DEFAULT ''"],
+  ['ip', "TEXT NOT NULL DEFAULT ''"],
+  ['last_seen_at', "TEXT NOT NULL DEFAULT ''"],
+] as const) {
+  if (!sessionCols.some((column) => column.name === name)) {
+    control.exec(`ALTER TABLE sessions ADD COLUMN ${name} ${definition}`)
+  }
 }
 
 const COOKIE = 'pc_account_session'
@@ -365,12 +376,76 @@ export function setAccountStatus(id: number, status: 'active' | 'inactive'): voi
   if (status === 'inactive') control.prepare('DELETE FROM sessions WHERE account_id = ?').run(id)
 }
 
-export function createSession(accountId: number): string {
+export function sessionTokenOf(req: IncomingMessage): string {
+  return parseCookies(req)[COOKIE] || ''
+}
+
+function deviceLabel(userAgent: string): string {
+  const ua = userAgent || ''
+  const os = /Windows/i.test(ua) ? 'Windows'
+    : /Mac OS X|Macintosh/i.test(ua) ? 'macOS'
+      : /Android/i.test(ua) ? 'Android'
+        : /iPhone|iPad|iPod/i.test(ua) ? 'iOS'
+          : /Linux/i.test(ua) ? 'Linux' : '未知系统'
+  const browser = /Edg\//i.test(ua) ? 'Edge'
+    : /OPR\/|Opera/i.test(ua) ? 'Opera'
+      : /Chrome\//i.test(ua) ? 'Chrome'
+        : /Safari\//i.test(ua) ? 'Safari'
+          : /Firefox\//i.test(ua) ? 'Firefox'
+            : /MicroMessenger/i.test(ua) ? '微信' : '浏览器'
+  return `${browser} · ${os}`
+}
+
+function clientIp(req: IncomingMessage): string {
+  const forwarded = String(req.headers['x-forwarded-for'] ?? '').split(',')[0].trim()
+  return forwarded || String(req.socket.remoteAddress ?? '').replace(/^::ffff:/, '') || '本地'
+}
+
+function sessionDeviceId(token: string): string {
+  return crypto.createHash('sha256').update(token).digest('hex').slice(0, 16)
+}
+
+export function createSession(accountId: number, req?: IncomingMessage): string {
   const token = crypto.randomUUID()
   const expires = new Date(Date.now() + 30 * DAY).toISOString()
-  control.prepare('INSERT INTO sessions (token, account_id, expires_at, created_at) VALUES (?, ?, ?, ?)')
-    .run(token, accountId, expires, now())
+  const at = now()
+  control.prepare(`
+    INSERT INTO sessions (token, account_id, expires_at, created_at, user_agent, ip, last_seen_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
+  `).run(token, accountId, expires, at, deviceLabel(req ? String(req.headers['user-agent'] ?? '') : ''), req ? clientIp(req) : '', at)
+  // 清理该账户已过期会话，避免设备列表堆积
+  control.prepare('DELETE FROM sessions WHERE account_id = ? AND expires_at <= ?').run(accountId, at)
   return token
+}
+
+export function listSessions(accountId: number, currentToken: string): SessionDevice[] {
+  const rows = control.prepare(`
+    SELECT token, user_agent, ip, created_at, last_seen_at, expires_at
+    FROM sessions WHERE account_id = ? AND expires_at > ? ORDER BY created_at DESC
+  `).all(accountId, now()) as {
+    token: string; user_agent: string; ip: string; created_at: string; last_seen_at: string; expires_at: string
+  }[]
+  return rows.map((row) => ({
+    id: sessionDeviceId(row.token),
+    label: row.user_agent || '未知设备',
+    ip: row.ip || '本地',
+    created_at: row.created_at,
+    last_seen_at: row.last_seen_at || row.created_at,
+    current: row.token === currentToken,
+  }))
+}
+
+export function revokeSession(accountId: number, currentToken: string, deviceId: string): boolean {
+  const rows = control.prepare('SELECT token FROM sessions WHERE account_id = ?').all(accountId) as { token: string }[]
+  const target = rows.find((row) => sessionDeviceId(row.token) === deviceId && row.token !== currentToken)
+  if (!target) return false
+  control.prepare('DELETE FROM sessions WHERE token = ?').run(target.token)
+  return true
+}
+
+export function revokeOtherSessions(accountId: number, currentToken: string): number {
+  const info = control.prepare('DELETE FROM sessions WHERE account_id = ? AND token <> ?').run(accountId, currentToken)
+  return Number(info.changes)
 }
 
 function parseCookies(req: IncomingMessage): Record<string, string> {
@@ -391,7 +466,11 @@ export function sessionAccount(req: IncomingMessage): Account | undefined {
     SELECT a.* FROM sessions s JOIN accounts a ON a.id = s.account_id
     WHERE s.token = ? AND s.expires_at > ?
   `).get(token, now()) as Record<string, unknown> | undefined
-  return row ? rowToAccount(row) : undefined
+  if (row) {
+    control.prepare('UPDATE sessions SET last_seen_at = ? WHERE token = ?').run(now(), token)
+    return rowToAccount(row)
+  }
+  return undefined
 }
 
 export function setSessionCookie(res: ServerResponse, token: string): void {

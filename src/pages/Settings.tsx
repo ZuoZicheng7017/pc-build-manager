@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { Bell, Database, Download, FileJson, FileUp, HardDrive, Image as ImageIcon, Info, LayoutDashboard, RefreshCw, Save, ShieldCheck, Store, Upload, UserPlus, Users } from 'lucide-react'
-import type { Account, AccountRole, Settings, Staff } from '../../shared/types'
+import { Bell, Database, Download, FileJson, FileUp, HardDrive, Image as ImageIcon, Info, LayoutDashboard, Monitor, RefreshCw, Save, ShieldCheck, Store, Upload, UserPlus, Users } from 'lucide-react'
+import type { Account, AccountRole, SessionDevice, Settings, Staff } from '../../shared/types'
 import { api, errorMessage, type SystemInfo } from '../lib/api'
 import { useApi, useDocTitle } from '../lib/hooks'
-import { formatBytes, moneyInput, parseMoney } from '../lib/format'
+import { fmtShortDateTime, formatBytes, moneyInput, parseMoney } from '../lib/format'
 import { useFeedback } from '../lib/feedback'
 import { Button, ErrorBlock, Field, Input, LoadingBlock, Modal, PageHeader, Select } from '../components/ui'
 import UserAvatar from '../components/UserAvatar'
@@ -14,6 +14,7 @@ export default function SettingsPage() {
   const { data: settings, loading, error, reload } = useApi<Settings>(() => api.settings.get(), [])
   const { data: info, loading: infoLoading, reload: reloadInfo } = useApi<SystemInfo>(() => api.settings.systemInfo(), [])
   const { data: auth, reload: reloadAuth } = useApi(() => api.auth.status(), [])
+  const { data: sessions, reload: reloadSessions } = useApi<SessionDevice[]>(() => api.auth.sessions(), [])
   const { data: accounts, reload: reloadAccounts } = useApi<Account[]>(
     () => (auth?.account?.is_admin ? api.accounts.list() : Promise.resolve([])),
     [auth?.account?.is_admin],
@@ -233,6 +234,40 @@ export default function SettingsPage() {
     } finally {
       setImporting(false)
       if (importInput.current) importInput.current.value = ''
+    }
+  }
+
+  const revokeDevice = async (device: SessionDevice) => {
+    const ok = await confirm({
+      title: '退出该设备',
+      message: `确定让「${device.label}」立即退出登录吗？该设备需要重新输入密码。`,
+      confirmText: '退出设备',
+      danger: true,
+    })
+    if (!ok) return
+    try {
+      await api.auth.revokeSession(device.id)
+      toast('已退出该设备')
+      reloadSessions()
+    } catch (err) {
+      toast(errorMessage(err), 'error')
+    }
+  }
+
+  const revokeOthers = async () => {
+    const ok = await confirm({
+      title: '退出其他所有设备',
+      message: '除当前浏览器外，其他已登录设备将全部失效，需要重新登录。',
+      confirmText: '全部退出',
+      danger: true,
+    })
+    if (!ok) return
+    try {
+      const result = await api.auth.revokeOtherSessions()
+      toast(`已退出 ${result.revoked} 台其他设备`)
+      reloadSessions()
+    } catch (err) {
+      toast(errorMessage(err), 'error')
     }
   }
 
@@ -576,6 +611,32 @@ export default function SettingsPage() {
                 当前登录：{auth?.account ? `${auth.account.nickname || auth.account.username}（@${auth.account.username}）` : '未登录'}。可在右上角头像菜单中修改昵称与密码。
               </p>
               <button type="button" onClick={async () => { await api.auth.logout(); window.location.reload() }} className="rounded-md border border-line bg-white px-2.5 py-1 text-[11px] text-ink-2 hover:bg-[#e7edf1]">退出登录</button>
+            </div>
+            <div className="mt-4 border-t border-line pt-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Monitor size={15} className="text-brand-600" />
+                  <h3 className="text-[13px] font-semibold text-ink">登录设备</h3>
+                  <span className="rounded-md bg-surface px-1.5 py-0.5 text-[10.5px] text-ink-3 tabular">{sessions?.length ?? 0} 台在线</span>
+                </div>
+                {sessions && sessions.filter((s) => !s.current).length > 0 && (
+                  <Button size="sm" variant="secondary" onClick={() => void revokeOthers()}>退出其他设备</Button>
+                )}
+              </div>
+              <div className="mt-2 space-y-1.5">
+                {sessions?.map((device) => (
+                  <div key={device.id} className="flex flex-wrap items-center gap-2 rounded-md border border-line bg-surface px-3 py-2 text-[11.5px]">
+                    <Monitor size={13} className="shrink-0 text-ink-3" />
+                    <span className="font-medium text-ink">{device.label}</span>
+                    {device.current && <span className="rounded-md bg-brand-50 px-1.5 py-0.5 text-[10px] font-semibold text-brand-700">当前设备</span>}
+                    <span className="text-ink-3 tabular">{device.ip}</span>
+                    <span className="ml-auto text-[10.5px] text-ink-3 tabular">最近活动 {fmtShortDateTime(device.last_seen_at)}</span>
+                    {!device.current && (
+                      <button type="button" onClick={() => void revokeDevice(device)} className="rounded-md px-1.5 py-0.5 text-[11px] text-rose-600 hover:bg-rose-50">退出</button>
+                    )}
+                  </div>
+                ))}
+              </div>
             </div>
           </section>
         </div>

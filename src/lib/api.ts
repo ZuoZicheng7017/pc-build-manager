@@ -23,6 +23,7 @@ import type {
   SharedOrder,
   StockMovement,
   Settings,
+  SessionDevice,
   Staff,
   TemplateItem,
 } from '../../shared/types'
@@ -184,6 +185,9 @@ export const api = {
         body: file,
       }),
     removeAvatar: () => request<{ ok: boolean; account: Account }>('/auth/avatar', { method: 'DELETE' }),
+    sessions: () => request<SessionDevice[]>('/auth/sessions'),
+    revokeOtherSessions: () => request<{ ok: boolean; revoked: number }>('/auth/sessions/revoke-others', { method: 'POST' }),
+    revokeSession: (id: string) => request<{ ok: boolean }>(`/auth/sessions/${id}/revoke`, { method: 'POST' }),
     avatarUrl: (account: Account | null | undefined) =>
       account?.avatar ? `/api/auth/avatar?v=${encodeURIComponent(account.avatar)}` : '',
   },
