@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { AlertTriangle, Banknote, CheckCircle2, ClipboardList, Download, ExternalLink, FileText, PackageCheck, Paperclip, Plus, ReceiptText, RotateCcw, Trash2, Truck, Upload, Wallet, XCircle } from 'lucide-react'
+import { AlertTriangle, Banknote, CheckCircle2, ClipboardList, Download, ExternalLink, FileText, PackageCheck, Paperclip, Plus, ReceiptText, RotateCcw, ShieldCheck, Trash2, Truck, Upload, Wallet, XCircle } from 'lucide-react'
 import type { InvoiceType, Part, PaymentMethod, PurchaseInvoice, PurchaseOrder, PurchaseOrderItem, PurchaseReturn, PurchaseSummary } from '../../shared/types'
 import { PAYMENT_METHOD_LABELS, PAYMENT_METHODS } from '../../shared/types'
 import { api, errorMessage } from '../lib/api'
@@ -395,6 +395,37 @@ export default function Purchases() {
     }
   }
 
+  const [verifyingId, setVerifyingId] = useState<number | null>(null)
+  const [verifyAllBusy, setVerifyAllBusy] = useState(false)
+
+  const verifyInvoice = async (invoice: PurchaseInvoice) => {
+    setVerifyingId(invoice.id)
+    try {
+      const result = await api.invoices.verify(invoice.id)
+      if (result.verify_status === 'valid') toast('发票查验一致')
+      else if (result.verify_status === 'invalid') toast(`查验未通过：${result.verify_message}`, 'error')
+      else toast(result.verify_message || '查验服务暂不可用', 'error')
+      reloadInvoices()
+    } catch (err) {
+      toast(errorMessage(err), 'error')
+    } finally {
+      setVerifyingId(null)
+    }
+  }
+
+  const verifyAllInvoices = async () => {
+    setVerifyAllBusy(true)
+    try {
+      const r = await api.invoices.verifyAll()
+      toast(`已验真 ${r.checked} 张：通过 ${r.valid}、异常 ${r.invalid}、服务错误 ${r.error}`)
+      reloadInvoices()
+    } catch (err) {
+      toast(errorMessage(err), 'error')
+    } finally {
+      setVerifyAllBusy(false)
+    }
+  }
+
   return (
     <div>
       <PageHeader
@@ -478,9 +509,15 @@ export default function Purchases() {
               供应商：{supplier} ×
             </button>
           )}
-          {status === 'invoices'
-            ? <span className="ml-auto text-[11px] text-ink-3">共 {invoicesList?.length ?? 0} 张发票</span>
-            : list && <span className="ml-auto text-[11px] text-ink-3">共 {list.length} 张采购单</span>}
+          {status === 'invoices' ? (
+            <div className="ml-auto flex items-center gap-2">
+              <Button size="sm" variant="secondary" loading={verifyAllBusy} onClick={() => void verifyAllInvoices()}>
+                <ShieldCheck size={13} /> 批量验真
+              </Button>
+              <Button size="sm" onClick={() => openInvoice()}><Plus size={14} /> 登记发票</Button>
+              <span className="text-[11px] text-ink-3">共 {invoicesList?.length ?? 0} 张</span>
+            </div>
+          ) : list && <span className="ml-auto text-[11px] text-ink-3">共 {list.length} 张采购单</span>}
         </div>}
       </div>
 
@@ -496,11 +533,17 @@ export default function Purchases() {
                       <Badge tone={inv.invoice_type === 'vat_special' ? 'violet' : inv.invoice_type === 'receipt' ? 'slate' : 'blue'}>
                         {inv.invoice_type === 'vat_special' ? '增值税专票' : inv.invoice_type === 'receipt' ? '收据' : '增值税普票'}
                       </Badge>
+                      {inv.verify_status && inv.verify_status !== 'unverified' && (
+                        <Badge tone={inv.verify_status === 'valid' ? 'green' : inv.verify_status === 'invalid' ? 'red' : 'amber'}>
+                          {inv.verify_status === 'valid' ? '验真一致' : inv.verify_status === 'invalid' ? '验真异常' : '查验失败'}
+                        </Badge>
+                      )}
                       <span className="text-xs font-medium text-ink-2">{inv.supplier || '—'}</span>
                     </div>
                     <p className="mt-1.5 text-[11px] text-ink-3">
                       关联采购单 {inv.po_no || `#${inv.purchase_id}`} · 开票日期 {inv.issued_at || '—'}
                     </p>
+                    {inv.verify_message && <p className="mt-1 text-[11px] text-ink-3">查验：{inv.verify_message}</p>}
                     {inv.note && <p className="mt-1 text-[11px] text-ink-3">备注：{inv.note}</p>}
                   </div>
                   <div className="text-right">
@@ -533,6 +576,9 @@ export default function Purchases() {
                       }} />
                     </label>
                   )}
+                  <Button size="sm" variant="secondary" loading={verifyingId === inv.id} onClick={() => void verifyInvoice(inv)}>
+                    <ShieldCheck size={13} /> 验真
+                  </Button>
                   <Button size="sm" variant="ghost" onClick={() => openInvoice(undefined, inv)}>编辑</Button>
                   <Button size="sm" variant="ghost" className="ml-auto text-[#c8d5dd] hover:text-rose-600" onClick={() => void removeInvoice(inv)}>
                     <Trash2 size={13} /> 删除

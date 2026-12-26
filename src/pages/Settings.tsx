@@ -42,6 +42,7 @@ export default function SettingsPage() {
     shop_logo: '', quote_template: 'classic' as Settings['quote_template'], quote_note: '',
     desktop_notify_enabled: false,
     map_provider: 'tencent' as Settings['map_provider'], map_key: '',
+    invoice_verify_url: '', invoice_verify_token: '',
   })
   const [saving, setSaving] = useState(false)
   const [notifyForm, setNotifyForm] = useState<NotifyConfig>({
@@ -164,6 +165,8 @@ export default function SettingsPage() {
       desktop_notify_enabled: !!settings.desktop_notify_enabled,
       map_provider: settings.map_provider || 'tencent',
       map_key: settings.map_key || '',
+      invoice_verify_url: settings.invoice_verify_url || '',
+      invoice_verify_token: settings.invoice_verify_token || '',
     })
   }, [settings])
 
@@ -217,6 +220,8 @@ export default function SettingsPage() {
         desktop_notify_enabled: form.desktop_notify_enabled,
         map_provider: form.map_provider,
         map_key: form.map_key,
+        invoice_verify_url: form.invoice_verify_url,
+        invoice_verify_token: form.invoice_verify_token,
       })
       toast('设置已保存')
       window.dispatchEvent(new Event('settings-updated'))
@@ -479,6 +484,24 @@ export default function SettingsPage() {
               </Field>
               <Field label="自备 Key / AK / Token" hint="留空时仅使用外部地图搜索与路线规划链接，不启用页内选点">
                 <Input value={form.map_key} onChange={(e) => setForm({ ...form, map_key: e.target.value })} placeholder="由对应地图开放平台自行申请" />
+              </Field>
+            </div>
+          </section>
+
+          <section className="card p-4 sm:p-4">
+            <div className="mb-4 flex items-center gap-2">
+              <span className="flex h-8 w-8 items-center justify-center rounded-md bg-brand-50 text-brand-600"><ShieldCheck size={16} /></span>
+              <div>
+                <h2 className="text-sm font-semibold text-ink">发票查验服务</h2>
+                <p className="text-[11px] text-ink-3">可对接自建或第三方发票查验 API，凭证仅保存在本机；留空时仅做本地一致性校验</p>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <Field label="查验接口地址" className="sm:col-span-2" hint="POST JSON：invoice_no / amount_cents / tax_cents / issued_at / supplier / invoice_type；返回 { valid, message }">
+                <Input value={form.invoice_verify_url} onChange={(e) => setForm({ ...form, invoice_verify_url: e.target.value })} placeholder="https://…" />
+              </Field>
+              <Field label="Bearer Token（可选）" className="sm:col-span-2">
+                <Input type="password" value={form.invoice_verify_token} onChange={(e) => setForm({ ...form, invoice_verify_token: e.target.value })} />
               </Field>
             </div>
           </section>

@@ -337,6 +337,9 @@ CREATE TABLE IF NOT EXISTS purchase_invoices (
   issued_at TEXT NOT NULL DEFAULT '',
   note TEXT NOT NULL DEFAULT '',
   attachment TEXT NOT NULL DEFAULT '',
+  verify_status TEXT NOT NULL DEFAULT 'unverified',
+  verify_message TEXT NOT NULL DEFAULT '',
+  verified_at TEXT NOT NULL DEFAULT '',
   created_at TEXT NOT NULL
 );
 
@@ -393,6 +396,9 @@ ensureColumn('orders', 'parts_confirmed', 'INTEGER NOT NULL DEFAULT 0')
 ensureColumn('orders', 'parts_confirm_note', "TEXT NOT NULL DEFAULT ''")
 ensureColumn('order_media', 'category', "TEXT NOT NULL DEFAULT 'during'")
 ensureColumn('orders', 'follow_up_at', "TEXT NOT NULL DEFAULT ''")
+ensureColumn('purchase_invoices', 'verify_status', "TEXT NOT NULL DEFAULT 'unverified'")
+ensureColumn('purchase_invoices', 'verify_message', "TEXT NOT NULL DEFAULT ''")
+ensureColumn('purchase_invoices', 'verified_at', "TEXT NOT NULL DEFAULT ''")
 ensureColumn('orders', 'follow_up_note', "TEXT NOT NULL DEFAULT ''")
 ensureColumn('orders', 'rating', 'INTEGER NOT NULL DEFAULT 0')
 ensureColumn('staff', 'commission_rate', 'INTEGER NOT NULL DEFAULT 0')

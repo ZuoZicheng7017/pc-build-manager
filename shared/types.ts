@@ -413,6 +413,8 @@ export interface Settings {
   quote_note: string
   map_provider: 'tencent' | 'amap' | 'baidu' | 'tianditu'
   map_key: string
+  invoice_verify_url: string
+  invoice_verify_token: string
 }
 
 export type PurchaseStatus = 'ordered' | 'partial' | 'arrived' | 'cancelled'
@@ -487,6 +489,9 @@ export interface PurchaseInvoice {
   issued_at: string
   note: string
   attachment: string
+  verify_status: 'unverified' | 'valid' | 'invalid' | 'error'
+  verify_message: string
+  verified_at: string
   created_at: string
 }
 

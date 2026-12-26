@@ -2,7 +2,7 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { z } from 'zod'
-import { db, nowIso } from '../db'
+import { db, getSettingsMap, nowIso } from '../db'
 import { HttpError, queryStr, readJson, sendJson, sendNoContent, validate, type Ctx, type Router } from '../http'
 import { ensureMonthDir, removeUpload, resolveUpload, sniffMediaMime } from '../helpers'
 import type { PurchaseInvoice } from '../../shared/types'
@@ -111,10 +111,100 @@ async function updateInvoice(ctx: Ctx): Promise<void> {
   if (body.tax_cents > body.amount_cents) throw new HttpError(422, '税额不能大于发票金额')
   db.prepare(`
     UPDATE purchase_invoices SET invoice_no = ?, purchase_id = ?, supplier = ?, invoice_type = ?,
-      amount_cents = ?, tax_cents = ?, issued_at = ?, note = ? WHERE id = ?
+      amount_cents = ?, tax_cents = ?, issued_at = ?, note = ?,
+      verify_status = 'unverified', verify_message = '', verified_at = ''
+    WHERE id = ?
   `).run(body.invoice_no, body.purchase_id, purchase.supplier, body.invoice_type,
     body.amount_cents, body.tax_cents, body.issued_at || current.issued_at, body.note, id)
   sendJson(ctx.res, getInvoice(id))
+}
+
+function localInvoiceCheck(row: PurchaseInvoice): string {
+  if (!/^[A-Za-z0-9]{8,20}$/.test(row.invoice_no)) return '发票号码格式不正确（应为 8–20 位数字或字母）'
+  if (row.amount_cents <= 0) return '发票金额需大于 0'
+  if (row.tax_cents > row.amount_cents) return '税额不能大于价税合计金额'
+  if (row.invoice_type !== 'receipt' && row.tax_cents >= row.amount_cents) return '增值税发票税额需小于价税合计金额'
+  return ''
+}
+
+function parseVerifyResponse(text: string): { status: 'valid' | 'invalid' | 'error'; message: string } {
+  let body: Record<string, unknown> = {}
+  try { body = JSON.parse(text) as Record<string, unknown> } catch { body = { message: text } }
+  const msg = String(body.message ?? body.msg ?? body.verify_message ?? body.errmsg ?? '').trim()
+  if (body.valid === false || body.success === false || body.is_valid === false || body.verified === false) {
+    return { status: 'invalid', message: msg || '查验服务判定发票信息不一致' }
+  }
+  const code = body.code ?? body.errcode
+  if (code !== undefined && Number(code) !== 0) {
+    return { status: 'invalid', message: msg || `查验服务返回错误码 ${code}` }
+  }
+  if (body.valid === true || body.success === true || body.is_valid === true || body.verified === true) {
+    return { status: 'valid', message: msg || '查验一致' }
+  }
+  if (/一致|通过|真票|valid/i.test(msg)) return { status: 'valid', message: msg }
+  return { status: 'error', message: msg || '无法识别查验服务返回结果' }
+}
+
+async function verifyInvoice(id: number): Promise<PurchaseInvoice> {
+  const row = getInvoice(id)
+  const localError = localInvoiceCheck(row)
+  if (localError) {
+    db.prepare('UPDATE purchase_invoices SET verify_status = ?, verify_message = ?, verified_at = ? WHERE id = ?')
+      .run('invalid', localError, nowIso(), id)
+    return getInvoice(id)
+  }
+  const m = getSettingsMap()
+  const url = m.invoice_verify_url || ''
+  if (!url) {
+    db.prepare("UPDATE purchase_invoices SET verify_status = 'unverified', verify_message = ?, verified_at = '' WHERE id = ?")
+      .run('本地校验通过；配置发票查验服务后可联网验真', id)
+    return getInvoice(id)
+  }
+  let status: 'valid' | 'invalid' | 'error' = 'error'
+  let message = ''
+  try {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+    if (m.invoice_verify_token) headers.Authorization = `Bearer ${m.invoice_verify_token}`
+    const res = await fetch(url, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        invoice_no: row.invoice_no,
+        amount_cents: row.amount_cents,
+        tax_cents: row.tax_cents,
+        issued_at: row.issued_at,
+        supplier: row.supplier,
+        invoice_type: row.invoice_type,
+      }),
+      signal: AbortSignal.timeout(8000),
+    })
+    const text = (await res.text()).slice(0, 1000)
+    if (!res.ok) {
+      status = 'error'
+      message = `查验服务返回 HTTP ${res.status}：${text.slice(0, 200)}`
+    } else {
+      const parsed = parseVerifyResponse(text)
+      status = parsed.status
+      message = parsed.message
+    }
+  } catch (err) {
+    status = 'error'
+    message = `查验服务连接失败：${err instanceof Error ? err.message : String(err)}`
+  }
+  db.prepare('UPDATE purchase_invoices SET verify_status = ?, verify_message = ?, verified_at = ? WHERE id = ?')
+    .run(status, message.slice(0, 500), nowIso(), id)
+  return getInvoice(id)
+}
+
+async function verifyAllInvoices(ctx: Ctx): Promise<void> {
+  const rows = db.prepare("SELECT id FROM purchase_invoices WHERE verify_status <> 'valid' ORDER BY id LIMIT 50")
+    .all() as { id: number }[]
+  const result = { checked: rows.length, valid: 0, invalid: 0, error: 0 }
+  for (const row of rows) {
+    const verified = await verifyInvoice(row.id)
+    result[verified.verify_status === 'unverified' ? 'error' : verified.verify_status]++
+  }
+  sendJson(ctx.res, result)
 }
 
 function deleteInvoice(ctx: Ctx): void {
@@ -175,6 +265,10 @@ export function registerInvoiceRoutes(router: Router): void {
   router.post('/api/purchase-invoices', createInvoice)
   router.get('/api/purchase-invoices/:id/attachment', serveAttachment)
   router.post('/api/purchase-invoices/:id/attachment', uploadAttachment)
+  router.post('/api/purchase-invoices/verify-all', verifyAllInvoices)
+  router.post('/api/purchase-invoices/:id/verify', async (ctx) => {
+    sendJson(ctx.res, await verifyInvoice(Number(ctx.params.id)))
+  })
   router.put('/api/purchase-invoices/:id', updateInvoice)
   router.delete('/api/purchase-invoices/:id', deleteInvoice)
 }

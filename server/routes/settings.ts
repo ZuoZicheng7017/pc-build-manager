@@ -28,6 +28,8 @@ const settingsSchema = z.object({
   quote_note: z.string().trim().max(2000).optional(),
   map_provider: z.enum(['tencent', 'amap', 'baidu', 'tianditu']).optional(),
   map_key: z.string().trim().max(200).optional(),
+  invoice_verify_url: z.string().trim().max(500).optional(),
+  invoice_verify_token: z.string().trim().max(300).optional(),
 })
 
 const EXPORT_TABLES = [
@@ -63,6 +65,8 @@ function currentSettings(): Settings {
     quote_note: m.quote_note || '',
     map_provider: m.map_provider === 'amap' || m.map_provider === 'baidu' || m.map_provider === 'tianditu' ? m.map_provider : 'tencent',
     map_key: m.map_key || '',
+    invoice_verify_url: m.invoice_verify_url || '',
+    invoice_verify_token: m.invoice_verify_token || '',
   }
 }
 
@@ -91,6 +95,12 @@ function getSettings(ctx: Ctx): void {
 function updateSettings(ctx: Ctx): Promise<void> | void {
   return (async () => {
     const b = validate(settingsSchema, await readJson(ctx.req))
+    if (b.invoice_verify_url) {
+      const local = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(b.invoice_verify_url)
+      if (!b.invoice_verify_url.startsWith('https://') && !local) {
+        throw new HttpError(422, '发票查验服务地址需使用 https://（本地调试可用 http://127.0.0.1）')
+      }
+    }
     for (const [k, v] of Object.entries(b)) {
       if (v === undefined) continue
       if (typeof v === 'boolean') writeSetting(k, v ? '1' : '0')

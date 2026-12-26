@@ -389,6 +389,8 @@ export const api = {
         body: file,
       }),
     attachmentUrl: (id: number) => `/api/purchase-invoices/${id}/attachment`,
+    verify: (id: number) => request<PurchaseInvoice>(`/purchase-invoices/${id}/verify`, { method: 'POST' }),
+    verifyAll: () => request<{ checked: number; valid: number; invalid: number; error: number }>('/purchase-invoices/verify-all', { method: 'POST' }),
   },
 
   notify: {
